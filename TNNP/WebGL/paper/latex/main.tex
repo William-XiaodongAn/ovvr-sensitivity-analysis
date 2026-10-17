@@ -1,18 +1,67 @@
 % Draft: identifiability of TNNP conductances from single cells to tissue (0D, 1D, 2D, spiral waves).
 % Build: latexmk -pdf main.tex      Figures and tables: python make_figures.py
-\documentclass[aip,cha,reprint,amsmath,amssymb]{revtex4-2}
+% Format of the earlier paper (aipsamp.tex). That paper uses revtex4-1, which MiKTeX no longer ships; revtex4-2
+% with the same options gives the same layout. On Overleaf, revtex4-1 can be used instead.
+\documentclass[%
+ aip,
+ amsmath,amssymb,
+ reprint,%
+]{revtex4-2}
 
-\usepackage{graphicx}
-\usepackage{dcolumn}
-\usepackage{bm}
-\usepackage{xcolor}
+\usepackage{graphicx}% Include figure files
+\usepackage{dcolumn}% Align table columns on decimal point
+\usepackage{bm}% bold math
+\usepackage{float}
+\makeatletter
+\let\newfloat\newfloat@ltx
+\makeatother
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{etoolbox}
+\usepackage[english]{babel}
+
+% Set page size and margins
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{mathtools,bm}
+\usepackage{booktabs}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{fullpage}
+\usepackage{tabularx}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\providecommand{\mathbold}[1]{\bm{#1}}
+\newcommand{\mtx}[1]{\mathbold{#1}}
+\renewcommand{\thesubfigure}{\Alph{subfigure}}
+\newcommand{\rev}[1]{#1}
 % placeholders for results that are still running
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
-
+% captions that follow the data (written by make_figures.py)
+\input{tables/macros.tex}
+%% Apr 2021: AIP requests that the corresponding
+%% email to be moved after the affiliations
+\makeatletter
+\def\@email#1#2{%
+ \endgroup
+ \patchcmd{\titleblock@produce}
+  {\frontmatter@RRAPformat}
+  {\frontmatter@RRAPformat{\produce@RRAP{*#1\href{mailto:#2}{#2}}}\frontmatter@RRAPformat}
+  {}{}
+}%
+\makeatother
 \begin{document}
 
 \preprint{AIP/123-QED}
@@ -20,12 +69,13 @@
 \title{Do conductance changes that are invisible in a single cell stay invisible in cardiac tissue?}
 
 \author{Xiaodong An}
-\affiliation{School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}
+ \affiliation{%
+ School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}%
 % TODO: co-authors
-\author{Flavio H. Fenton}
-\email{flavio.fenton@physics.gatech.edu}
-\affiliation{School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}
-
+\author{Flavio H. Fenton$^{*}$}%
+\affiliation{%
+ School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}%
+\email[Corresponding author: ]{flavio.fenton@physics.gatech.edu}
 \date{\today}
 
 \begin{abstract}
@@ -44,7 +94,6 @@ the spiral core. \todo{Main results: 0D vs 1D vs 2D paced vs spiral.}
 
 \maketitle
 
-\begin{quotation}
 \noindent\textbf{Cardiac cell models are calibrated with action potentials measured in single cells or small
 pieces of tissue. If two different sets of ionic conductances produce the same action potential, the measurement
 cannot tell them apart, and predictions of drug effects or arrhythmia risk built on the fitted model inherit this
@@ -52,11 +101,10 @@ ambiguity. Whether such ``undetectable'' changes stay undetectable when the cell
 coupling, wave propagation and reentry change the conditions under which the currents act, has not been
 tested. We apply the same identifiability analysis to single cells, cables, paced sheets and spiral waves of a
 human ventricular model and compare which conductance combinations can be detected at each level.}
-\end{quotation}
 
-%==========================================================================
+\vspace{-1.8em}
 \section{Introduction}
-%==========================================================================
+\vspace{-.6em}
 Detailed ionic models of the cardiac AP describe the transmembrane potential with a sum of ionic currents, each
 scaled by a maximal conductance\cite{tentusscher2004model,tentusscher2006alternans}. These conductances are fitted
 to measured APs, and many studies have shown that different parameter sets can produce nearly the same AP, so that
@@ -117,16 +165,17 @@ $[\mathrm{Dr}] = 4\,\mathrm{EFTPC}_\mathrm{max}$. Block of the late sodium curre
 because the TNNP model has no late sodium current. Quinidine is excluded because at this concentration its APD
 exceeds the recording window.
 
-\begin{table*}
+\begin{table*}[htbp]
+\centering
 \caption{Drug parameters of the CiPA training compounds: EFTPC$_\mathrm{max}$ and IC$_{50}$ in $\mu$M, Hill
 coefficient $h$ in parentheses; ``--'' means no block of that channel. Simulations use 4~EFTPC$_\mathrm{max}$.
 \todo{Source of the values to be confirmed (Refs.~\onlinecite{mirams2011simulation,crumb2016evaluation}).}}
 \label{tab:drugs}
-\begin{ruledtabular}
+\vspace{0.5em}
 \begin{tabular}{lccccccc}
+\hline\hline
 \input{tables/drugs.tex}
 \end{tabular}
-\end{ruledtabular}
 \end{table*}
 
 \subsection{Identifiability of conductances (single cell)}
@@ -195,8 +244,7 @@ local activation.}
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/fig_method_0d.pdf}
-\caption{The method for the isolated TNNP cell without drug (original settings of
-Ref.~\onlinecite{jaeger2019detecting}). (a) Voltage and the main currents during the recorded
+\caption{The method for the isolated TNNP cell without drug (\figtwosetting). (a) Voltage and the main currents during the recorded
 beat (stimulus at $t = 0$); these are the columns of $A$. (b) Singular values of $A$. (c) Largest $H$ of each
 singular direction for $\epsilon = \pm 0.5$; directions below $\delta = 0.25$ (blue) form $S$. (d) AP for
 $\epsilon = -0.5$ (solid) and $+0.5$ (dotted) along an identifiable direction ($\bm{v}_0$, mainly $g_\mathrm{Na}$,
@@ -247,7 +295,7 @@ the cable, and the 2D directions from $A$ of the sheet and tested in the sheet.
 stimulated, the measured cell is in the middle. (c) 2D sheet of $1024\times1024$ cells ($24\times24$~cm) paced from
 $2\times2$ isolated cells in a corner; the wave spreads as a quarter circle (dashed) and the measured cell is the
 center. (d) Spiral wave initiated by the S1S2 protocol in the same sheet; white dots: tip trajectory.
-\todo{Replace (d) with a run of the new spiral protocol.}}
+(d) from the \spiralexample.}
 \label{fig:geometry}
 \end{figure*}
 \subsection{Spiral waves}
@@ -275,7 +323,7 @@ $\delta = 0.25$ of Ref.~\onlinecite{jaeger2019detecting}, and $x = 7.5\%$ as a c
 times give a stable single spiral with $T$ and $\lambda$ within 2\%. \todo{State the drugs that pass.}
 
 %==========================================================================
-\section{Simulation configuration}
+\section{Data Acquisition}
 %==========================================================================
 All simulations use the same TNNP code in WebGL 2.0 through the Abubu.js library\cite{kaboudian2019realtime}, run in
 Chrome on an NVIDIA RTX~4090 GPU. Gating variables are integrated with the Rush--Larsen method\cite{rush1978practical}
@@ -288,12 +336,14 @@ is recorded, as in Ref.~\onlinecite{jaeger2019detecting}. With the original sett
 Ref.~\onlinecite{jaeger2019detecting} (stimulus window, currents every 0.2~ms) the 0D implementation reproduces its
 Table~IV (Table~\ref{tab:index0d}); all other results use the settings of Table~\ref{tab:config}.
 
-\begin{table}
+\begin{table}[htbp]
+\centering
 \caption{Simulation configuration; the same values are used for 0D, 1D, the paced 2D sheet and the spiral.}
 \label{tab:config}
-\begin{ruledtabular}
+\vspace{0.5em}
 \begin{tabular}{lcc}
-Parameter & Symbol & Value \\
+\hline\hline
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
 \hline
 Time step & $dt$ & 0.02 ms \\
 Solver step (two half steps) & -- & 0.04 ms \\
@@ -319,8 +369,8 @@ Threshold, AP / spiral & $\delta$ / $\delta_{2D}$ & $5x$ / $3x$ \\
 Tolerance per feature & $x$ & 5\% (7.5\% check) \\
 Spiral simulation / transient & -- & 8 s / 2 s \\
 Tip threshold / sampling & -- & $-40$ mV / 0.4 ms \\
+\hline\hline
 \end{tabular}
-\end{ruledtabular}
 \raggedright\footnotesize
 $^a$The diagonal term of the nine-point stencil makes the effective coefficient $\tfrac{4}{3}D$ (Appendix~\ref{app:stencil}).
 $^b$BCL = 800 and 600 ms planned.
@@ -339,33 +389,51 @@ most 0.02. Without drug the insensitive space contains the directions $\bm{v}_3$
 [Fig.~\ref{fig:method0d}(c)]. For all ten CiPA compounds at 4~EFTPC$_\mathrm{max}$ the insensitive space is spanned
 by the same eight directions (Table~\ref{tab:index0dcipa}).
 
-\textit{Unified settings.} \todo{0D indices with the activation window and currents every 0.04~ms (0D cells of the
-24~cm cable), for the three conditions and the CiPA compounds.}
+\textit{Unified settings.} Table~\ref{tab:indextissue} lists the indices with the settings of
+Table~\ref{tab:config} for the single cell, the cable and the paced sheet. \todo{Text; CiPA compounds.}
 
-\begin{table}
+\begin{table*}[htbp]
+\centering
+\caption{Identifiability index with the settings of Table~\ref{tab:config} ($\delta = 0.25$, BCL 1000~ms): the isolated
+cell (0D), the middle of the 24~cm cable (1D) and the center of the paced $24\times24$~cm sheet (2D), each with its own
+singular directions; ``--'': not computed yet.}
+\label{tab:indextissue}
+\vspace{0.5em}
+\begin{tabular}{lccccccccc}
+\hline\hline
+ & \multicolumn{3}{c}{No drug} & \multicolumn{3}{c}{Cisapride} & \multicolumn{3}{c}{Verapamil} \\
+\textbf{Parameter} & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D \\
+\hline
+\input{tables/index_tissue.tex}
+\end{tabular}
+\end{table*}
+
+\begin{table}[htbp]
+\centering
 \caption{Validation with the original settings of Ref.~\onlinecite{jaeger2019detecting} (stimulus window, currents
 every 0.2~ms): identifiability index in 0D from its Table~IV (``paper'') and from our implementation (``ours'');
 $^*$differs at two decimals.}
 \label{tab:index0d}
-\begin{ruledtabular}
+\vspace{0.5em}
 \begin{tabular}{lcccccc}
+\hline\hline
  & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Verapamil} \\
 Current & paper & ours & paper & ours & paper & ours \\
 \hline
 \input{tables/index_0d_paper.tex}
 \end{tabular}
-\end{ruledtabular}
 \end{table}
 
-\begin{table*}
+\begin{table*}[htbp]
+\centering
 \caption{Identifiability index in 0D for the CiPA compounds at 4~EFTPC$_\mathrm{max}$ (BCL 1000~ms, $\delta=0.25$),
 original settings. \todo{Replace with the unified settings.}}
 \label{tab:index0dcipa}
-\begin{ruledtabular}
+\vspace{0.5em}
 \begin{tabular}{lcccccccccc}
+\hline\hline
 \input{tables/index_0d_cipa.tex}
 \end{tabular}
-\end{ruledtabular}
 \end{table*}
 
 \subsection{1D cable}
@@ -382,16 +450,17 @@ diffusion direction, BCL 1000, 800, 600 ms.}
 \todo{CiPA compounds in 1D, 2D and spiral waves.}
 
 %==========================================================================
-\section{Discussion}
-%==========================================================================
+\section{Discussion and Conclusion}
 \todo{Discussion.}
 
-\begin{acknowledgments}
-\todo{Acknowledgments.}
-\end{acknowledgments}
+\section{Limitations and Future Work}
+\todo{Limitations.}
 
-\section*{Data Availability Statement}
-\todo{Data availability.}
+\section*{Code and data availability}
+\todo{Repository of the WebGL applications and the analysis code.}
+
+\section*{Acknowledgments}
+\todo{Grants.}
 
 \appendix
 \section{Effective diffusion coefficient of the nine-point stencil}
@@ -408,6 +477,7 @@ wave in the sheet is identical to the wave in the cable.
 \todo{Show that the $I_\mathrm{Na}$ column norm varies by $\pm15\%$ between equivalent cable cells when sampled every
 0.2~ms, and not at 0.04~ms.}
 
+\bibliographystyle{apsrev4-2}
 \bibliography{refs}
 
 \end{document}
