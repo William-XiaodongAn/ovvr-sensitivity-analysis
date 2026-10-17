@@ -5,7 +5,6 @@
 import json
 import os
 import pickle
-import shutil
 import sys
 
 import matplotlib
@@ -210,8 +209,5 @@ if __name__ == '__main__':
     H, sigma = fig_method_0d()
     print('0D H', np.round(H, 3).tolist())
     fig_geometry()
-    src = os.path.join(ROOT, 'report', 'cable', 'window_figure.png')
-    if os.path.exists(src):
-        shutil.copy(src, os.path.join(FIG, 'fig_window.png'))
     table_drugs(); table_0d_paper(); table_0d_cipa()
     print('done')

@@ -225,10 +225,12 @@ direction (pure $D$) with $\sigma = 0$ and $H = 0$; the index of $D$ is then zer
 are unchanged.
 
 \textit{Window.} In the cable the measured cell activates long after the stimulus (about 180~ms at 12~cm), and the
-activation time changes with every perturbation that changes the conduction velocity. Both $A$ and $H$ are
-therefore computed in the window $W = [t_\mathrm{act} - 100, t_\mathrm{act} + 400]$~ms around the local activation
-time $t_\mathrm{act}$ (upstroke crossing of $-40$~mV) of the measured cell (Fig.~\ref{fig:window}). The same window
-is used in 0D.
+activation time changes with every perturbation that changes the conduction velocity. Each recorded AP is therefore
+aligned to its own activation: $t_\mathrm{act}$ is the time at which $V$ crosses $-40$~mV on the upstroke (linear
+interpolation between samples), and both $A$ and $H$ use the window $W = [t_\mathrm{act} - 100, t_\mathrm{act} + 400]$~ms,
+which contains the whole AP. The unperturbed and the perturbed APs are each cut around their own $t_\mathrm{act}$, so a
+change of the conduction time alone does not change $H$, and $H$ measures the change of the AP itself, as in 0D.
+The same window is used in 0D.
 
 \textit{Sampling.} In tissue $I_\mathrm{Na}$ and $I_D$ are spikes of about 0.2~ms. Sampled every 0.2~ms, their
 contribution to $A$ depends on where the upstroke falls between two samples, which changes from cell to cell. The
@@ -248,17 +250,6 @@ center. (d) Spiral wave initiated by the S1S2 protocol in the same sheet; white 
 \todo{Replace (d) with a run of the new spiral protocol.}}
 \label{fig:geometry}
 \end{figure*}
-
-\begin{figure}
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_window.png}
-\caption{Stimulus-aligned and activation-aligned windows at a cable cell 3~cm from the stimulus, without drug,
-for $D$ changed by $\pm 50\%$. Aligned to the stimulus (left) the APs are shifted by the change of the conduction
-time and $H$ is large although their shapes are the same; aligned to the local activation (right) they coincide.
-\todo{Replace with the 24~cm cable.}}
-\label{fig:window}
-\end{figure}
-
 \subsection{Spiral waves}
 \label{sec:spiral}
 Spiral waves are initiated in the $1024\times1024$ sheet by the S1S2 cross-field protocol: S1 is a plane wave from
