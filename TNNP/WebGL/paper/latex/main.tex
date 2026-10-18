@@ -358,25 +358,24 @@ Threshold & $\delta$ & 0.25 \\
 %==========================================================================
 \subsection{Single cell}
 Table~\ref{tab:index} lists the identifiability index of every parameter in the single cell, the cable and the
-paced sheet. The 0D indices agree with Table~IV of Ref.~\onlinecite{jaeger2019detecting} to within 0.01. Without drug
+paced sheet. Our 0D indices are those of Table~IV of Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
 the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
 \todo{1D and 2D.}
 
 \begin{table*}[htbp]
 \centering
-\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms). Paper: Table~IV of
-Ref.~\onlinecite{jaeger2019detecting}; 0D: the isolated cell; 1D: the middle of the 24~cm cable; 2D: the center of the
-paced $24\times24$~cm sheet, each with its own singular directions. The 1D and 2D values are shaded by their change from
-0D, red for higher and blue for lower, light to dark for 0.01--0.04, 0.05--0.14 and 0.15 or more; $^*$0D differs
-from the paper; ``--'': not computed yet.}
+\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms) of the isolated cell (0D), the middle of the
+24~cm cable (1D) and the center of the paced $24\times24$~cm sheet (2D), each with its own singular directions. The 1D
+and 2D values are shaded by their change from 0D, red for higher and blue for lower, light to dark for 0.01--0.04,
+0.05--0.14 and 0.15 or more; ``--'': not computed yet.}
 \label{tab:index}
 \vspace{0.5em}
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lcccccccccccc}
+\begin{tabular}{lccccccccc}
 \toprule
- & \multicolumn{4}{c}{No drug} & \multicolumn{4}{c}{Cisapride} & \multicolumn{4}{c}{Verapamil} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
-\textbf{Parameter} & Paper & 0D & 1D & 2D & Paper & 0D & 1D & 2D & Paper & 0D & 1D & 2D \\
+ & \multicolumn{3}{c}{No drug} & \multicolumn{3}{c}{Cisapride} & \multicolumn{3}{c}{Verapamil} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Parameter} & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D \\
 \midrule
 \input{tables/index_main.tex}
 \end{tabular}

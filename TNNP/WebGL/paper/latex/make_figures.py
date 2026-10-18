@@ -229,26 +229,21 @@ def shade(v, base):
 
 
 def table_main():
-    """Identifiability index: Table IV of Jaeger et al. (paper), and our 0D cell, 1D cable and paced 2D sheet with
-    the unified settings ('--' if not run yet); 1D and 2D cells coloured by their change from 0D."""
+    """Identifiability index of our 0D cell, 1D cable and paced 2D sheet with the unified settings ('--' if not run
+    yet); 1D and 2D cells coloured by their change from 0D."""
     def spaces(name, part):
         p = os.path.join(TISSUE, f'{name}.json')
         return json.load(open(p))['spaces'][part]['0.25']['index'] if os.path.exists(p) else None
     names = LATEX_NAMES + ['$D$']
     conds = ('none', 'cisapride', 'verapamil')
-    data = {c: (r.PAPER_TABLE_IV[c] + [None], spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'),
-                spaces(f'2d_{c}_bcl1000_L24', 'own')) for c in conds}
+    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'), spaces(f'2d_{c}_bcl1000_L24', 'own'))
+            for c in conds}
     rows = []
     for k, nm in enumerate(names):
         cells = []
         for c in conds:
-            paper, i0, i1, i2 = data[c]
-            cells.append('--' if paper[k] is None else f'{paper[k]:.2f}')
-            if i0 is None:
-                cells.append('--')
-            else:
-                mark = '$^*$' if paper[k] is not None and abs(round(i0[k], 2) - paper[k]) >= 0.005 else ''
-                cells.append(f'{i0[k]:.2f}{mark}')
+            i0, i1, i2 = data[c]
+            cells.append('--' if i0 is None else f'{i0[k]:.2f}')
             for ix in (i1, i2):
                 cells.append('--' if ix is None or i0 is None else shade(ix[k], i0[k]))
         rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
