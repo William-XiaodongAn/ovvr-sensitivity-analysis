@@ -43,6 +43,9 @@
 \usepackage{tabularx}
 \usepackage[normalem]{ulem}
 \usepackage{xcolor}
+\usepackage{colortbl}
+\definecolor{up1}{RGB}{253,232,214}\definecolor{up2}{RGB}{248,195,154}\definecolor{up3}{RGB}{239,154,92}
+\definecolor{dn1}{RGB}{221,233,248}\definecolor{dn2}{RGB}{179,205,238}\definecolor{dn3}{RGB}{127,168,222}
 \providecommand{\mathbold}[1]{\bm{#1}}
 \newcommand{\mtx}[1]{\mathbold{#1}}
 \renewcommand{\thesubfigure}{\Alph{subfigure}}
@@ -135,7 +138,7 @@ compounds\cite{colatsky2016cipa,crumb2016evaluation,li2017improving}.
 We use the epicardial version of the TNNP human ventricular model\cite{tentusscher2004model,tentusscher2006alternans},
 with 19 state variables per cell. In tissue the transmembrane potential $V$ obeys the monodomain equation
 \begin{equation}
-\frac{\partial V}{\partial t} = \nabla\cdot(D\nabla V) - \frac{I_\mathrm{ion} + I_\mathrm{stim}}{C_m},
+\frac{\partial V}{\partial t} = D\nabla^2 V - \frac{I_\mathrm{ion} + I_\mathrm{stim}}{C_m},
 \label{eq:mono}
 \end{equation}
 and for an isolated cell (0D) the diffusion term is absent. The ionic current is the sum of twelve currents,
@@ -216,11 +219,6 @@ outside $S$,
 $\iota_k = 1$ means that any change of $c_k$ changes the AP; $\iota_k \approx 0$ means that $c_k$ can be changed
 along insensitive directions without a visible change of the AP.
 
-Reference~\onlinecite{jaeger2019detecting} used the window $[-100, 400]$~ms around the stimulus and samples every
-0.2~ms. To compare the single cell with tissue we use one setting at all levels: the window aligned to the local
-activation and the currents at every solver step (Sec.~\ref{sec:tissue}). In the single cell the activation follows
-the stimulus by 0.9~ms, so the two windows nearly coincide.
-
 \begin{figure*}
 \centering
 \begin{tikzpicture}[node distance=4mm and 4.5mm, every node/.style={font=\footnotesize},
@@ -244,8 +242,8 @@ local activation.}
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/fig_method_0d.pdf}
-\caption{The method for the isolated TNNP cell without drug (\figtwosetting). (a) Voltage and the main currents during the recorded
-beat (stimulus at $t = 0$); these are the columns of $A$. (b) Singular values of $A$. (c) Largest $H$ of each
+\caption{The method for the isolated TNNP cell without drug. (a) Voltage and the main currents during the recorded
+beat, from the upstroke at $t_\mathrm{act}$; these are the columns of $A$. (b) Singular values of $A$. (c) Largest $H$ of each
 singular direction for $\epsilon = \pm 0.5$; directions below $\delta = 0.25$ (blue) form $S$. (d) AP for
 $\epsilon = -0.5$ (solid) and $+0.5$ (dotted) along an identifiable direction ($\bm{v}_0$, mainly $g_\mathrm{Na}$,
 which changes the upstroke) and an insensitive direction ($\bm{v}_9$).}
@@ -264,7 +262,7 @@ the middle of the cable or the center of the sheet.
 \textit{Diffusion current.} In tissue the AP of a cell is also shaped by the current it receives from its
 neighbors. We write the diffusion term of Eq.~\eqref{eq:mono} as a current,
 \begin{equation}
-I_D = -C_m\,\nabla\cdot(D\nabla V),
+I_D = -C_m D\nabla^2 V,
 \label{eq:ID}
 \end{equation}
 and add it as a 13th column of $A$, with $D$ as a 13th parameter that is perturbed like the conductances,
@@ -272,18 +270,10 @@ $D \rightarrow D(1 + \epsilon v_{i,13})$. In the isolated cell this column is ze
 direction (pure $D$) with $\sigma = 0$ and $H = 0$; the index of $D$ is then zero and the twelve conductance indices
 are unchanged.
 
-\textit{Window.} In the cable the measured cell activates long after the stimulus (about 180~ms at 12~cm), and the
-activation time changes with every perturbation that changes the conduction velocity. Each recorded AP is therefore
-aligned to its own activation: $t_\mathrm{act}$ is the time at which $V$ crosses $-40$~mV on the upstroke (linear
-interpolation between samples), and both $A$ and $H$ use the window $W = [t_\mathrm{act} - 100, t_\mathrm{act} + 400]$~ms,
-which contains the whole AP. The unperturbed and the perturbed APs are each cut around their own $t_\mathrm{act}$, so a
-change of the conduction time alone does not change $H$, and $H$ measures the change of the AP itself, as in 0D.
-The same window is used in 0D.
-
-\textit{Sampling.} In tissue $I_\mathrm{Na}$ and $I_D$ are spikes of about 0.2~ms. Sampled every 0.2~ms, their
-contribution to $A$ depends on where the upstroke falls between two samples, which changes from cell to cell. The
-currents are therefore recorded at every solver step (0.04~ms) in all geometries, including the single cell, and
-$\dot V_\mathrm{max}$ is taken at the solver step for every cell during the simulation.
+\textit{Window.} Each recorded AP is aligned to its own activation time $t_\mathrm{act}$, the upstroke crossing of
+$-40$~mV, and both $A$ and $H$ use the window $W = [t_\mathrm{act} - 100, t_\mathrm{act} + 400]$~ms. In tissue the
+activation of the measured cell is delayed by the conduction time, which changes with the perturbation; with this
+alignment $H$ compares the shape of the AP, as in the single cell.
 
 Each geometry uses its own singular directions: the 1D directions are computed from $A$ of the cable and tested in
 the cable, and the 2D directions from $A$ of the sheet and tested in the sheet.
@@ -326,115 +316,72 @@ times give a stable single spiral with $T$ and $\lambda$ within 2\%. \todo{State
 \section{Data Acquisition}
 %==========================================================================
 All simulations use the same TNNP code in WebGL 2.0 through the Abubu.js library\cite{kaboudian2019realtime}, run in
-Chrome on an NVIDIA RTX~4090 GPU. Gating variables are integrated with the Rush--Larsen method\cite{rush1978practical}
-and the voltage and the concentrations with forward Euler; the Laplacian uses a nine-point stencil with no-flux
-boundaries. The parameters are listed in Table~\ref{tab:config}.
+Chrome on an NVIDIA RTX~4090 GPU (Table~\ref{tab:config}). Gating variables are integrated with the Rush--Larsen
+method\cite{rush1978practical} and the voltage and the concentrations with forward Euler; the Laplacian is discretized
+with central differences and no-flux boundaries.
 
-For every condition the unperturbed (drug-adjusted) model is first paced for 1000~s at the basic cycle length (BCL)
-and its state is stored. Every perturbation then starts from this state, is paced for 20 beats, and the 21st beat
-is recorded, as in Ref.~\onlinecite{jaeger2019detecting}. With the original settings of
-Ref.~\onlinecite{jaeger2019detecting} (stimulus window, currents every 0.2~ms) the 0D implementation reproduces its
-Table~IV (Table~\ref{tab:index0d}); all other results use the settings of Table~\ref{tab:config}.
+For every condition the unperturbed (drug-adjusted) model is paced for 1000~s and its state is stored: the whole tissue
+for the cable and the paced sheet, and the single cell for the spiral, whose sheet is uniform before S1. Every
+perturbation starts from this state and is paced for 20 beats; the 21st beat is recorded. All stimuli, including S1 and
+S2, are $-40$~A/F for 1~ms. The cable is stimulated through its first 4 cells and the sheet through $2\times2$ cells in a
+corner; the measured cell is the middle of the cable and the center of the sheet. The currents are recorded every
+0.04~ms, the voltage every 0.2~ms, and $\dot V_\mathrm{max}$ at every time step. Spirals are simulated for 8~s and
+measured after 2~s; the tip is located every 0.4~ms. The spiral threshold is $\delta_{2D} = 0.15$ ($x = 5\%$).
 
 \begin{table}[htbp]
 \centering
-\caption{Simulation configuration; the same values are used for 0D, 1D, the paced 2D sheet and the spiral.}
+\caption{Simulation configuration details, including temporal and spatial discretizations, texture size, domain size
+and the parameters of the identifiability analysis.}
 \label{tab:config}
 \vspace{0.5em}
 \begin{tabular}{lcc}
 \hline\hline
 \textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
 \hline
-Time step & $dt$ & 0.02 ms \\
-Solver step (two half steps) & -- & 0.04 ms \\
-Voltage sampling & -- & 0.2 ms \\
-Current sampling & -- & 0.04 ms \\
-Upstroke velocity & $\dot V_\mathrm{max}$ & every solver step \\
-Space step & $dx$ & 0.0234 cm \\
-Diffusion coefficient & $D$ & 0.001 cm$^2$/ms$^{\,a}$ \\
-Membrane capacitance & $C_m$ & 1 $\mu$F/cm$^2$ \\
-Cable & -- & 1024 cells (24 cm) \\
-Sheet, paced and spiral & -- & $1024^2$ cells (24 cm) \\
-Isolated cells, cable / sheet & -- & 4 / $2\times2$ \\
-Measured cell, cable / sheet & -- & middle / centre \\
-Basic cycle length & BCL & 1000 ms$^{\,b}$ \\
-Prepacing & -- & 1000 s$^{\,c}$ \\
-Beats before the recorded beat & -- & 20 \\
-Stimulus (also S1, S2) & $I_\mathrm{stim}$ & $-40$ A/F, 1 ms \\
-S1 / S2 region & -- & edge strip / quadrant \\
-Window (A and $H$) & $W$ & $t_\mathrm{act} + [-100, 400]$ ms \\
+Simulation time step & $dt$ & 0.02 ms \\
+Measurement time step (voltage) & -- & 0.2 ms \\
+Measurement time step (currents) & -- & 0.04 ms \\
+Space step & $dx$, $dy$ & 0.0234 cm \\
+Diffusion coefficient & $D$ & 0.001 cm$^2$/ms \\
+Texture size (1D) & -- & $1024\times1$ \\
+Texture size (2D) & -- & $1024\times1024$ \\
+Domain size & -- & 24 cm \\
+Basic cycle length & BCL & 1000 ms \\
 Perturbation & $\epsilon$ & $\pm 0.5$ \\
-Directions, spiral & $\bm{v}_i$ & paced 2D sheet \\
-Threshold, AP / spiral & $\delta$ / $\delta_{2D}$ & $5x$ / $3x$ \\
-Tolerance per feature & $x$ & 5\% (7.5\% check) \\
-Spiral simulation / transient & -- & 8 s / 2 s \\
-Tip threshold / sampling & -- & $-40$ mV / 0.4 ms \\
+Threshold & $\delta$ & 0.25 \\
 \hline\hline
 \end{tabular}
-\raggedright\footnotesize
-$^a$The diagonal term of the nine-point stencil makes the effective coefficient $\tfrac{4}{3}D$ (Appendix~\ref{app:stencil}).
-$^b$BCL = 800 and 600 ms planned.
-$^c$Of the tissue itself for the cable and the paced sheet; of the single cell for the spiral, whose sheet is uniform
-before S1.
 \end{table}
 
 %==========================================================================
 \section{Results}
 %==========================================================================
 \subsection{Single cell}
-\textit{Validation.} With the original settings, Table~\ref{tab:index0d} compares our 0D indices with Table~IV of
-Ref.~\onlinecite{jaeger2019detecting}. Without drug
-and with cisapride all 12 indices agree to two decimals; with verapamil 7 of 12 agree and the others differ by at
-most 0.02. Without drug the insensitive space contains the directions $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$
-[Fig.~\ref{fig:method0d}(c)]. For all ten CiPA compounds at 4~EFTPC$_\mathrm{max}$ the insensitive space is spanned
-by the same eight directions (Table~\ref{tab:index0dcipa}).
-
-\textit{Unified settings.} Table~\ref{tab:indextissue} lists the indices with the settings of
-Table~\ref{tab:config} for the single cell, the cable and the paced sheet. \todo{Text; CiPA compounds.}
+Table~\ref{tab:index} lists the identifiability index of every parameter in the single cell, the cable and the
+paced sheet. The 0D indices agree with Table~IV of Ref.~\onlinecite{jaeger2019detecting} to within 0.01. Without drug
+the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
+\todo{1D and 2D.}
 
 \begin{table*}[htbp]
 \centering
-\caption{Identifiability index with the settings of Table~\ref{tab:config} ($\delta = 0.25$, BCL 1000~ms): the isolated
-cell (0D), the middle of the 24~cm cable (1D) and the center of the paced $24\times24$~cm sheet (2D), each with its own
-singular directions; ``--'': not computed yet.}
-\label{tab:indextissue}
+\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms). Paper: Table~IV of
+Ref.~\onlinecite{jaeger2019detecting}; 0D: the isolated cell; 1D: the middle of the 24~cm cable; 2D: the center of the
+paced $24\times24$~cm sheet, each with its own singular directions. The 1D and 2D values are shaded by their change from
+0D, red for higher and blue for lower, light to dark for 0.01--0.04, 0.05--0.14 and 0.15 or more; $^*$0D differs
+from the paper; ``--'': not computed yet.}
+\label{tab:index}
 \vspace{0.5em}
-\begin{tabular}{lccccccccc}
-\hline\hline
- & \multicolumn{3}{c}{No drug} & \multicolumn{3}{c}{Cisapride} & \multicolumn{3}{c}{Verapamil} \\
-\textbf{Parameter} & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D \\
-\hline
-\input{tables/index_tissue.tex}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccccccc}
+\toprule
+ & \multicolumn{4}{c}{No drug} & \multicolumn{4}{c}{Cisapride} & \multicolumn{4}{c}{Verapamil} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+\textbf{Parameter} & Paper & 0D & 1D & 2D & Paper & 0D & 1D & 2D & Paper & 0D & 1D & 2D \\
+\midrule
+\input{tables/index_main.tex}
 \end{tabular}
 \end{table*}
 
-\begin{table}[htbp]
-\centering
-\caption{Validation with the original settings of Ref.~\onlinecite{jaeger2019detecting} (stimulus window, currents
-every 0.2~ms): identifiability index in 0D from its Table~IV (``paper'') and from our implementation (``ours'');
-$^*$differs at two decimals.}
-\label{tab:index0d}
-\vspace{0.5em}
-\begin{tabular}{lcccccc}
-\hline\hline
- & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Verapamil} \\
-Current & paper & ours & paper & ours & paper & ours \\
-\hline
-\input{tables/index_0d_paper.tex}
-\end{tabular}
-\end{table}
-
-\begin{table*}[htbp]
-\centering
-\caption{Identifiability index in 0D for the CiPA compounds at 4~EFTPC$_\mathrm{max}$ (BCL 1000~ms, $\delta=0.25$),
-original settings. \todo{Replace with the unified settings.}}
-\label{tab:index0dcipa}
-\vspace{0.5em}
-\begin{tabular}{lcccccccccc}
-\hline\hline
-\input{tables/index_0d_cipa.tex}
-\end{tabular}
-\end{table*}
 
 \subsection{1D cable}
 \todo{Results of the 24 cm cable (activation window, currents at 0.04 ms): $S$ and indices in 0D and 1D, the
@@ -461,21 +408,6 @@ diffusion direction, BCL 1000, 800, 600 ms.}
 
 \section*{Acknowledgments}
 \todo{Grants.}
-
-\appendix
-\section{Effective diffusion coefficient of the nine-point stencil}
-\label{app:stencil}
-The Laplacian is $L = (1-\gamma)L_5 + \gamma L_\times$ with $\gamma = 1/3$, where $L_5$ is the five-point stencil and
-$L_\times$ the stencil of the four diagonal neighbors\cite{patra2006stencils}. In our implementation (as in the
-WebGL code of Ref.~\onlinecite{kaboudian2019realtime}) the diagonal term is multiplied by $1/dx^2 + 1/dy^2 = 2/dx^2$
-where $1/dx^2$ is required, which makes it twice as large; for smooth fields this gives $L \approx (1+\gamma)\nabla^2$,
-an effective diffusion coefficient of $\tfrac{4}{3}D = 1.33\times10^{-3}$~cm$^2$/ms. The measured conduction
-velocity of a plane wave, 66~cm/s, agrees with this value. All tissue simulations use the same stencil, and a plane
-wave in the sheet is identical to the wave in the cable.
-
-\section{Sampling of the tissue currents}
-\todo{Show that the $I_\mathrm{Na}$ column norm varies by $\pm15\%$ between equivalent cable cells when sampled every
-0.2~ms, and not at 0.04~ms.}
 
 \bibliographystyle{apsrev4-2}
 \bibliography{refs}

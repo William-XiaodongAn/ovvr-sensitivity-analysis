@@ -218,56 +218,52 @@ def table_drugs():
     write_table('drugs.tex', [head, r'\hline'] + rows)
 
 
-def table_0d_paper():
-    res = json.load(open(os.path.join(ROOT, 'results', 'identifiability_results_7fixes_dt0.02.json')))
-    rows = []
-    for k, name in enumerate(r.TABLE_ORDER):
-        cells = []
-        for cond in ('none', 'cisapride', 'verapamil'):
-            ours, paper = res[cond]['identifiability'][name], r.PAPER_TABLE_IV[cond][k]
-            mark = '' if abs(round(ours, 2) - paper) < 0.005 else '$^*$'
-            cells += [f'{paper:.2f}', f'{ours:.2f}{mark}']
-        rows.append(LATEX_NAMES[k] + ' & ' + ' & '.join(cells) + r' \\')
-    write_table('index_0d_paper.tex', rows)
+def shade(v, base):
+    """Cell colour of a 1D/2D index by its change from 0D: up1-3 / dn1-3 (0.01-0.04, 0.05-0.14, >= 0.15)."""
+    d = round(v, 2) - round(base, 2)
+    a = abs(d)
+    if a < 0.005:
+        return f'{v:.2f}'
+    level = 1 if a < 0.045 else 2 if a < 0.145 else 3
+    return '\\cellcolor{' + ('up' if d > 0 else 'dn') + f'{level}}}{v:.2f}'
 
 
-def table_0d_cipa():
-    keys = [('bepridil', 'Bep'), ('chlorpromazine', 'Chl'), ('cisapride_cipa', 'Cis'), ('diltiazem', 'Dil'),
-            ('dofetilide', 'Dof'), ('mexiletine', 'Mex'), ('ranolazine', 'Ran'), ('sotalol', 'Sot'),
-            ('terfenadine', 'Ter'), ('verapamil_cipa', 'Ver')]
-    res = {k: json.load(open(os.path.join(ROOT, 'results', 'identifiability_0d', f'{k}_dt0.02.json'))) for k, _ in keys}
-    head = r'\textbf{Current} & ' + ' & '.join(a for _, a in keys) + r' \\'
-    rows = [LATEX_NAMES[i] + ' & ' + ' & '.join(f"{res[k]['identifiability'][n]:.2f}" for k, _ in keys) + r' \\'
-            for i, n in enumerate(r.TABLE_ORDER)]
-    write_table('index_0d_cipa.tex', [head, r'\hline'] + rows)
-
-
-def table_tissue():
-    """Identifiability index with the unified settings: 0D cell, 1D cable and paced 2D sheet ('--' if not run yet)."""
-    def idx(name, part):
+def table_main():
+    """Identifiability index: Table IV of Jaeger et al. (paper), and our 0D cell, 1D cable and paced 2D sheet with
+    the unified settings ('--' if not run yet); 1D and 2D cells coloured by their change from 0D."""
+    def spaces(name, part):
         p = os.path.join(TISSUE, f'{name}.json')
         return json.load(open(p))['spaces'][part]['0.25']['index'] if os.path.exists(p) else None
-    cols = []
-    for cond in ('none', 'cisapride', 'verapamil'):
-        cols += [idx(f'1d_{cond}_bcl1000_L24', '0d'), idx(f'1d_{cond}_bcl1000_L24', 'own'), idx(f'2d_{cond}_bcl1000_L24', 'own')]
     names = LATEX_NAMES + ['$D$']
-    rows = [nm + ' & ' + ' & '.join('--' if col is None else f'{col[k]:.2f}' for col in cols) + r' \\'
-            for k, nm in enumerate(names)]
-    write_table('index_tissue.tex', rows)
+    conds = ('none', 'cisapride', 'verapamil')
+    data = {c: (r.PAPER_TABLE_IV[c] + [None], spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'),
+                spaces(f'2d_{c}_bcl1000_L24', 'own')) for c in conds}
+    rows = []
+    for k, nm in enumerate(names):
+        cells = []
+        for c in conds:
+            paper, i0, i1, i2 = data[c]
+            cells.append('--' if paper[k] is None else f'{paper[k]:.2f}')
+            if i0 is None:
+                cells.append('--')
+            else:
+                mark = '$^*$' if paper[k] is not None and abs(round(i0[k], 2) - paper[k]) >= 0.005 else ''
+                cells.append(f'{i0[k]:.2f}{mark}')
+            for ix in (i1, i2):
+                cells.append('--' if ix is None or i0 is None else shade(ix[k], i0[k]))
+        rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+    open(os.path.join(TAB, 'index_main.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
 
 
 def macros(unified, spiral_run):
-    setting = ('unified settings: activation window, currents every 0.04~ms' if unified else
-               r'original settings of Ref.~\onlinecite{jaeger2019detecting}')
     spiral = 'new spiral protocol' if spiral_run.endswith('v2d') else r'earlier spiral protocol \todo{replace}'
-    open(os.path.join(TAB, 'macros.tex'), 'w').write(
-        '\\newcommand{\\figtwosetting}{' + setting + '}\n' + '\\newcommand{\\spiralexample}{' + spiral + '}\n')
+    open(os.path.join(TAB, 'macros.tex'), 'w').write('\\newcommand{\\spiralexample}{' + spiral + '}\n')
 
 
 if __name__ == '__main__':
     unified, H = fig_method_0d()
     print('0D example:', 'unified settings' if unified else 'original settings', np.round(H, 3).tolist())
     spiral_run = fig_geometry()
-    table_drugs(); table_0d_paper(); table_0d_cipa(); table_tissue()
+    table_drugs(); table_main()
     macros(unified, spiral_run)
     print('done')
