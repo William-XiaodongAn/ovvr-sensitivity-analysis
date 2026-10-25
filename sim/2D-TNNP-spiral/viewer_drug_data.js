@@ -1,0 +1,1 @@
+const drugData = {"drug_name": "viewer (drug factors come from view/<name>.json)", "EFTPCmax": 0.0, "INa": {"IC50": 0.0, "h": 1.0}, "IKr": {"IC50": 0.0, "h": 1.0}, "ICaL": {"IC50": 0.0, "h": 1.0}, "INaL": {"IC50": 0.0, "h": 1.0}, "IKs": {"IC50": 0.0, "h": 1.0}, "Ito": {"IC50": 0.0, "h": 1.0}, "IK1": {"IC50": 0.0, "h": 1.0}};

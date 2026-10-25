@@ -1,0 +1,16 @@
+# raw runs (≈ 150 GB)
+sim/data/
+__pycache__/
+# LaTeX build files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/mainNotes.bib
+paper/main.pdf
+# generated page
+report/index.html

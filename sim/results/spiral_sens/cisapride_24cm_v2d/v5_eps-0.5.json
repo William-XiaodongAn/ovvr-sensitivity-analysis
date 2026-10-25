@@ -1,0 +1,223 @@
+{
+ "drug": "test1(cisapride)",
+ "domain_cm": 24,
+ "grid": 1024,
+ "dx_mm": 0.234375,
+ "dt_ms": 0.02,
+ "S2_ms": 461.52,
+ "PS_count_steady": {
+  "mean": 1.038269550748752,
+  "max": 3,
+  "fraction_single": 0.978369384359401,
+  "fraction_zero": 0.0016638935108153079
+ },
+ "period_ms": {
+  "median": 286.63325322568426,
+  "mean": 287.6374602670792,
+  "std": 6.722979653283427,
+  "n": 180
+ },
+ "cv_rotations": 20,
+ "cv_spread": 0.05335656598792903,
+ "tip_center_cm": [
+  6.030468750000001,
+  6.587265625000001
+ ],
+ "core_radius_cm": {
+  "mean": 1.1734323064992898,
+  "max": 2.9098943768500996
+ },
+ "tip_drift_cm": 0.5793349353225268,
+ "tip_min_distance_to_boundary_cm": 4.0546875,
+ "cv_cm_per_s": {
+  "median": 40.32339968926231,
+  "n_pixels": 424778
+ },
+ "wavelength_cm": {
+  "median": 12.18939414806664,
+  "method": "front spacing"
+ },
+ "gpu_tip": {
+  "-80": {
+   "core_radius_cm": 1.0246069465859522,
+   "core_radius_iqr_cm": 0.17090819106105093,
+   "rotations": 20,
+   "core_radius_global_cm": 1.2209849536035278,
+   "drift_cm": 0.7327351090485931,
+   "min_distance_to_boundary_cm": 4.10247015953064,
+   "fraction_detected": 0.9175388307446171,
+   "fraction_multiple": 0.05332977801479901
+  },
+  "-40": {
+   "core_radius_cm": 0.48761304371765346,
+   "core_radius_iqr_cm": 0.3523477173331056,
+   "rotations": 20,
+   "core_radius_global_cm": 1.1353543150823628,
+   "drift_cm": 0.449146938674846,
+   "min_distance_to_boundary_cm": 4.074993252754211,
+   "fraction_detected": 0.9776681554563029,
+   "fraction_multiple": 0.5444303713085794
+  }
+ },
+ "S2_window_ms": [
+  377.75,
+  545.25
+ ],
+ "S2_attempts": [
+  {
+   "s2_time": 509,
+   "s2_rule": "first guess",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 489,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 469,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 449,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 429,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 409,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 389,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 369,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 439,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 404,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 386.52,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 377.76,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 373.36,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 375.56,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 376.64,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 529,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 549,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 539,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 544,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 546.52,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 545.24,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 461.52,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  }
+ ],
+ "wavelength_cv_T_cm": 11.558027234052801
+}

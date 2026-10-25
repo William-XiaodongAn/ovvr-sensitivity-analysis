@@ -1,0 +1,107 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TP06 Spiral Viewer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* control bar above the running simulation; the app's own canvases keep their colours */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --ink: #15191e; --ink-2: #47505b; --ink-3: #6e7681; --rule: #dbe1e7;
+  --accent: #2a6fc4;
+  --display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111418; --surface: #181c21; --ink: #eceff3; --ink-2: #b7bec8; --ink-3: #8c949f; --rule: #2c323a; --accent: #6aa6ec; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111418; --surface: #181c21; --ink: #eceff3; --ink-2: #b7bec8; --ink-3: #8c949f; --rule: #2c323a; --accent: #6aa6ec; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+main { max-width: 1100px; margin: 0 auto; padding-block: 24px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 18px; }
+main > * { min-width: 0; }
+h1 { font: 600 clamp(24px, 3.2vw, 32px)/1.2 var(--display); margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 75ch; }
+.lede { color: var(--ink-2); }
+form { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; background: var(--surface); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 12px 14px; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--ink-3); }
+select { font: 14px var(--body); color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 5px 8px; max-width: 100%; }
+#run-select { min-width: 0; width: min(420px, 100%); }
+button { font: 600 14px var(--body); color: #fff; background: var(--accent); border: 0; border-radius: 6px; padding: 8px 16px; cursor: pointer; }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#sim-status { font: 14px var(--mono); color: var(--ink-2); }
+.sim { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.sim canvas { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule) !important; background: #fff; }
+#canvas_2 { display: none !important; }
+#gui-slot { min-width: 0; }
+#gui-slot .dg.main { margin: 0 !important; }
+.notes { display: grid; gap: 6px; padding-left: 20px; margin: 0; color: var(--ink-2); font-size: 14px; max-width: 95ch; }
+</style>
+<main>
+<header style="display:grid;gap:8px">
+  <h1>TP06 spiral wave and its tip trajectory</h1>
+  <p class="lede">The WebGL simulation of the analysis runs in this page: the model&rsquo;s 1000 s steady state, 20 beats at 1 Hz with the chosen perturbation, S1S2 at the S2 time found for that run, then the spiral. White: tip positions after 2 s.</p>
+</header>
+<form id="controls">
+  <label for="view-select">Condition<select id="view-select"><option value="none">No drug</option><option value="cisapride">Cisapride (gKr × 0.5)</option></select></label>
+  <label for="run-select">Perturbation<select id="run-select"></select></label>
+  <label for="tip-select">Tip threshold<select id="tip-select"><option value="-40">&minus;40 mV (analysis)</option><option value="-80">&minus;80 mV (WebGL default)</option></select></label>
+  <label for="grid-select">Sheet<select id="grid-select"><option value="512">12 cm, 512&sup2; (fast)</option><option value="1024">24 cm, 1024&sup2; (as in the analysis)</option></select></label>
+  <label for="beats-select">Before S1S2<select id="beats-select"><option value="20">20 paced beats (as in the analysis)</option><option value="0">no pacing (quick look)</option></select></label>
+  <button type="submit">Run</button>
+</form>
+<p id="sim-status">loading the simulation&hellip;</p>
+<div class="sim">
+  <canvas id="canvas_1" width="512" height="512">The simulation needs WebGL 2.</canvas>
+  <canvas id="canvas_2" width="512" height="512"></canvas>
+  <div id="gui-slot"></div>
+</div>
+<ul class="notes">
+  <li>Membrane potential from &minus;90 to 10 mV. The tip is where the threshold isoline crosses dV/dt = 0, marked once per frame (about 4 ms of simulated time); the path is cleared at 2 s, after S1S2.</li>
+  <li>Right panel: change the threshold while it runs (Tip Trajectory &rarr; Threshold); untick and tick &ldquo;Plot Tip Trajectory?&rdquo; to clear the path.</li>
+  <li>The 20 paced beats take one to two minutes on the 12 cm sheet before the spiral starts; the 24 cm sheet is about four times slower.</li>
+</ul>
+</main>
+<script>
+(function () {
+  var OPTIONS = {"none": [["baseline", "unperturbed"], ["v0_eps-0.5", "v0, \u03b5 = -0.5  (H_2D = 0.50, H_0D = 0.53)"], ["v0_eps+0.5", "v0, \u03b5 = +0.5  (H_2D = 0.43, H_0D = 0.53)"], ["v1_eps-0.5", "v1, \u03b5 = -0.5  (H_2D = 0.29, H_0D = 1.08)"], ["v1_eps+0.5", "v1, \u03b5 = +0.5  (H_2D = 0.38, H_0D = 1.08)"], ["v2_eps-0.5", "v2, \u03b5 = -0.5  (H_2D = 0.64, H_0D = 0.66)"], ["v2_eps+0.5", "v2, \u03b5 = +0.5  (H_2D = 0.29, H_0D = 0.66)"], ["v3_eps-0.5", "v3, \u03b5 = -0.5  (H_2D = 0.21, H_0D = 0.13)"], ["v3_eps+0.5", "v3, \u03b5 = +0.5  (H_2D = 0.36, H_0D = 0.13)"], ["v4_eps-0.5", "v4, \u03b5 = -0.5  (H_2D = 0.20, H_0D = 0.56)"], ["v4_eps+0.5", "v4, \u03b5 = +0.5  (H_2D = 0.39, H_0D = 0.56)"], ["v5_eps-0.5", "v5, \u03b5 = -0.5  (H_2D = 0.23, H_0D = 0.10)"], ["v5_eps+0.5", "v5, \u03b5 = +0.5  (H_2D = 0.09, H_0D = 0.10)"], ["v6_eps-0.5", "v6, \u03b5 = -0.5  (H_2D = 0.05, H_0D = 0.04)"], ["v6_eps+0.5", "v6, \u03b5 = +0.5  (H_2D = 0.06, H_0D = 0.04)"], ["v7_eps-0.5", "v7, \u03b5 = -0.5  (H_2D = 0.09, H_0D = 0.06)"], ["v7_eps+0.5", "v7, \u03b5 = +0.5  (H_2D = 0.11, H_0D = 0.06)"], ["v8_eps-0.5", "v8, \u03b5 = -0.5  (H_2D = 0.13, H_0D = 0.06)"], ["v8_eps+0.5", "v8, \u03b5 = +0.5  (H_2D = 0.13, H_0D = 0.06)"], ["v9_eps-0.5", "v9, \u03b5 = -0.5  (H_2D = 0.03, H_0D = 0.05)"], ["v9_eps+0.5", "v9, \u03b5 = +0.5  (H_2D = 0.03, H_0D = 0.05)"], ["v10_eps-0.5", "v10, \u03b5 = -0.5  (H_2D = 0.11, H_0D = 0.04)"], ["v10_eps+0.5", "v10, \u03b5 = +0.5  (H_2D = 0.06, H_0D = 0.04)"], ["v11_eps-0.5", "v11, \u03b5 = -0.5  (H_2D = 0.02, H_0D = 0.01)"], ["v11_eps+0.5", "v11, \u03b5 = +0.5  (H_2D = 0.01, H_0D = 0.01)"]], "cisapride": [["baseline", "unperturbed"], ["v0_eps-0.5", "v0, \u03b5 = -0.5  (H_2D = 0.62, H_0D = 0.54)"], ["v0_eps+0.5", "v0, \u03b5 = +0.5  (H_2D = 0.53, H_0D = 0.54)"], ["v1_eps-0.5", "v1, \u03b5 = -0.5  (H_2D = 0.38, H_0D = 0.97)"], ["v1_eps+0.5", "v1, \u03b5 = +0.5  (H_2D = 0.50, H_0D = 0.97)"], ["v2_eps-0.5", "v2, \u03b5 = -0.5  (H_2D = 0.33, H_0D = 0.66)"], ["v2_eps+0.5", "v2, \u03b5 = +0.5  (H_2D = 0.41, H_0D = 0.66)"], ["v3_eps-0.5", "v3, \u03b5 = -0.5  (H_2D = 0.36, H_0D = 0.16)"], ["v3_eps+0.5", "v3, \u03b5 = +0.5  (H_2D = 0.51, H_0D = 0.16)"], ["v4_eps-0.5", "v4, \u03b5 = -0.5  (H_2D = 0.36, H_0D = 0.60)"], ["v4_eps+0.5", "v4, \u03b5 = +0.5  (H_2D = 0.35, H_0D = 0.60)"], ["v5_eps-0.5", "v5, \u03b5 = -0.5  (H_2D = 0.32, H_0D = 0.13)"], ["v5_eps+0.5", "v5, \u03b5 = +0.5  (H_2D = 0.21, H_0D = 0.13)"], ["v6_eps-0.5", "v6, \u03b5 = -0.5  (H_2D = 0.20, H_0D = 0.02)"], ["v6_eps+0.5", "v6, \u03b5 = +0.5  (H_2D = 0.14, H_0D = 0.02)"], ["v7_eps-0.5", "v7, \u03b5 = -0.5  (H_2D = 0.16, H_0D = 0.08)"], ["v7_eps+0.5", "v7, \u03b5 = +0.5  (H_2D = 0.14, H_0D = 0.08)"], ["v8_eps-0.5", "v8, \u03b5 = -0.5  (H_2D = 0.03, H_0D = 0.03)"], ["v8_eps+0.5", "v8, \u03b5 = +0.5  (H_2D = 0.11, H_0D = 0.03)"], ["v9_eps-0.5", "v9, \u03b5 = -0.5  (H_2D = 0.05, H_0D = 0.05)"], ["v9_eps+0.5", "v9, \u03b5 = +0.5  (H_2D = 0.13, H_0D = 0.05)"], ["v10_eps-0.5", "v10, \u03b5 = -0.5  (H_2D = 0.13, H_0D = 0.04)"], ["v10_eps+0.5", "v10, \u03b5 = +0.5  (H_2D = 0.12, H_0D = 0.04)"], ["v11_eps-0.5", "v11, \u03b5 = -0.5  (H_2D = 0.13, H_0D = 0.01)"], ["v11_eps+0.5", "v11, \u03b5 = +0.5  (H_2D = 0.06, H_0D = 0.01)"]]};
+  var DEFAULTS = { view: 'none', label: 'baseline', tip: '-40', grid: '512', beats: '20' };
+  var KEY = 'tp06-spiral-viewer';
+  var sel = Object.assign({}, DEFAULTS);
+  try { Object.assign(sel, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+  if (!OPTIONS[sel.view]) sel = Object.assign({}, DEFAULTS);
+  var view = document.getElementById('view-select'), run = document.getElementById('run-select');
+  function fillRuns(value) {
+    run.innerHTML = '';
+    OPTIONS[view.value].forEach(function (o) {
+      var opt = document.createElement('option'); opt.value = o[0]; opt.textContent = o[1]; run.appendChild(opt);
+    });
+    run.value = OPTIONS[view.value].some(function (o) { return o[0] === value; }) ? value : 'baseline';
+  }
+  view.value = sel.view; fillRuns(sel.label);
+  document.getElementById('tip-select').value = sel.tip;
+  document.getElementById('grid-select').value = sel.grid;
+  document.getElementById('beats-select').value = sel.beats;
+  view.addEventListener('change', function () { fillRuns(run.value); });
+  document.getElementById('controls').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var next = { view: view.value, label: run.value, tip: document.getElementById('tip-select').value,
+                 grid: document.getElementById('grid-select').value, beats: document.getElementById('beats-select').value };
+    try { localStorage.setItem(KEY, JSON.stringify(next)); location.reload(); }
+    catch (err) { document.getElementById('sim-status').textContent = 'Could not store the choice in this browser: ' + err; }
+  });
+  var big = sel.grid === '1024';
+  window.simParams = { view: sel.view, label: sel.label, tip: sel.tip, beats: sel.beats, dt: 0.02,
+                       size: big ? 1024 : 512, ds: big ? 24 : 12, spf: 100 };
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+<script src="libs/stats_shim.js"></script>
+<script src="libs/abubu_shim.js"></script>
+<script src="viewer_drug_data.js"></script>
+<script>var require = { baseUrl: './', paths: { text: 'https://cdnjs.cloudflare.com/ajax/libs/require-text/2.0.12/text.min', shader: 'libs/shader', image: 'libs/image',
+  'ComputeGL/libs/gl-matrix': 'https://cdnjs.cloudflare.com/ajax/libs/gl-matrix/2.4.0/gl-matrix-min', 'ComputeGL/libs/dat.gui': 'https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min' } };</script>
+<script data-main="app/main" src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>

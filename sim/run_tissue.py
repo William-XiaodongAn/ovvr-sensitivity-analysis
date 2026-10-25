@@ -1,0 +1,290 @@
+"""0D, 1D and 2D identifiability with the activation window and currents at every solver step.
+
+Geometry (same dx and D as the 24 cm spirals):
+  1d : 1D-TNNP-cable, N cells (24 cm); the first ZERO cells are isolated (0D) and stimulated; measured cell N/2.
+  2d : 2D-TNNP-paced, N x N cells (24 x 24 cm); the ZERO x ZERO corner cells are isolated and stimulated;
+       measured cell: the centre of the sheet.
+Protocol as run_cable.py (BCL, 1000 s prepacing, 20 beats, beat 21, dt = 0.02 ms, dV/dt_max at the solver step).
+Differences from run_cable.py / run_paced2d.py:
+  - the current matrix A and the measure H both use the window [t_act - 100, t_act + 400] ms around the local
+    activation (-40 mV upstroke) of the measured cell;
+  - the control run records the currents at every solver step (0.04 ms), so the I_Na and diffusion spikes
+    (~0.2 ms wide in tissue) are resolved wherever the upstroke falls;
+  - each geometry uses only its own singular vectors.
+Runs: control, eps = +-0.5 along the 13 vectors of the measured cell ('own'); in 1d also along the 13 vectors of
+the 0D cell ('0d', activation window, 0.04 ms), measured at the 0D cell. The 0D cell is also compared with the
+0D pipeline (stimulus window, 0.2 ms samples) through its singular values.
+
+    python run_tissue.py --geometry 1d --drugs none,cisapride,verapamil --bcl 1000 --headless
+    python run_tissue.py --geometry 2d --drugs none,cisapride,verapamil --bcl 1000 --headless
+"""
+import argparse
+import json
+import os
+import pickle
+import threading
+import time
+import urllib.parse
+from http.server import ThreadingHTTPServer
+
+import numpy as np
+
+import run_cable as c
+import run_paper_table as r
+
+ROOT = r.ROOT
+APPS = {'1d': '1D-TNNP-cable', '2d': '2D-TNNP-paced'}
+EPS = c.EPS
+DELTAS = (0.25, 0.375)
+X_SWEEP = c.X_SWEEP
+WIN = c.WINDOW_MS
+
+
+class Session(c.CableSession):
+    """CableSession with the app and URL options of this script."""
+
+    def __init__(self, port, args, out):
+        self.out, self.args = out, args
+        self.chrome = r.Chrome(headless=args.headless)
+        opts = {'n': args.n, 'dx': args.dx, 'D': args.D, 'zero': args.zero, 'bcl': args.bcl,
+                'prepace': int(round(args.prepace)), 'beats': args.beats, 'pre': 100, 'post': args.post,
+                'dt': args.dt, 'spf': args.spf}
+        if args.geometry == '2d':
+            opts['patch'] = 'corner'
+        self.chrome.call('Page.navigate', url=f'http://127.0.0.1:{port}/{APPS[args.geometry]}/index.html?'
+                                              f'{urllib.parse.urlencode(opts)}')
+        for _ in range(300):
+            if self.chrome.eval("typeof window.cable !== 'undefined'"):
+                break
+            time.sleep(0.2)
+        else:
+            raise RuntimeError('app did not load')
+        self.config = self.chrome.eval('window.cable.config')
+        print(f'  WebGL renderer: {self.chrome.eval(r.WEBGL_RENDERER)}', flush=True)
+        print(f'  config: {self.config}', flush=True)
+        self.wait_idle(8 * 3600, 'prepace')
+
+
+def probes(meta):
+    """(index of the 0D cell, index of the measured cell) in the V and current arrays."""
+    if meta.get('geometry', '1d').startswith('2d'):
+        return {'v0': 0, 'vm': 1, 'i0': 0, 'im': 1}
+    cells = meta['current_cells']
+    return {'v0': 0, 'vm': meta['n'] // 2, 'i0': cells.index(0), 'im': cells.index(meta['n'] // 2)}
+
+
+def load_run(out, name):
+    meta = json.load(open(os.path.join(out, name + '.json')))
+    n = meta['n_samples']
+    V = np.fromfile(os.path.join(out, name + '_V.f32'), dtype=np.float32).astype(float)
+    V = V.reshape(n, -1)
+    t = meta['t0'] + np.arange(n) * meta['record_interval']
+    I = tI = None
+    if meta['currents']:
+        nI = meta['n_samples_I']
+        I = np.fromfile(os.path.join(out, name + '_I.f32'), dtype=np.float32).astype(float)
+        I = I.reshape(nI, -1, len(c.CURRENTS))
+        tI = meta['t0'] + np.arange(nI) * meta['time_step']
+    return meta, t, V, tI, I
+
+
+def drop_frozen(out, names):
+    """Runs in which even the stimulated cell (column 0: cable cell 0 / sheet corner probe) never depolarises: the page
+    stopped advancing (seen once in 2D, five runs in a row with V constant at rest). Their files are removed so that
+    the next attempt redoes them. Returns the names removed."""
+    bad = []
+    for n in names:
+        if not os.path.exists(os.path.join(out, n + '.json')):
+            continue
+        if load_run(out, n)[2][:, 0].max() < 0.0:
+            bad.append(n)
+            for suffix in ('.json', '_V.f32', '_I.f32'):
+                if os.path.exists(os.path.join(out, n + suffix)):
+                    os.remove(os.path.join(out, n + suffix))
+    return bad
+
+
+def act_rows(tI, t_act):
+    return (tI >= t_act + WIN[0] - 1e-9) & (tI <= t_act + WIN[1] + 1e-9)
+
+
+def vector_sets(args, meta, t, V, tI, I):
+    p = probes(meta)
+    sets = {}
+    ta_m = c.activation_time(t, V[:, p['vm']])
+    _, S, Vt = np.linalg.svd(I[act_rows(tI, ta_m), p['im'], :], full_matrices=False)
+    sets['own'] = {'sigma': S.tolist(), 'Vt': Vt.tolist(), 'rows': int(act_rows(tI, ta_m).sum())}
+    ta_0 = c.activation_time(t, V[:, p['v0']])
+    A0 = I[act_rows(tI, ta_0), p['i0'], :]
+    _, S0, Vt0 = np.linalg.svd(A0, full_matrices=False)
+    sets['0d'] = {'sigma': S0.tolist(), 'Vt': Vt0.tolist(), 'rows': int(len(A0))}
+    # the 0D pipeline's matrix: stimulus window, every 5th step (0.2 ms), 12 columns
+    k = np.round((tI - tI[0]) / meta['time_step']).astype(int)
+    coarse = (k % meta['record_every'] == 0) & (tI >= WIN[0] - 1e-9) & (tI <= WIN[1] + 1e-9)
+    _, Sc, _ = np.linalg.svd(I[coarse, p['i0'], :12], full_matrices=False)
+    sets['_sigma_0d_coarse'] = Sc.tolist()
+    sets['_max_abs_Idiff_0d'] = float(np.max(np.abs(A0[:, 12])))
+    return sets
+
+
+def all_runs(args, sets):
+    names = ['own'] + (['0d'] if args.geometry == '1d' else [])
+    for name in names:
+        for i, v in enumerate(sets[name]['Vt']):
+            for e in EPS:
+                yield f'{name}_v{i}_eps{e:+.1f}', [1.0 + e * x for x in v]
+
+
+def run_drug(key, drug_dict, port, args):
+    tag = f'{args.geometry}_{key}_bcl{args.bcl:g}{args.tag}'
+    out = os.path.join(ROOT, 'data', 'tissue', tag)
+    os.makedirs(out, exist_ok=True)
+    r.Handler.save_dir = out
+    print(f'\n=== {tag}: {r.DRUGS[key]} ===', flush=True)
+    with open(os.path.join(ROOT, APPS[args.geometry], 'drug_data.js'), 'w') as f:
+        f.write('const drugData = ' + json.dumps(r.drug_data(drug_dict, key), indent=4) + ';')
+    session = None
+    try:
+        for attempt in range(3):
+            try:
+                if not os.path.exists(os.path.join(out, 'control.json')):
+                    session = session or Session(port, args, out)
+                    session.run([{'name': 'control', 'mult': [1.0] * 13, 'currents': True}])
+                meta, t, V, tI, I = load_run(out, 'control')
+                sets = vector_sets(args, meta, t, V, tI, I)
+                jobs = [{'name': n, 'mult': m} for n, m in all_runs(args, sets)
+                        if not os.path.exists(os.path.join(out, n + '.json'))]
+                if jobs:
+                    session = session or Session(port, args, out)
+                    for k in range(0, len(jobs), 13):
+                        session.run(jobs[k:k + 13])
+                        print(f'  {min(k + 13, len(jobs))}/{len(jobs)} runs saved', flush=True)
+                bad = drop_frozen(out, ['control'] + [n for n, _ in all_runs(args, sets)])
+                if bad:
+                    raise RuntimeError(f'stimulated cell never fired (frozen page) in {bad}, files removed')
+                break
+            except Exception as e:                       # noqa: BLE001 - restart Chrome and redo what is missing
+                print(f'  {type(e).__name__}: {e}; restarting the browser', flush=True)
+                if session is not None:
+                    try:
+                        session.close()
+                    except Exception:                    # noqa: BLE001
+                        pass
+                session = None
+                if attempt == 2:
+                    raise
+    finally:
+        if session is not None:
+            session.close()
+    return analyse(key, out, sets, args, tag)
+
+
+def analyse(key, out, sets, args, tag):
+    meta, t, V0, _, _ = load_run(out, 'control')
+    p = probes(meta)
+    Tw = np.arange(round((WIN[1] - WIN[0]) / 0.2) + 1) * 0.2
+
+    def trace(Vr, m, v_index, dv_index):
+        ta = c.activation_time(t, Vr[:, v_index])
+        return {'t_act': ta, 'v': c.window(t, Vr[:, v_index], ta)[1] if np.isfinite(ta) else None,
+                'dv': m['dvdt_max'][dv_index]}
+
+    dv_m = p['vm']                                  # dvdt_max: per cell (1d) or per probe (2d)
+    base_m = trace(V0, meta, p['vm'], dv_m)
+    base_0 = trace(V0, meta, p['v0'], p['v0'])
+
+    def H(name, which):
+        mr, _, Vr, _, _ = load_run(out, name)
+        base, vi = (base_m, p['vm']) if which == 'm' else (base_0, p['v0'])
+        tr = trace(Vr, mr, vi, vi)
+        h = c.H_terms(Tw, base['v'], tr['v'], base['dv'], tr['dv']) if tr['v'] is not None else {'H': np.inf}
+        h['t_act'] = tr['t_act']
+        return h
+
+    res = {'drug': r.DRUGS[key], 'key': key, 'geometry': args.geometry, 'config': meta,
+           'baseline': {'t_act_measured_ms': base_m['t_act'], 't_act_0d_ms': base_0['t_act'],
+                        'dvdt_max_measured': base_m['dv'], 'dvdt_max_0d': base_0['dv'],
+                        'apd_measured': {f: r.compute_apd(base_m['v'], Tw, f) for f in (30, 50, 80, 90)},
+                        'apd_0d': {f: r.compute_apd(base_0['v'], Tw, f) for f in (30, 50, 80, 90)}},
+           'H_control': H('control', 'm')['H'], 'rows_A': sets['own']['rows'],
+           'sigma_0d_coarse': sets['_sigma_0d_coarse'], 'max_abs_Idiff_0d': sets['_max_abs_Idiff_0d'], 'sets': {}}
+    names = [('own', 'm')] + ([('0d', '0')] if args.geometry == '1d' else [])
+    for name, which in names:
+        vecs = []
+        for i, v in enumerate(sets[name]['Vt']):
+            hs = {f'{e:+.1f}': H(f'{name}_v{i}_eps{e:+.1f}', which) for e in EPS}
+            vecs.append({'v': v, 'sigma': sets[name]['sigma'][i], 'H': max(h['H'] for h in hs.values()), 'terms': hs})
+        res['sets'][name] = {'sigma': sets[name]['sigma'], 'vectors': vecs}
+    res['spaces'] = {}
+    for name, _ in names:
+        vecs = res['sets'][name]['vectors']
+        Vt = np.array([v['v'] for v in vecs])
+        res['spaces'][name] = {f'{d:g}': {'S': (S := [i for i, v in enumerate(vecs) if v['H'] < d]), 'index': c.index(Vt, S)}
+                               for d in sorted(set(DELTAS) | {5 * x for x in X_SWEEP})}
+    path = os.path.join(ROOT, 'results', 'tissue', f'{tag}.json')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    json.dump(res, open(path, 'w'), indent=1, default=float)
+    write_report(res, path[:-5] + '.md')
+    return res
+
+
+def write_report(res, path):
+    cfg, b = res['config'], res['baseline']
+    geo = ('cable of %d cells' % cfg['n']) if res['geometry'] == '1d' else ('sheet of %d x %d cells' % (cfg['n'], cfg['n']))
+    L = [f"# {res['geometry'].upper()}: {res['drug']} (BCL {cfg['bcl']:g} ms, activation window, currents every 0.04 ms)", '',
+         f"{geo}, dx = {10 * cfg['dx_cm']:.4f} mm ({cfg['n'] * cfg['dx_cm']:.0f} cm), D = {cfg['D']} cm^2/ms, "
+         f"{cfg['zero_d_cells']} isolated stimulated cells per side at the {'left end' if res['geometry'] == '1d' else 'corner'}; "
+         f"prepace {cfg['prepace_time'] / 1000:g} s, {cfg['beats']} beats, beat {cfg['beats'] + 1}; A has {res['rows_A']} rows.", '',
+         f"Measured cell: activation {b['t_act_measured_ms']:.1f} ms after the stimulus, dV/dt_max {b['dvdt_max_measured']:.0f} mV/ms, "
+         f"APD30/50/80/90 {', '.join(f'{b['apd_measured'][f]:.1f}' for f in (30, 50, 80, 90))} ms. 0D cell: activation "
+         f"{b['t_act_0d_ms']:.1f} ms, APD90 {b['apd_0d'][90]:.1f} ms; max |Idiff| = {res['max_abs_Idiff_0d']:.1e}. "
+         f"H(control) = {res['H_control']:.1e}.", '',
+         f"0D cell singular values, stimulus window at 0.2 ms (the 0D pipeline's matrix): "
+         f"{', '.join(f'{x:.4g}' for x in res['sigma_0d_coarse'][:5])} ...", '']
+    for name, title in (('own', f"{res['geometry'].upper()} vectors, measured cell"), ('0d', '0D vectors (0.04 ms, activation window), 0D cell')):
+        if name not in res['sets']:
+            continue
+        L += [f'## {title}', '', '| v | sigma | main components | H |', '|---|---|---|---|']
+        for i, v in enumerate(res['sets'][name]['vectors']):
+            L.append(f"| v{i} | {v['sigma']:.3g} | {c.components(v['v'], c.PARAMS)} | {v['H']:.3f} |")
+        sp = res['spaces'][name]
+        L += ['', ' · '.join(f"S (δ = {d:g}) = {sp[f'{d:g}']['S']}" for d in DELTAS), '',
+              '| parameter | ' + ' | '.join(f'index δ = {d:g}' for d in DELTAS) + ' |', '|---|' + '---|' * len(DELTAS)]
+        for k, nm in enumerate(c.PARAMS):
+            L.append(f'| {nm} | ' + ' | '.join(f"{sp[f'{d:g}']['index'][k]:.2f}" for d in DELTAS) + ' |')
+        L.append('')
+    open(path, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    print('\n'.join(L), flush=True)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--geometry', choices=('1d', '2d'), required=True)
+    p.add_argument('--drugs', default='none,cisapride,verapamil')
+    p.add_argument('--bcl', type=float, default=1000.0)
+    p.add_argument('--prepace', type=float, default=1e6)
+    p.add_argument('--beats', type=int, default=20)
+    p.add_argument('--post', type=float, default=900.0, help='recording after the stimulus [ms]: must reach t_act + 400')
+    p.add_argument('--n', type=int, default=1024)
+    p.add_argument('--dx', type=float, default=24 / 1024)
+    p.add_argument('--D', type=float, default=0.001)
+    p.add_argument('--zero', type=int, default=None, help='isolated cells (1d) or cells per side (2d); default 4 / 2')
+    p.add_argument('--dt', type=float, default=0.02)
+    p.add_argument('--spf', type=int, default=None)
+    p.add_argument('--tag', default='_L24')
+    p.add_argument('--headless', action='store_true')
+    args = p.parse_args()
+    args.zero = args.zero or (4 if args.geometry == '1d' else 2)
+    args.spf = args.spf or (2000 if args.geometry == '1d' else 200)
+    drug_dict = pickle.load(open(os.path.join(ROOT, 'drug_dict.pkl'), 'rb'))
+    server = ThreadingHTTPServer(('127.0.0.1', r.free_port()), r.Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        for key in args.drugs.split(','):
+            run_drug(key, drug_dict, server.server_address[1], args)
+    finally:
+        server.shutdown()
+
+
+if __name__ == '__main__':
+    main()
