@@ -198,6 +198,50 @@ def fig_geometry():
     return run
 
 
+
+def fig_geometry_webgl():
+    """Fig. 3 from screenshots of the WebGL apps (their own ComputeGL display, no drug): the AP of an isolated cell,
+    the cable 150 ms and the sheet 200 ms after the stimulus, and the spiral 6 s after S1 with its tip trajectory."""
+    import matplotlib.image as mpimg
+    d = os.path.join(FIG, 'webgl')
+    names = ['webgl_0d_cell.png', 'webgl_1d_cable.png', 'webgl_2d_sheet.png', 'webgl_2d_spiral.png']
+    if not all(os.path.exists(os.path.join(d, n)) for n in names):
+        return False
+    cell, cable, sheet, spiral = (mpimg.imread(os.path.join(d, n)) for n in names)
+    meas = '#c0392b'
+    fig = plt.figure(figsize=(7.0, 2.15))
+    gs = fig.add_gridspec(1, 4, width_ratios=[1.25, 1.6, 1, 1], wspace=0.12, left=0.01, right=0.99, top=0.86, bottom=0.05)
+
+    ax = fig.add_subplot(gs[0]); ax.imshow(cell); ax.axis('off')
+    ax.set_title('(a) 0D: isolated cell', loc='left', fontsize=8)
+
+    ax = fig.add_subplot(gs[1]); ax.set_xlim(0, 1024); ax.set_ylim(-260, 330); ax.axis('off')
+    ax.imshow(cable, extent=[0, 1024, 0, 64], aspect='auto')
+    ax.add_patch(Rectangle((0, 0), 1024, 64, fill=False, edgecolor='0.3', lw=0.6))
+    ax.annotate('4 isolated cells\n(D = 0, stimulated)', xy=(2, 0), xytext=(2, -230), fontsize=6.5,
+                arrowprops=dict(arrowstyle='-', lw=0.5))
+    ax.plot([512], [64 + 40], marker='v', color=meas, ms=5)
+    ax.text(512, 64 + 85, 'measured cell (12 cm)', ha='center', fontsize=6.5, color=meas)
+    ax.text(1024, -110, '24 cm', ha='right', fontsize=6.5, color='0.4')
+    ax.annotate('', xy=(560, 230), xytext=(60, 230), arrowprops=dict(arrowstyle='->', lw=0.7, color='0.4'))
+    ax.text(310, 260, 'wave, 150 ms after the stimulus', ha='center', fontsize=6.5, color='0.4')
+    ax.set_title('(b) 1D cable', loc='left', fontsize=8)
+
+    ax = fig.add_subplot(gs[2]); ax.imshow(sheet, extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
+    ax.plot([12], [12], marker='o', color='w', mec=meas, ms=5, mew=1.2)
+    ax.text(12, 13.3, 'measured', ha='center', fontsize=6.5, color='w')
+    ax.text(0.6, 0.8, r'2$\times$2 isolated', fontsize=6, color='w')
+    ax.text(23.4, 23.2, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
+    ax.set_title('(c) 2D sheet, paced', loc='left', fontsize=8)
+
+    ax = fig.add_subplot(gs[3]); ax.imshow(spiral, extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
+    ax.text(23.4, 23.2, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
+    ax.set_title('(d) 2D spiral (S1S2)', loc='left', fontsize=8)
+    fig.savefig(os.path.join(FIG, 'fig_geometry.pdf'), dpi=300)
+    plt.close(fig)
+    return True
+
+
 # ---------------------------------------------------------------------------
 # Tables
 # ---------------------------------------------------------------------------
@@ -350,7 +394,7 @@ def macros(unified, spiral_run):
 if __name__ == '__main__':
     unified, H = fig_method_0d()
     print('0D example:', 'unified settings' if unified else 'original settings', np.round(H, 3).tolist())
-    spiral_run = fig_geometry()
+    spiral_run = 'none_24cm_v2d' if fig_geometry_webgl() else fig_geometry()
     table_drugs(); table_main(); table_spiral()
     fig_bcl()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
