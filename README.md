@@ -23,6 +23,7 @@ sim/                      simulation and analysis (run everything from here)
   initial_states/           1000 s single-cell steady states (spiral initial conditions)
   results/                  result summaries (JSON + Markdown); raw runs go to sim/data/ (not in the repository)
 paper/                    LaTeX draft; make_figures.py writes figures/ and tables/ from sim/results
+  webgl_screenshots/        demo copies of the apps with a display, and the screenshots of Fig. 3
 report/                   make_tissue_page.py: HTML progress page (tables, index-vs-BCL charts, spiral figures)
 pipelines/run_all.sh      every run of the paper, then figures, paper and page
 ```
