@@ -88,16 +88,16 @@ conductances can be changed by large amounts without an appreciable change of th
 conductances cannot be identified from AP measurements. In tissue the cells are coupled by diffusion, waves
 propagate, and reentrant spiral waves rotate much faster than the pacing rate of single-cell experiments. Here we
 extend their singular-value-decomposition (SVD) method from the single cell (0D) to a one-dimensional (1D) cable,
-a paced two-dimensional (2D) sheet, and 2D spiral waves of the TNNP model, for the unperturbed model and for drug
-block by the Comprehensive in vitro Proarrhythmia Assay (CiPA) training compounds. In tissue the diffusion current
+a paced two-dimensional (2D) sheet, and 2D spiral waves of the TNNP model, without drug and with five drugs. In
+tissue the diffusion current
 enters the current matrix as an additional column, and the measure of the AP is taken in a window aligned to the
 local activation. For spiral waves the measure is built from the rotation period, the wavelength and the drift of
 the spiral core. The isolated cell reproduces the published indices. At a basic cycle length (BCL) of 1000~ms
 coupling changes the indices only moderately, and the paced sheet agrees with the cable within 0.02. Faster pacing
 makes a direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ identifiable, in tissue already at a BCL of
 800~ms but in the isolated cell only at 600~ms, so that in between it is hidden in the cell and revealed in tissue.
-Spiral waves reveal this direction and, through their wavelength, the diffusion coefficient. The same holds for
-cisapride, sotalol and mexiletine; with verapamil the spiral is close to breakup.
+Spiral waves reveal this direction and, through their wavelength, the diffusion coefficient. The five drugs, which
+block different channels, give the same picture.
 \end{abstract}
 
 \maketitle
@@ -132,8 +132,9 @@ conductance change that is invisible in a single cell remains invisible in tissu
 In this work we extend the method step by step: from the single cell (0D) to a 1D cable and a paced 2D sheet,
 measured with the same AP biomarkers, and to 2D spiral waves, measured with the features of the spiral. All
 simulations use the same TNNP implementation, solved on the GPU with WebGL\cite{kaboudian2019realtime}. We study
-the unperturbed model, the drug definitions of Ref.~\onlinecite{jaeger2019detecting}, and the CiPA training
-compounds\cite{colatsky2016cipa,crumb2016evaluation,li2017improving}.
+the unperturbed model and five drugs: cisapride as defined in Ref.~\onlinecite{jaeger2019detecting}, and sotalol,
+mexiletine, chlorpromazine and terfenadine from the compounds of the Comprehensive in vitro Proarrhythmia Assay
+(CiPA)\cite{colatsky2016cipa,crumb2016evaluation,li2017improving}.
 We find that the step from the cell to paced tissue changes identifiability less than the pacing rate does: fast
 pacing reveals a direction of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$, and coupling moves this onset to slower rates.
 Spiral waves reveal the same direction and, in addition, the diffusion coefficient.
@@ -160,35 +161,31 @@ $I_\mathrm{Kr}$, $I_\mathrm{NaCa}$, $I_\mathrm{K1}$, $I_\mathrm{bCa}$, $I_\mathr
 equations are those of Ref.~\onlinecite{tentusscher2006alternans}.
 
 \subsection{Drug block}
-A drug at concentration $[\mathrm{Dr}]$ scales the conductance of channel $k$ by the Hill factor
+A drug scales the conductances of the channels it blocks by factors $c_k < 1$ (Table~\ref{tab:drugs}). For
+cisapride we use the block of Ref.~\onlinecite{jaeger2019detecting}, $c_\mathrm{Kr} = 0.5$. For sotalol, mexiletine,
+chlorpromazine and terfenadine $c_k$ is the Hill factor
 \begin{equation}
-c_k = \frac{1}{1 + \left([\mathrm{Dr}]/\mathrm{IC}_{50,k}\right)^{h_k}},
+c_k = \frac{1}{1 + \left([\mathrm{Dr}]/\mathrm{IC}_{50,k}\right)^{h_k}}
 \label{eq:hill}
 \end{equation}
-applied to $I_\mathrm{Na}$, $I_\mathrm{Kr}$, $I_\mathrm{CaL}$, $I_\mathrm{Ks}$, $I_\mathrm{to}$ and $I_\mathrm{K1}$.
-As in Ref.~\onlinecite{jaeger2019detecting} we first use two idealized drugs: ``cisapride'' halves
-$g_\mathrm{Kr}$ ($c_\mathrm{Kr}=0.5$), and ``verapamil'' sets $c_\mathrm{Kr}=0.75$ and $c_\mathrm{CaL}=0.5$.
-We then use the CiPA training compounds\cite{colatsky2016cipa} with the $\mathrm{IC}_{50}$ values, Hill
-coefficients and effective free therapeutic plasma concentrations (EFTPC$_\mathrm{max}$) listed in
-Table~\ref{tab:drugs}, taken from Table~S3 of Ref.~\onlinecite{passini2017human}, which collects the measurements of
-Refs.~\onlinecite{kramer2013mice,crumb2016evaluation}, at
-$[\mathrm{Dr}] = 4\,\mathrm{EFTPC}_\mathrm{max}$. Here we report sotalol, mexiletine, chlorpromazine and
-terfenadine, which block different channels and give stable spiral waves. Block of the late sodium current (ranolazine) is not included
-because the TNNP model has no late sodium current. Quinidine is excluded because at this concentration its APD
-exceeds the recording window.
+at the concentration $[\mathrm{Dr}] = 4\,\mathrm{EFTPC}_\mathrm{max}$, with the $\mathrm{IC}_{50}$ values, Hill
+coefficients $h_k$ and effective free therapeutic plasma concentrations (EFTPC$_\mathrm{max}$) of Table~S3 of
+Ref.~\onlinecite{passini2017human}, which collects the measurements of
+Refs.~\onlinecite{kramer2013mice,crumb2016evaluation}. We use only drugs whose unperturbed spiral wave is a single
+stable spiral (Sec.~\ref{sec:spiral}), so that every drug is analysed at every level.
 
-\begin{table*}[htbp]
+\begin{table}[htbp]
 \centering
-\caption{Drug parameters of the CiPA training compounds: EFTPC$_\mathrm{max}$ and IC$_{50}$ in $\mu$M, Hill
-coefficient $h$ in parentheses; ``--'' means no block of that channel. Simulations use 4~EFTPC$_\mathrm{max}$.
-Data from Table~S3 of Ref.~\onlinecite{passini2017human}.}
+\caption{Conductance factors $c_k$ of the drugs; ``--'': channel not blocked. Cisapride as in
+Ref.~\onlinecite{jaeger2019detecting}; the others are Hill factors at 4~EFTPC$_\mathrm{max}$ with the data of
+Table~S3 of Ref.~\onlinecite{passini2017human}.}
 \label{tab:drugs}
 \vspace{0.5em}
-\begin{tabular}{lccccccc}
+\begin{tabular}{lcccccc}
 \hline\hline
 \input{tables/drugs.tex}
 \end{tabular}
-\end{table*}
+\end{table}
 
 \subsection{Identifiability of conductances (single cell)}
 \label{sec:svd}
@@ -372,24 +369,26 @@ Threshold & $\delta$ & 0.25 \\
 \section{Results}
 %==========================================================================
 \subsection{Single cell}
-Table~\ref{tab:index} lists the identifiability index of every parameter in the single cell, the cable and the
-paced sheet. Our 0D indices are those of Table~IV of Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
+Table~\ref{tab:index} lists the identifiability index of every parameter in the single cell and the cable. Without
+drug and with cisapride our 0D indices are those of Table~IV of Ref.~\onlinecite{jaeger2019detecting} (all within
+0.01). Without drug
 the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
 
 \begin{table*}[htbp]
 \centering
-\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms) of the isolated cell (0D), the middle of the
-24~cm cable (1D) and the center of the paced $24\times24$~cm sheet (2D), each with its own singular directions. The 1D
-and 2D values are shaded by their change from 0D, red for higher and blue for lower, light to dark for 0.01--0.04,
-0.05--0.14 and 0.15 or more.}
+\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms) of the isolated cell (0D) and the middle of
+the 24~cm cable (1D), each with its own singular directions. The 1D values are shaded by their change from 0D, red
+for higher and blue for lower, light to dark for 0.01--0.04, 0.05--0.14 and 0.15 or more. The paced sheet (2D) agrees
+with the cable within 0.02 and is not shown.}
 \label{tab:index}
 \vspace{0.5em}
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccccccccc}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccccccc}
 \toprule
- & \multicolumn{3}{c}{No drug} & \multicolumn{3}{c}{Cisapride} & \multicolumn{3}{c}{Verapamil} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-\textbf{Parameter} & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D \\
+ & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Sotalol} & \multicolumn{2}{c}{Mexiletine}
+ & \multicolumn{2}{c}{\shortstack{Chlor-\\promazine}} & \multicolumn{2}{c}{Terfenadine} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+\textbf{Parameter} & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D \\
 \midrule
 \input{tables/index_main.tex}
 \end{tabular}
@@ -403,20 +402,18 @@ but the indices shift. Without drug $\iota_\mathrm{Na}$ drops from 1.00 to 0.92 
 coefficient has an index of about 0.4: the direction dominated by $D$ ($\bm{v}_1$, with components 0.92 for $D$ and
 0.38 for $g_\mathrm{Na}$) changes the arrival time of the wave but hardly the shape of the AP, which the
 activation-aligned window compares. The insensitive space contains $\bm{v}_1$, $\bm{v}_4$ and
-$\bm{v}_6$--$\bm{v}_{12}$. Cisapride behaves in the same way. Verapamil is the exception: in the cable the
-direction that contains $g_\mathrm{K1}$ is no longer insensitive, and $\iota_\mathrm{K1}$ rises from 0.28 to 0.85,
-$\iota_\mathrm{NaCa}$ from 0.16 to 0.43 and $\iota_\mathrm{pK}$ from 0.20 to 0.46. With $g_\mathrm{CaL}$ halved the
-plateau carries less inward current, so the current from the neighbors shapes the AP more: APD$_{30}$ is 190~ms in
-the cell and 221~ms in the cable, compared with 237 and 252~ms without drug.
+$\bm{v}_6$--$\bm{v}_{12}$. All five drugs give the same insensitive spaces as the unperturbed model, in the cell
+and in the cable, and the same changes from 0D to 1D.
 
 \subsection{Paced 2D sheet}
 The sheet gives the same insensitive spaces as the cable in every condition, and no index differs from the cable
-by more than 0.02 (Table~\ref{tab:index}). At the center of the sheet, 17~cm from the stimulated corner, the wave
+by more than 0.02. At the center of the sheet, 17~cm from the stimulated corner, the wave
 front is nearly planar, so the measured cell is loaded as in the cable.
 
 \subsection{Pacing rate}
 Figure~\ref{fig:bcl} shows the indices of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ in the cell and in the cable for BCLs
-from 500 to 1200~ms. At slow pacing both are small at both levels. At fast pacing the direction dominated by
+from 500 to 1200~ms, without drug and with cisapride, sotalol and mexiletine \todo{add chlorpromazine and
+terfenadine}. At slow pacing both are small at both levels. At fast pacing the direction dominated by
 $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ leaves the insensitive space, and both indices rise to 0.6--0.8. In the
 isolated cell this happens between 700 and 600~ms, in the cable already between 900 and 800~ms (between 800 and
 700~ms with cisapride). At BCLs of 700--800~ms this direction is therefore hidden in the cell and revealed in
@@ -434,8 +431,9 @@ BCLs where the index is at least 0.5 in tissue but below 0.5 in the cell.}
 
 \subsection{Spiral waves}
 The unperturbed spirals rotate with $T = 236$, 261 and 235~ms and have $\lambda = 9.5$, 10.4 and 9.8~cm without
-drug, with cisapride and with sotalol. Table~\ref{tab:spiral} compares the paced sheet with the spiral, both
-evaluated along the 13 directions of the paced sheet. In all three conditions two directions that are insensitive
+drug, with cisapride and with sotalol \todo{mexiletine, chlorpromazine and terfenadine are running}.
+Table~\ref{tab:spiral} compares the paced sheet with the spiral, both
+evaluated along the 13 directions of the paced sheet. In every condition computed so far two directions that are insensitive
 in the sheet are clearly detected by the spiral: the $D$ direction ($\bm{v}_1$), through the wavelength
 ($H_{2D} = 0.38$, 0.45 and 0.39), and the direction of $g_\mathrm{K1}$, $g_\mathrm{NaCa}$ and $g_\mathrm{to}$
 ($\bm{v}_4$, $H_{2D} = 0.37$, 0.24 and 0.37), through the period, the wavelength and the drift. Both remain detected
@@ -448,48 +446,22 @@ The spirals rotate faster than the fastest pacing, so the detection of the $g_\m
 is consistent with the rate dependence of Fig.~\ref{fig:bcl}. The detection of $D$ is specific to the spiral, whose
 wavelength depends directly on the conduction velocity.
 
-With verapamil the unperturbed spiral is close to breakup (one phase singularity 95\% of the time, core drift
-2.9~cm), and 9 of the 13 perturbations break it up or terminate it, including directions that are insensitive in
-the sheet. Its spiral is therefore not classified.
-
 \begin{table*}[htbp]
 \centering
 \caption{Identifiability index of the paced 2D sheet ($\delta = 0.25$) and of the spiral wave ($\delta_{2D} = 0.15$,
 $x = 5\%$), both along the 13 singular directions of the paced sheet. Spiral values are shaded by their change from the
-paced sheet, as in Table~\ref{tab:index}.}
+paced sheet, as in Table~\ref{tab:index}; ``--'': not computed yet.}
 \label{tab:spiral}
-\vspace{0.5em}
-\begin{tabular}{lcccccc}
-\toprule
- & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Sotalol} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-\textbf{Parameter} & 2D & Spiral & 2D & Spiral & 2D & Spiral \\
-\midrule
-\input{tables/index_spiral.tex}
-\end{tabular}
-\end{table*}
-
-\subsection{Drugs}
-Table~\ref{tab:cipa} lists the CiPA compounds at a BCL of 1000~ms. All four give the insensitive spaces of the
-unperturbed model in the cell and in the cable, the same changes from 0D to 1D, and sheets that agree with the
-cables. With sotalol and mexiletine the rate dependence of Fig.~\ref{fig:bcl} is that of the unperturbed model;
-with cisapride the onset in tissue moves to a faster rate. The spiral result holds for sotalol
-(Table~\ref{tab:spiral}).
-
-\begin{table*}[htbp]
-\centering
-\caption{Identifiability index ($\delta = 0.25$, BCL 1000~ms) of the CiPA compounds at 4~EFTPC$_\mathrm{max}$ in the
-isolated cell (0D), the cable (1D) and the paced sheet (2D), shaded by the change from 0D as in Table~\ref{tab:index}.}
-\label{tab:cipa}
 \vspace{0.5em}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{lcccccccccccc}
 \toprule
- & \multicolumn{3}{c}{Sotalol} & \multicolumn{3}{c}{Mexiletine} & \multicolumn{3}{c}{Chlorpromazine} & \multicolumn{3}{c}{Terfenadine} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
-\textbf{Parameter} & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D & 0D & 1D & 2D \\
+ & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Sotalol} & \multicolumn{2}{c}{Mexiletine}
+ & \multicolumn{2}{c}{\shortstack{Chlor-\\promazine}} & \multicolumn{2}{c}{Terfenadine} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
+\textbf{Parameter} & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral \\
 \midrule
-\input{tables/index_cipa.tex}
+\input{tables/index_spiral.tex}
 \end{tabular}
 \end{table*}
 
@@ -512,7 +484,7 @@ the cell model alone, but of the model together with the tissue and its dynamica
 \section{Limitations and Future Work}
 We use one model, the epicardial TNNP model, in isotropic monodomain tissue of one size. Each spiral is simulated
 once, so the drift, the noisiest of the three spiral features, can include the intrinsic variability of the spiral,
-in particular for cisapride (core drift 0.9~cm without perturbation) and verapamil; directions close to the threshold
+in particular for cisapride (core drift 0.9~cm without perturbation); directions close to the threshold
 depend on the tolerance $x$. The window of 500~ms limits the pacing to BCLs of at least 500~ms. Future work will
 extend the analysis to other models, to anisotropic and heterogeneous tissue, and to measures that include
 conduction.

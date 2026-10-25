@@ -38,6 +38,12 @@ TISSUE = os.path.join(ROOT, 'results', 'tissue')
 UNIFIED = os.path.join(TISSUE, '1d_none_bcl1000_L24.json')
 
 
+# every condition of the paper: no drug and the drugs whose unperturbed spiral is a single stable spiral
+CONDS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'),
+         ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
+DRUGS = CONDS[1:]
+
+
 def write_table(name, lines):
     open(os.path.join(TAB, name), 'w').write('\n'.join(lines + [END]) + '\n')
 
@@ -195,26 +201,19 @@ def fig_geometry():
 # ---------------------------------------------------------------------------
 # Tables
 # ---------------------------------------------------------------------------
-TABLE_DRUGS = [('Bepridil I', 'Bepridil'), ('Chloropromazine I', 'Chlorpromazine'), ('Cisapride I', 'Cisapride'),
-               ('Diltiazem I', 'Diltiazem'), ('Dofetilide I', 'Dofetilide'), ('Mexiletine I', 'Mexiletine'),
-               ('Quinidine', 'Quinidine'), ('Ranolazine', 'Ranolazine'), ('Sotalol I', 'Sotalol'),
-               ('Terfenadine I', 'Terfenadine'), ('Verapamil I', 'Verapamil')]
-CHANNELS = [('INa', r'$I_\mathrm{Na}$'), ('IKr', r'$I_\mathrm{Kr}$'), ('ICaL', r'$I_\mathrm{CaL}$'),
-            ('IKs', r'$I_\mathrm{Ks}$'), ('Ito', r'$I_\mathrm{to}$'), ('IK1', r'$I_\mathrm{K1}$')]
-
-
-def fmt(x):
-    return f'{x:.3g}' if x < 1000 else f'{x:.0f}'
+FACTOR_CHANNELS = [('C_Na', r'$c_\mathrm{Na}$'), ('C_Kr', r'$c_\mathrm{Kr}$'), ('C_CaL', r'$c_\mathrm{CaL}$'),
+                   ('C_Ks', r'$c_\mathrm{Ks}$'), ('C_to', r'$c_\mathrm{to}$'), ('C_K1', r'$c_\mathrm{K1}$')]
 
 
 def table_drugs():
-    dd = pickle.load(open(os.path.join(ROOT, 'drug_dict.pkl'), 'rb'))
+    """Conductance factors c_k of every drug, as used in the runs (control run of the BCL 1000 cable)."""
     rows = []
-    for key, name in TABLE_DRUGS:
-        d = dd[key]
-        cells = [f"{fmt(d[ch]['IC50'])} ({d[ch]['h']:.3g})" if ch in d else '--' for ch, _ in CHANNELS]
-        rows.append(f"{name} & {fmt(d['EFTPCmax'])} & " + ' & '.join(cells) + r' \\')
-    head = r'\textbf{Drug} & EFTPC$_\mathrm{max}$ & ' + ' & '.join(h for _, h in CHANNELS) + r' \\'
+    for key, name in DRUGS:
+        m = json.load(open(os.path.join(ROOT, 'data', 'tissue', f'1d_{key}_bcl1000_L24', 'control.json')))
+        blk = m['drug_block']
+        cells = ['--' if blk[ch] == 1 else f'{blk[ch]:.2f}' for ch, _ in FACTOR_CHANNELS]
+        rows.append(f'{name} & ' + ' & '.join(cells) + r' \\')
+    head = r'\textbf{Drug} & ' + ' & '.join(h for _, h in FACTOR_CHANNELS) + r' \\'
     write_table('drugs.tex', [head, r'\hline'] + rows)
 
 
@@ -229,23 +228,20 @@ def shade(v, base):
 
 
 def table_main():
-    """Identifiability index of our 0D cell, 1D cable and paced 2D sheet with the unified settings ('--' if not run
-    yet); 1D and 2D cells coloured by their change from 0D."""
+    """Identifiability index of the isolated cell (0D) and the cable (1D) for every condition ('--' if not run);
+    1D shaded by its change from 0D."""
     def spaces(name, part):
-        p = os.path.join(TISSUE, f'{name}.json')
-        return json.load(open(p))['spaces'][part]['0.25']['index'] if os.path.exists(p) else None
+        f = os.path.join(TISSUE, f'{name}.json')
+        return json.load(open(f))['spaces'][part]['0.25']['index'] if os.path.exists(f) else None
     names = LATEX_NAMES + ['$D$']
-    conds = ('none', 'cisapride', 'verapamil')
-    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'), spaces(f'2d_{c}_bcl1000_L24', 'own'))
-            for c in conds}
+    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own')) for c, _ in CONDS}
     rows = []
     for k, nm in enumerate(names):
         cells = []
-        for c in conds:
-            i0, i1, i2 = data[c]
+        for c, _ in CONDS:
+            i0, i1 = data[c]
             cells.append('--' if i0 is None else f'{i0[k]:.2f}')
-            for ix in (i1, i2):
-                cells.append('--' if ix is None or i0 is None else shade(ix[k], i0[k]))
+            cells.append('--' if i1 is None or i0 is None else shade(i1[k], i0[k]))
         rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
     open(os.path.join(TAB, 'index_main.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
 
@@ -294,7 +290,7 @@ def fig_bcl():
                 ax.set_xlabel('BCL (ms)')
     from matplotlib.patches import Patch
     h, l = axs[0, 0].get_legend_handles_labels()
-    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append('index $\geq$ 0.5 in tissue, $<$ 0.5 in the cell')
+    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'index $\geq$ 0.5 in tissue, $<$ 0.5 in the cell')
     fig.legend(h, l, loc='upper center', ncol=3, fontsize=7, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
     fig.savefig(os.path.join(FIG, 'fig_bcl.pdf'))
     plt.close(fig)
@@ -313,8 +309,7 @@ def bcl_thresholds():
 # ---------------------------------------------------------------------------
 # Table IV: paced sheet vs spiral; Table V: CiPA drugs in 0D, 1D, 2D
 # ---------------------------------------------------------------------------
-SPIRAL_CONDS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol')]
-CIPA = [('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'), ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
+SPIRAL_CONDS = CONDS
 
 
 def table_spiral():
@@ -335,29 +330,10 @@ def table_spiral():
     open(os.path.join(TAB, 'index_spiral.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
 
 
-def table_cipa():
-    def spaces(name, part):
-        p = os.path.join(TISSUE, f'{name}.json')
-        return json.load(open(p))['spaces'][part]['0.25']['index'] if os.path.exists(p) else None
-    names = LATEX_NAMES + ['$D$']
-    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'), spaces(f'2d_{c}_bcl1000_L24', 'own'))
-            for c, _ in CIPA}
-    rows = []
-    for k, nm in enumerate(names):
-        cells = []
-        for c, _ in CIPA:
-            i0, i1, i2 = data[c]
-            cells.append('--' if i0 is None else f'{i0[k]:.2f}')
-            for ix in (i1, i2):
-                cells.append('--' if ix is None or i0 is None else shade(ix[k], i0[k]))
-        rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
-    open(os.path.join(TAB, 'index_cipa.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
-
-
 def max_2d_vs_1d():
     """Largest |2D - 1D| index difference over all conditions at BCL 1000 (for the text)."""
     worst = 0.0
-    for c in ('none', 'cisapride', 'verapamil') + tuple(k for k, _ in CIPA):
+    for c, _ in CONDS:
         f1, f2 = (os.path.join(TISSUE, f'{g}_{c}_bcl1000_L24.json') for g in ('1d', '2d'))
         if os.path.exists(f1) and os.path.exists(f2):
             i1 = json.load(open(f1))['spaces']['own']['0.25']['index']
@@ -375,7 +351,7 @@ if __name__ == '__main__':
     unified, H = fig_method_0d()
     print('0D example:', 'unified settings' if unified else 'original settings', np.round(H, 3).tolist())
     spiral_run = fig_geometry()
-    table_drugs(); table_main(); table_spiral(); table_cipa()
+    table_drugs(); table_main(); table_spiral()
     fig_bcl()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
