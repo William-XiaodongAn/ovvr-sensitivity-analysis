@@ -200,43 +200,69 @@ def fig_geometry():
 
 
 def fig_geometry_webgl():
-    """Fig. 3 from screenshots of the WebGL apps (their own ComputeGL display, no drug): the AP of an isolated cell,
-    the cable 150 ms and the sheet 200 ms after the stimulus, and the spiral 6 s after S1 with its tip trajectory."""
+    """Fig. 3 from frames of the WebGL apps (their own ComputeGL display, no drug): (a) the cable 150 ms after the
+    stimulus, zoom: its first 16 cells 1.2 ms after the stimulus onset, when only the 4 isolated (0D) cells have fired;
+    (b) the sheet 200 ms after the stimulus, zoom: the 8 x 8 corner cells at 1.2 ms; (c) the spiral 6 s after S1."""
     import matplotlib.image as mpimg
     d = os.path.join(FIG, 'webgl')
-    names = ['webgl_0d_cell.png', 'webgl_1d_cable.png', 'webgl_2d_sheet.png', 'webgl_2d_spiral.png']
-    if not all(os.path.exists(os.path.join(d, n)) for n in names):
+    names = {'cable': 'webgl_1d_cable.png', 'cable0': 'webgl_1d_cable_stim.png', 'sheet': 'webgl_2d_sheet.png',
+             'sheet0': 'webgl_2d_sheet_stim.png', 'spiral': 'webgl_2d_spiral.png'}
+    if not all(os.path.exists(os.path.join(d, n)) for n in names.values()):
         return False
-    cell, cable, sheet, spiral = (mpimg.imread(os.path.join(d, n)) for n in names)
-    meas = '#c0392b'
-    fig = plt.figure(figsize=(7.0, 2.15))
-    gs = fig.add_gridspec(1, 4, width_ratios=[1.25, 1.6, 1, 1], wspace=0.12, left=0.01, right=0.99, top=0.86, bottom=0.05)
+    im = {k: mpimg.imread(os.path.join(d, n))[..., :3] for k, n in names.items()}
+    meas, link = '#c0392b', '0.45'
+    fig = plt.figure(figsize=(7.0, 2.45))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.95, 1, 1], wspace=0.06, left=0.005, right=0.995, top=0.9, bottom=0.03)
 
-    ax = fig.add_subplot(gs[0]); ax.imshow(cell); ax.axis('off')
-    ax.set_title('(a) 0D: isolated cell', loc='left', fontsize=8)
-
-    ax = fig.add_subplot(gs[1]); ax.set_xlim(0, 1024); ax.set_ylim(-260, 330); ax.axis('off')
-    ax.imshow(cable, extent=[0, 1024, 0, 64], aspect='auto')
+    # (a) cable; zoom of its first n cells at the stimulus
+    n = 16
+    ax = fig.add_subplot(gs[0]); ax.set_xlim(-12, 1036); ax.set_ylim(-140, 640); ax.axis('off')
+    ax.imshow(im['cable'], extent=[0, 1024, 0, 64], aspect='auto', interpolation='nearest')
     ax.add_patch(Rectangle((0, 0), 1024, 64, fill=False, edgecolor='0.3', lw=0.6))
-    ax.annotate('4 isolated cells\n(D = 0, stimulated)', xy=(2, 0), xytext=(2, -230), fontsize=6.5,
-                arrowprops=dict(arrowstyle='-', lw=0.5))
-    ax.plot([512], [64 + 40], marker='v', color=meas, ms=5)
-    ax.text(512, 64 + 85, 'measured cell (12 cm)', ha='center', fontsize=6.5, color=meas)
-    ax.text(1024, -110, '24 cm', ha='right', fontsize=6.5, color='0.4')
-    ax.annotate('', xy=(560, 230), xytext=(60, 230), arrowprops=dict(arrowstyle='->', lw=0.7, color='0.4'))
-    ax.text(310, 260, 'wave, 150 ms after the stimulus', ha='center', fontsize=6.5, color='0.4')
-    ax.set_title('(b) 1D cable', loc='left', fontsize=8)
+    ax.add_patch(Rectangle((0, 0), n, 64, fill=False, edgecolor='k', lw=0.8))
+    ax.plot([512], [64 + 28], marker='v', color=meas, ms=5)
+    ax.text(512, 64 + 62, '1D measurement (12 cm)', ha='center', fontsize=6.5, color=meas)
+    ax.text(0, -40, '$t$ = 150 ms', ha='left', va='top', fontsize=6.5, color='0.35')
+    ax.text(1024, -40, '24 cm', ha='right', va='top', fontsize=6.5, color='0.35')
+    zx0, zx1, zy0, zy1 = 230, 1000, 380, 560
+    ins = ax.inset_axes([zx0, zy0, zx1 - zx0, zy1 - zy0], transform=ax.transData)
+    ins.imshow(im['cable0'][32:33, :n], extent=[0, n, 0, 1], aspect='auto', interpolation='nearest')
+    for k in range(1, n):
+        ins.axvline(k, color='w', lw=0.5)
+    ins.add_patch(Rectangle((0.04, 0.04), 3.92, 0.92, fill=False, edgecolor='k', lw=1.5))
+    ins.set_xlim(0, n); ins.set_ylim(0, 1); ins.set_xticks([]); ins.set_yticks([])
+    ins.set_title(f'first {n} cells, $t$ = 1.2 ms', fontsize=6.5, pad=2)
+    ins.text(0.0, -0.1, '0D: 4 isolated cells ($D$ = 0, the only stimulated cells);\nthe first one is the 0D measurement',
+             transform=ins.transAxes, fontsize=6.3, va='top', ha='left')
+    ax.plot([zx0, 0], [zy0, 64], color=link, lw=0.5)
+    ax.plot([zx0, 0], [zy1, 64], color=link, lw=0.5)
+    ax.set_title('(a) 1D cable with its 0D cells', loc='left', fontsize=8)
 
-    ax = fig.add_subplot(gs[2]); ax.imshow(sheet, extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
+    # (b) paced sheet; zoom of the m x m corner cells at the stimulus
+    m = 8
+    ax = fig.add_subplot(gs[1]); ax.imshow(im['sheet'], extent=[0, 24, 0, 24], interpolation='nearest')
+    ax.set_xticks([]); ax.set_yticks([])
     ax.plot([12], [12], marker='o', color='w', mec=meas, ms=5, mew=1.2)
-    ax.text(12, 13.3, 'measured', ha='center', fontsize=6.5, color='w')
-    ax.text(0.6, 0.8, r'2$\times$2 isolated', fontsize=6, color='w')
-    ax.text(23.4, 23.2, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
-    ax.set_title('(c) 2D sheet, paced', loc='left', fontsize=8)
+    ax.text(12, 10.3, '2D measurement', ha='center', va='top', fontsize=6.5, color='w')
+    ax.text(23.4, 0.6, '$t$ = 200 ms', ha='right', va='bottom', fontsize=6.5, color='w')
+    ax.text(23.4, 23.4, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
+    ins = ax.inset_axes([0.06, 0.57, 0.33, 0.33])
+    ins.imshow(im['sheet0'][-m:, :m], extent=[0, m, 0, m], interpolation='nearest')
+    for k in range(1, m):
+        ins.axvline(k, color='w', lw=0.5); ins.axhline(k, color='w', lw=0.5)
+    ins.add_patch(Rectangle((0.06, 0.06), 1.88, 1.88, fill=False, edgecolor='k', lw=1.5))
+    ins.set_xticks([]); ins.set_yticks([])
+    for sp_ in ins.spines.values():
+        sp_.set_edgecolor('w')
+    ins.set_title(r'corner, $t$ = 1.2 ms', fontsize=5.8, color='w', pad=2, loc='left')
+    ins.text(0.0, -0.06, r'2$\times$2 isolated', transform=ins.transAxes, fontsize=5.8, color='w', va='top')
+    ax.plot([0.12, 0.06 * 24], [0.12, 0.57 * 24], color='w', lw=0.5)
+    ax.set_title('(b) 2D sheet, paced', loc='left', fontsize=8)
 
-    ax = fig.add_subplot(gs[3]); ax.imshow(spiral, extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
+    # (c) spiral
+    ax = fig.add_subplot(gs[2]); ax.imshow(im['spiral'], extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
     ax.text(23.4, 23.2, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
-    ax.set_title('(d) 2D spiral (S1S2)', loc='left', fontsize=8)
+    ax.set_title('(c) 2D spiral (S1S2)', loc='left', fontsize=8)
     fig.savefig(os.path.join(FIG, 'fig_geometry.pdf'), dpi=300)
     plt.close(fig)
     return True
