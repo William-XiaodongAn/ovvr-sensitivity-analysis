@@ -320,7 +320,8 @@ def table_main():
 # Fig. 4: identifiability against the pacing rate (0D and 1D)
 # ---------------------------------------------------------------------------
 BCLS = [500, 600, 700, 800, 900, 1000, 1100, 1200]
-BCL_DRUGS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine')]
+BCL_DRUGS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'),
+             ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
 C_CELL, C_TISSUE = '#2a78d6', '#eb6834'
 
 
@@ -339,8 +340,8 @@ def bcl_series(drug, k):
 
 def fig_bcl():
     rows = [(8, LATEX_NAMES[8]), (7, LATEX_NAMES[7])]                  # I_K1, I_NaCa
-    fig, axs = plt.subplots(len(rows), len(BCL_DRUGS), figsize=(7.0, 3.2), sharex=True, sharey=True)
-    fig.subplots_adjust(left=0.075, right=0.99, top=0.84, bottom=0.13, wspace=0.12, hspace=0.28)
+    fig, axs = plt.subplots(len(rows), len(BCL_DRUGS), figsize=(7.0, 3.0), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.07, right=0.975, top=0.83, bottom=0.14, wspace=0.12, hspace=0.28)
     for r_, (k, nm) in enumerate(rows):
         for c_, (drug, name) in enumerate(BCL_DRUGS):
             ax = axs[r_, c_]
@@ -350,7 +351,7 @@ def fig_bcl():
                     ax.axvspan(max(BCLS[0], b - 50), min(BCLS[-1], b + 50), color=C_TISSUE, alpha=0.12, lw=0)
             ax.plot(BCLS, cell, 'o-', color=C_CELL, ms=3, lw=1.2, label='single cell (0D)')
             ax.plot(BCLS, tis, 'o-', color=C_TISSUE, ms=3, lw=1.2, label='1D tissue')
-            ax.set_ylim(0, 1.02); ax.set_xlim(480, 1220); ax.set_xticks([600, 800, 1000, 1200])
+            ax.set_ylim(0, 1.02); ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200])
             ax.grid(axis='y', color='0.9', lw=0.5)
             if r_ == 0:
                 ax.set_title(name, fontsize=8)
