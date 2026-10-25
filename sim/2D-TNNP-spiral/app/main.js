@@ -276,7 +276,7 @@ function Environment(){
     this.minVlt     = -100 ;
     this.maxVlt     = 50. ;
     this.I_init     = 0.0 ;
-    this.stimRect   = [0., 0., 1., 1.] ;   // stimulated region (whole sheet by default)
+    this.stimRect   = [0., 0., 1., 1.] ;   // stimulated region (whole 2D tissue by default)
     this.cellType   = 0 ;
 
     /* Display Parameters       */
@@ -727,17 +727,17 @@ function loadWebGL()
     });
     env.I_init = 0. ;
 /*------------------------------------------------------------------------
- * Spiral protocol, driven by run_spiral.py / run_spiral_sensitivity.py
+ * Spiral protocol, driven by spiral_common.py / spiral_features.py
  *  load_state: { action : 'load_state', textures : {u_vrnk, u_cssr, u_mhjx,
- *             u_dfff, u_rsxr} } sets the whole sheet to one single-cell state
+ *             u_dfff, u_rsxr} } sets the whole 2D tissue to one single-cell state
  *             (e.g. the 1000 s steady state of the authors' MATLAB code) and
  *             stores it as P0 instead of prepacing (use ?prepace=0) ('ready')
- *  prepace  : whole sheet paced at 1 Hz for prepace_time with the (drug-
+ *  prepace  : whole 2D tissue paced at 1 Hz for prepace_time with the (drug-
  *             adjusted) unperturbed model, as in the 0D identifiability
  *             runs; the state is stored as P0                    ('ready')
  *  get_state: { action : 'get_state' } restore P0 and read the state of the
  *             centre cell into window.simState, in the layout of load_state
- *             (used after prepacing a small uniform sheet)          ('state')
+ *             (used after prepacing a small uniform 2D tissue)          ('state')
  * Commands (window.simCommand):
  *  { action : 'prepare', label, multipliers : [12], beats : 20 }
  *             restore P0, scale the currents (perturbed_currents_name order)
@@ -811,7 +811,7 @@ function loadWebGL()
     var tip_every       = Math.max( 1, ms( tip_interval ) ) ;
     var probe_every     = Math.max( 1, ms( 1.0 ) ) ;
     // keep the GPU work per frame at the 512x512 level (long frames can trigger a GPU reset)
-    // (and at most 20000 steps per frame on tiny grids, e.g. 16x16 for prepacing a uniform sheet)
+    // (and at most 20000 steps per frame on tiny grids, e.g. 16x16 for prepacing a uniform 2D tissue)
     var fast_steps_per_frame = Math.max( 50, Math.min( 20000, Math.round( 1000*(512*512)/(env.width*env.height) ) ) ) ;
     var view_steps_per_frame = url_params.has('spf') ? parseInt( url_params.get('spf') ) : 100 ;   // viewer, spiral phase
 
@@ -946,7 +946,7 @@ function loadWebGL()
         n_tip += 1 ;
     }
 
-    // the state of the centre cell in the texture layout of load_state (the sheet is uniform after prepacing)
+    // the state of the centre cell in the texture layout of load_state (the 2D tissue is uniform after prepacing)
     function readState(){
         var names = [ 'u_vrnk', 'u_cssr', 'u_mhjx', 'u_dfff', 'u_rsxr' ] ;
         var targets = [ env.fvrnk, env.fcssr, env.fmhjx, env.fdfff, env.frsxr ] ;
@@ -1123,7 +1123,7 @@ function loadWebGL()
     current_names.forEach( (name) => { drug_factor[name] = env[name] ; } ) ;
     setPerturbation( current_names.map( () => 1.0 ) ) ;     // prepacing is unperturbed
 
-    var whole_sheet = [0., 0., 1., 1.] ;
+    var whole_tissue = [0., 0., 1., 1.] ;
     var s1_rect     = [0., 0., s1_width, 1.] ;
 
     env.render = function(){
@@ -1159,7 +1159,7 @@ function loadWebGL()
                           ( ( view_mode && phase === 'spiral' ) ? view_steps_per_frame : fast_steps_per_frame ) ;
             for(var i=0 ; i< n_steps ; i++){
                 if ( phase === 'prepace' || phase === 'pacing' ){
-                    setStimulus( (step % period_steps) < stim_steps, whole_sheet ) ;
+                    setStimulus( (step % period_steps) < stim_steps, whole_tissue ) ;
                     env.comp1.render() ;
                     env.comp2.render() ;
                     step += 1 ;
@@ -1191,7 +1191,7 @@ function loadWebGL()
                 }else if ( s2_start >= 0 && step - s2_start < s2_steps ){
                     setStimulus( true, s2_rect ) ;
                 }else{
-                    setStimulus( false, whole_sheet ) ;
+                    setStimulus( false, whole_tissue ) ;
                 }
                 env.comp1.render() ;
                 env.comp2.render() ;

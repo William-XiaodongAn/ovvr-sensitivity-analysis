@@ -1,21 +1,26 @@
 /*========================================================================
- * 2D TNNP sheet paced from isolated (0D) cells in its centre
+ * 1D TNNP tissue with isolated (0D) cells at its left end
  *
- * The 2D version of 1D-TNNP-cable: an N x N sheet run by the same shaders.
- * The n0d x n0d cells around the centre cell (N/2, N/2) have no diffusion and
- * are the only ones stimulated, so they are exact 0D cells; the wave they start
- * spreads as a circle to the no-flux edges.
+ * The 1D tissue is an N x 1 texture run by the shaders of the 2D apps (same
+ * model, same 9-point Laplacian; with one row and clamped edges the stencil
+ * reduces to that of a plane wave in the 2D tissue). The first n0d cells have
+ * no diffusion (they do not feel their neighbours) and are the only ones
+ * stimulated, so they are exact 0D cells and the wave they start runs along
+ * the rest of the 1D tissue (no-flux ends).
  *
- * Protocol as the cable: prepace for prepace_time at period bcl and store the
- * state; every queued run restores it, applies its multipliers, paces `beats`
- * beats and records the next one from record_pre before to record_post after
- * its stimulus at 8 probe cells (V; in the control run also the 12 currents
- * and the diffusion current at the first n_current_probes probes). The maximum
- * dV/dt at the solver step is kept for every cell.
- * Driven from run_paced2d.py through window.cable (same interface as the cable).
+ * Protocol (as 2D-TNNP-pacing / 2D-TNNP-sensitivity-test, Jaeger et al. 2019):
+ *  1. prepace the unperturbed tissue for prepace_time at period bcl and store
+ *     the state;
+ *  2. every queued run restores that state, applies its conductance and
+ *     diffusion multipliers, paces `beats` beats and records the next one
+ *     from record_pre before to record_post after its stimulus: V of every
+ *     cell and, if asked, the 12 currents + the diffusion current at a few
+ *     cells.
+ * Driven from tissue_common.py: window.tissue.run([...]) queues runs; the files
+ * are POSTed to /save/.
  *
- * URL options: n, dx [cm], D [cm^2/ms], zero (0D patch size in cells), bcl [ms],
- * prepace [ms], beats, pre, post [ms], dt [ms], spf, probes (x0,y0,x1,y1,... cells)
+ * URL options: n, dx [cm], D [cm^2/ms], zero (number of 0D cells), bcl [ms],
+ * prepace [ms], beats, pre, post [ms], dt [ms], spf (steps per frame)
  *========================================================================
  */
 define([    'require',
@@ -24,7 +29,6 @@ define([    'require',
             'shader!compShader.frag',
             'shader!getCurrentsShader.frag',
             'shader!dvdtShader.frag',
-            'shader!gatherShader.frag',
             'ComputeGL/ComputeGL'
             ],
 function(   require,
@@ -33,7 +37,6 @@ function(   require,
             compShader,
             getCurrentsShader,
             dvdtShader,
-            gatherShader,
             ComputeGL
             ){
 "use strict" ;
@@ -42,7 +45,7 @@ var url = new URLSearchParams( window.location.search ) ;
 function num( key, def ){ return url.has(key) ? parseFloat( url.get(key) ) : def ; }
 
 var N               = Math.round( num('n', 256) ) ;
-var dx              = num('dx', 24./1024.) ;        // cm
+var dx              = num('dx', 24./1024.) ;        // cm, as the 24 cm / 1024 px spirals
 var D0              = num('D', 0.001) ;             // cm^2/ms, diffCoef of the 2D apps
 var n0d             = Math.round( num('zero', 5) ) ;
 var bcl             = num('bcl', 1000) ;            // ms
@@ -51,26 +54,7 @@ var beats           = Math.round( num('beats', 20) ) ;
 var record_pre      = num('pre', 100) ;             // ms
 var record_post     = num('post', 500) ;            // ms
 var dt              = num('dt', 0.02) ;             // ms
-var steps_per_frame = Math.round( num('spf', 1000) ) ;
-var corner = ( url.get('patch') === 'corner' ) ;        // 0D patch in the corner (0, 0) instead of the centre
-var cx = Math.round( N/2 ), cy = Math.round( N/2 ) ;   // centre cell of the sheet
-var r_mid = Math.round( N/4 ) ;                          // measured cell: half way to the edge (1.5 cm)
-// probe cells: the 0D centre cell, the measured cell (+x), the same distance on the diagonal,
-// then 0.5, 1, 2 cm along +x and the measured distance along -x and +y (symmetry checks)
-// corner patch: the 0D corner cell, the centre of the sheet (measured), the same distance on the two edges,
-// then the diagonal at N/16, N/8, N/4, 3N/8 (V only; the last two give the CV)
-var r_c = Math.round( Math.SQRT2*cx ) ;
-var probes = url.has('probes') ? url.get('probes').split(',').map( (v) => parseInt(v) ) : corner ?
-    [ 0,0,  cx,cy,  Math.min( N - 1, r_c ),0,  0,Math.min( N - 1, r_c ),
-      Math.round(N/16),Math.round(N/16),  Math.round(N/8),Math.round(N/8),  Math.round(N/4),Math.round(N/4),
-      Math.round(3*N/8),Math.round(3*N/8) ] :
-    [ cx,cy,  cx + r_mid,cy,  cx + Math.round(r_mid/Math.SQRT2),cy + Math.round(r_mid/Math.SQRT2),
-      cx + Math.round(0.5/dx),cy,  cx + Math.round(1/dx),cy,  cx + Math.round(2/dx),cy,
-      cx - r_mid,cy,  cx,cy + r_mid ] ;
-var h0 = Math.floor( (n0d - 1)/2 ) ;                     // 0D patch: cells cx-h0 .. cx-h0+n0d-1
-var patch = corner ? [ 0., 0., n0d/N, n0d/N ] : [ (cx - h0)/N, (cy - h0)/N, (cx - h0 + n0d)/N, (cy - h0 + n0d)/N ] ;
-probes = Array.from( { length : 8 }, (_, i) => [ probes[2*i], probes[2*i + 1] ] ) ;
-var N_CURRENT_PROBES = 3 ;      // currents at the 0D cell, the measured cell and the diagonal cell
+var steps_per_frame = Math.round( num('spf', 2000) ) ;
 
 var stim_duration   = 1 ;       // ms
 var pace_intensity  = 40 ;
@@ -83,6 +67,7 @@ var record_start    = Math.round( (beats*bcl - record_pre ) / time_step ) ;
 var record_end      = Math.round( (beats*bcl + record_post) / time_step ) ;
 var record_every    = Math.max( 1, Math.round( record_interval / time_step ) ) ;
 var n_samples       = Math.floor( (record_end - record_start)/record_every ) + 1 ;
+var current_cells   = [ 0, Math.round(N/4), Math.round(N/2), Math.round(3*N/4) ] ;
 var N_CURRENTS      = 13 ;      // INa..IbNa in the order of the C_* factors, then Idiff
 
 if ( record_pre >= bcl ){
@@ -111,7 +96,7 @@ var drug_block = { C_Na : block('INa'), C_Kr : block('IKr'), C_CaL : block('ICaL
  * render targets and solvers
  *------------------------------------------------------------------------
  */
-function T( w, h ){ return new ComputeGL.FloatRenderTarget( w || N, h || N ) ; }
+function T(){ return new ComputeGL.FloatRenderTarget( N, 1 ) ; }
 var f = { vrnk : T(), cssr : T(), mhjx : T(), dfff : T(), rsxr : T() } ;
 var s = { vrnk : T(), cssr : T(), mhjx : T(), dfff : T(), rsxr : T() } ;
 var p = { vrnk : T(), cssr : T(), mhjx : T(), dfff : T(), rsxr : T() } ;
@@ -137,9 +122,9 @@ function compUniforms( st ){
         diffCoef    : { type : 'f', value : D0 } ,
         dt          : { type : 'f', value : dt } ,
         ds_x        : { type : 'f', value : N*dx } ,
-        ds_y        : { type : 'f', value : N*dx } ,
-        zeroRect    : { type : 'v4', value : patch } ,
-        stimRect    : { type : 'v4', value : patch } ,
+        ds_y        : { type : 'f', value : dx } ,      // square pixels: cddy = cddx
+        zeroDx      : { type : 'f', value : n0d/N } ,
+        stimRect    : { type : 'v4', value : [ 0., 0., n0d/N, 1. ] } ,
     } ;
     SCALE_FACTORS.concat( [ 'C_leak', 'C_up', 'C_rel', 'C_xfer' ] ).forEach( (c) => {
         u[c] = { type : 'f', value : ( drug_block[c] !== undefined ) ? drug_block[c] : 1.0 } ;
@@ -160,7 +145,8 @@ var getCurrents = new ComputeGL.Solver( { fragmentShader : getCurrentsShader.val
 var solvers = [ comp1, comp2, getCurrents ] ;
 function setUniform( name, value ){ solvers.forEach( (sv) => sv.setUniform( name, value ) ) ; }
 
-/* running max of dV/dt at the solver step over the recording window */
+/* running max of dV/dt at the solver step over the recording window (the 0.2 ms samples miss the
+ * peak by a phase that changes with the conduction time in the 1D tissue) */
 var dvMax = [ T(), T() ] ;
 var dvSolver = [ 0, 1 ].map( (k) => new ComputeGL.Solver( { fragmentShader : dvdtShader.value,
     vertexShader : vertShader.value,
@@ -177,59 +163,45 @@ function updateDvMax( reset ){
     dv_last = k ;
 }
 
-/* probe gather: 8 x 1 targets with the texels of the probe cells */
-var gat = [ T(8, 1), T(8, 1), T(8, 1), T(8, 1), T(8, 1) ] ;
-var gatherUniforms = { inV : { type : 't', value : f.vrnk },
-    inC0 : { type : 't', value : cur[0] }, inC1 : { type : 't', value : cur[1] },
-    inC2 : { type : 't', value : cur[2] }, inC3 : { type : 't', value : cur[3] } } ;
-probes.forEach( (c, i) => {
-    gatherUniforms['p' + i] = { type : 'v2', value : [ (c[0] + 0.5)/N, (c[1] + 0.5)/N ] } ;
-} ) ;
-var gather = new ComputeGL.Solver( { fragmentShader : gatherShader.value, vertexShader : vertShader.value,
-    uniforms : gatherUniforms,
-    renderTargets : { outV  : { location : 0, target : gat[0] }, outC0 : { location : 1, target : gat[1] },
-                      outC1 : { location : 2, target : gat[2] }, outC2 : { location : 3, target : gat[3] },
-                      outC3 : { location : 4, target : gat[4] } } } ) ;
-
 var store   = NAMES.map( (k) => new ComputeGL.Copy( f[k], p[k] ) ) ;
 var restore = NAMES.map( (k) => new ComputeGL.Copy( p[k], f[k] ) )
       .concat( NAMES.map( (k) => new ComputeGL.Copy( p[k], s[k] ) ) ) ;
 
 /*------------------------------------------------------------------------
- * reading textures
+ * reading whole rows
  *------------------------------------------------------------------------
  */
 var gl = ComputeGL.gl ;
-function Reader( target, w, h ){
+function RowReader( target ){
     this.fb  = gl.createFramebuffer() ;
-    this.buf = new Float32Array( 4*w*h ) ;
+    this.buf = new Float32Array( 4*N ) ;
     this.read = function(){
         gl.bindFramebuffer( gl.READ_FRAMEBUFFER, this.fb ) ;
         gl.framebufferTexture2D( gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0 ) ;
         gl.readBuffer( gl.COLOR_ATTACHMENT0 ) ;
-        gl.readPixels( 0, 0, w, h, gl.RGBA, gl.FLOAT, this.buf ) ;
+        gl.readPixels( 0, 0, N, 1, gl.RGBA, gl.FLOAT, this.buf ) ;
         gl.bindFramebuffer( gl.READ_FRAMEBUFFER, null ) ;
         return this.buf ;
     } ;
 }
-var gatReader = gat.map( (g) => new Reader( g, 8, 1 ) ) ;
-var dvReader  = [ new Reader( dvMax[0], N, N ), new Reader( dvMax[1], N, N ) ] ;
+var vReader   = new RowReader( f.vrnk ) ;          // voltage after comp2, as the 0D apps
+var dvReader  = [ new RowReader( dvMax[0] ), new RowReader( dvMax[1] ) ] ;
+var curReader = [ 0, 1, 2, 3 ].map( (i) => new RowReader( cur[i] ) ) ;
 
 /*------------------------------------------------------------------------
  * protocol
  *------------------------------------------------------------------------
  */
-var cable = {
+var tissue = {
     status : 'loading', queue : [], n_done : 0, error : null,
-    config : { geometry : corner ? '2d corner' : '2d centre', centre : [ cx, cy ],
-               patch_cells : corner ? [ 0, 0, n0d ] : [ cx - h0, cy - h0, n0d ], n : N, dx_cm : dx, D : D0, zero_d_cells : n0d, bcl : bcl, prepace_time : prepace_time,
+    config : { n : N, dx_cm : dx, D : D0, zero_d_cells : n0d, bcl : bcl, prepace_time : prepace_time,
                beats : beats, record_pre : record_pre, record_post : record_post, dt : dt,
                time_step : time_step, record_every : record_every, record_interval : record_every*time_step,
-               n_samples : n_samples, probes : probes, n_current_probes : N_CURRENT_PROBES,
-               drug_block : drug_block, drug_name : drugData['drug_name'] },
+               n_samples : n_samples, current_cells : current_cells, drug_block : drug_block,
+               drug_name : drugData['drug_name'] },
     run : function( list ){ list.forEach( (r) => this.queue.push( r ) ) ; return this.queue.length ; },
 } ;
-window.cable = cable ;
+window.tissue = tissue ;
 
 var phase = 'prepace', step = 0, job = null, i_sample = 0, i_sample_I = 0, Vrec = null, Irec = null, stim_on = null ;
 
@@ -254,30 +226,28 @@ function startJob( r ){
     restore.forEach( (c) => c.render() ) ;
     step = 0 ;
     i_sample = 0 ;
-    Vrec = new Float32Array( n_samples*8 ) ;
-    Irec = r.currents ? new Float32Array( n_samples_I*N_CURRENT_PROBES*N_CURRENTS ) : null ;
+    Vrec = new Float32Array( n_samples*N ) ;
+    Irec = r.currents ? new Float32Array( n_samples_I*current_cells.length*N_CURRENTS ) : null ;
     i_sample_I = 0 ;
     phase = 'run' ;
-    cable.status = 'run ' + r.name ;
+    tissue.status = 'run ' + r.name ;
 }
 
 function recordSample(){
-    gather.render() ;
-    var v = gatReader[0].read() ;
-    for ( var i = 0 ; i < 8 ; i++ ) Vrec[ i_sample*8 + i ] = v[ 4*i ] ;
+    var v = vReader.read() ;
+    for ( var x = 0 ; x < N ; x++ ) Vrec[ i_sample*N + x ] = v[ 4*x ] ;
     i_sample += 1 ;
 }
 
 /* the currents at every solver step: the I_Na and diffusion spikes last ~0.2 ms */
 function recordCurrents(){
     getCurrents.render() ;
-    gather.render() ;
-    var rows = [ 1, 2, 3, 4 ].map( (k) => gatReader[k].read() ) ;
-    for ( var c = 0 ; c < N_CURRENT_PROBES ; c++ ){
-        var o = ( i_sample_I*N_CURRENT_PROBES + c )*N_CURRENTS ;
-        for ( var k = 0 ; k < 12 ; k++ ) Irec[ o + k ] = rows[ Math.floor(k/4) ][ 4*c + (k % 4) ] ;
-        Irec[ o + 12 ] = rows[3][ 4*c ] ;
-    }
+    var rows = curReader.map( (rd) => rd.read() ) ;
+    current_cells.forEach( (x, c) => {
+        var o = ( i_sample_I*current_cells.length + c )*N_CURRENTS ;
+        for ( var k = 0 ; k < 12 ; k++ ) Irec[ o + k ] = rows[ Math.floor(k/4) ][ 4*x + (k % 4) ] ;
+        Irec[ o + 12 ] = rows[3][ 4*x ] ;
+    } ) ;
     i_sample_I += 1 ;
 }
 
@@ -295,33 +265,34 @@ async function post( name, body ){
 async function finishJob(){
     phase = 'saving' ;
     var r = job ;
-    var all = dvReader[dv_last].read() ;
-    var dvdt_max = probes.map( (c) => all[ 4*( c[1]*N + c[0] ) ] ) ;
+    var row = dvReader[dv_last].read() ;
+    var dvdt_max = [] ;
+    for ( var x = 0 ; x < N ; x++ ) dvdt_max.push( row[4*x] ) ;
     try {
         await post( r.name + '_V.f32', Vrec.buffer ) ;
         if ( Irec ) await post( r.name + '_I.f32', Irec.buffer ) ;
         var meta = Object.assign( { name : r.name, mult : r.mult, n_samples : i_sample, t0 : -record_pre,
                                     currents : !!Irec, current_every : 1, n_samples_I : Irec ? i_sample_I : 0,
-                                    dvdt_max : dvdt_max }, cable.config ) ;
+                                    dvdt_max : dvdt_max }, tissue.config ) ;
         await post( r.name + '.json', JSON.stringify( meta ) ) ;
     } catch ( e ) {
-        cable.error = String( e ) ;
+        tissue.error = String( e ) ;
     }
-    cable.n_done += 1 ;
+    tissue.n_done += 1 ;
     job = null ;
     phase = 'idle' ;
-    cable.status = 'idle' ;
+    tissue.status = 'idle' ;
 }
 
 function frame(){
     try {
-        if ( phase === 'idle' && cable.queue.length > 0 ) startJob( cable.queue.shift() ) ;
+        if ( phase === 'idle' && tissue.queue.length > 0 ) startJob( tissue.queue.shift() ) ;
         if ( phase === 'prepace' || phase === 'run' ){
             for ( var i = 0 ; i < steps_per_frame ; i++ ){
                 if ( phase === 'prepace' && step >= prepace_steps ){
                     store.forEach( (c) => c.render() ) ;
                     phase = 'idle' ;
-                    cable.status = 'idle' ;
+                    tissue.status = 'idle' ;
                     break ;
                 }
                 setStimulus( (step % period_steps) < stim_steps ) ;
@@ -329,7 +300,7 @@ function frame(){
                 comp2.render() ;
                 step += 1 ;
                 if ( phase === 'prepace' ){
-                    if ( step % (50*period_steps) === 0 ) cable.status = 'prepace ' + (step*time_step/1000) + ' s' ;
+                    if ( step % (50*period_steps) === 0 ) tissue.status = 'prepace ' + (step*time_step/1000) + ' s' ;
                     continue ;
                 }
                 if ( step > record_start && step <= dv_end ) updateDvMax( step === record_start + 1 ) ;
@@ -344,16 +315,16 @@ function frame(){
             }
         }
     } catch ( e ) {
-        cable.error = String( e ) + ( e.stack ? '\n' + e.stack : '' ) ;
+        tissue.error = String( e ) + ( e.stack ? '\n' + e.stack : '' ) ;
         phase = 'error' ;
-        cable.status = 'error' ;
+        tissue.status = 'error' ;
     }
     requestAnimationFrame( frame ) ;
 }
 
 init.forEach( (sv) => sv.render() ) ;
 applyMultipliers( [ 1,1,1,1,1,1,1,1,1,1,1,1,1 ] ) ;
-cable.status = 'prepace' ;
-console.log( 'paced 2D sheet: ' + JSON.stringify( cable.config ) ) ;
+tissue.status = 'prepace' ;
+console.log( 'tissue: ' + JSON.stringify( tissue.config ) ) ;
 requestAnimationFrame( frame ) ;
 } ) ;

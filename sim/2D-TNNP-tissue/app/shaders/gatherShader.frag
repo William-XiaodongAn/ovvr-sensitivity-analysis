@@ -1,7 +1,7 @@
 #version 300 es
 /*------------------------------------------------------------------------
  * gatherShader : copy the texels of up to 8 probe cells into an 8 x 1
- * target, so a sample of the 2D sheet needs one small readPixels.
+ * target, so a sample of the 2D tissue needs one small readPixels.
  * p0..p7 are texel centres in [0,1]^2; outputs: voltage state and the four
  * current textures of getCurrentsShader.
  *------------------------------------------------------------------------

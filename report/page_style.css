@@ -60,15 +60,15 @@ h3 small { font-weight: 400; color: var(--muted); font-size: 0.8rem; margin-left
 tr.ref td { background: var(--paper); }
 .figs { display: grid; grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 760px) { .figs { grid-template-columns: minmax(0, 1fr); } }
-.sheet svg { display: block; width: 100%; height: auto; }
-.sheet .tissue { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
-.sheet .wave { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
-.sheet .patch { fill: var(--fg); }
-.sheet .main { fill: #c0392b; }
-.sheet .check { fill: var(--panel); stroke: #c0392b; stroke-width: 1.6; }
-.sheet .vonly { fill: var(--muted); }
-.sheet text { fill: var(--fg); font-family: var(--sans); font-size: 11px; }
-.sheet text.m { fill: var(--muted); font-size: 10px; }
+.geom svg { display: block; width: 100%; height: auto; }
+.geom .tissue { fill: var(--paper); stroke: var(--muted); stroke-width: 1.2; }
+.geom .wave { fill: none; stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+.geom .patch { fill: var(--fg); }
+.geom .main { fill: #c0392b; }
+.geom .check { fill: var(--panel); stroke: #c0392b; stroke-width: 1.6; }
+.geom .vonly { fill: var(--muted); }
+.geom text { fill: var(--fg); font-family: var(--sans); font-size: 11px; }
+.geom text.m { fill: var(--muted); font-size: 10px; }
 .notes { font-size: 0.85rem; color: var(--muted); display: grid; gap: 6px; max-width: 80ch; }
 .notes p { margin: 0; }
 tr.pending-row td { color: var(--muted); font-style: italic; text-align: left; font-family: var(--sans); }

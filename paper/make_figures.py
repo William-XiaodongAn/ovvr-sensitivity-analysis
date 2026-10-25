@@ -20,7 +20,7 @@ from matplotlib.patches import Rectangle  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', 'sim'))
 sys.path.insert(0, ROOT)
-import run_paper_table as r  # noqa: E402
+import webgl_common as r  # noqa: E402
 
 FIG = os.path.join(HERE, 'figures')
 TAB = os.path.join(HERE, 'tables')
@@ -51,10 +51,10 @@ def write_table(name, lines):
 # Fig. 2: the method on the 0D model (no drug)
 # ---------------------------------------------------------------------------
 def zero_d_data():
-    """The single cell without drug: unified settings (0D cell of the 24 cm cable) when those runs exist,
+    """The single cell without drug: unified settings (0D cell of the 24 cm 1D tissue) when those runs exist,
     else the original settings of the 0D pipeline."""
     if os.path.exists(UNIFIED):
-        import run_cable as rc
+        import tissue_common as rc
         import run_tissue as rt
         res = json.load(open(UNIFIED))
         out = os.path.join(ROOT, 'data', 'tissue', '1d_none_bcl1000_L24')
@@ -171,7 +171,7 @@ def fig_geometry():
     ax.annotate('', xy=(10, 1.9), xytext=(1, 1.9), arrowprops=dict(arrowstyle='->', lw=0.7, color='0.4'))
     ax.text(5.5, 2.2, 'plane wave', ha='center', fontsize=6.5, color='0.4')
     ax.text(24, -1.2, '24 cm', ha='right', fontsize=6.5, color='0.4')
-    ax.set_title('(b) 1D cable', loc='left', fontsize=8)
+    ax.set_title('(b) 1D tissue', loc='left', fontsize=8)
 
     ax = axs[2]; ax.axis('off'); ax.set_xlim(-1, 25); ax.set_ylim(-1, 25); ax.set_aspect('equal')
     ax.add_patch(Rectangle((0, 0), 24, 24, facecolor=tissue, edgecolor='0.4', lw=0.6))
@@ -182,7 +182,7 @@ def fig_geometry():
     ax.text(12, 13.2, 'measured\n(centre)', ha='center', fontsize=6.5, color=meas)
     ax.text(1.2, 1.5, r'2$\times$2 isolated', fontsize=6.5)
     ax.text(24, -0.8, '24 cm', ha='right', va='top', fontsize=6.5, color='0.4')
-    ax.set_title('(c) 2D sheet, paced', loc='left', fontsize=8)
+    ax.set_title('(c) 2D tissue, paced', loc='left', fontsize=8)
 
     ax = axs[3]
     run = 'none_24cm_v2d' if os.path.exists(os.path.join(ROOT, 'results', 'spiral_sens', 'none_24cm_v2d', 'baseline.json')) else 'none_24cm_tip'
@@ -208,13 +208,13 @@ def fig_geometry():
 
 
 def fig_geometry_webgl():
-    """Fig. 3 from frames of the WebGL apps (their own ComputeGL display, no drug): (a) the cable 150 ms after the
+    """Fig. 3 from frames of the WebGL apps (their own ComputeGL display, no drug): (a) the 1D tissue 150 ms after the
     stimulus, zoom: its first 16 cells 1.2 ms after the stimulus onset, when only the 4 isolated (0D) cells have fired;
-    (b) the sheet 200 ms after the stimulus, zoom: the 8 x 8 corner cells at 1.2 ms; (c) the spiral 6 s after S1."""
+    (b) the 2D tissue 200 ms after the stimulus, zoom: the 8 x 8 corner cells at 1.2 ms; (c) the spiral 6 s after S1."""
     import matplotlib.image as mpimg
     d = os.path.join(FIG, 'webgl')
-    names = {'cable': 'webgl_1d_cable.png', 'cable0': 'webgl_1d_cable_stim.png', 'sheet': 'webgl_2d_sheet.png',
-             'sheet0': 'webgl_2d_sheet_stim.png', 'spiral': 'webgl_2d_spiral.png'}
+    names = {'tissue1d': 'webgl_1d_tissue.png', 'tissue1d_stim': 'webgl_1d_tissue_stim.png', 'tissue2d': 'webgl_2d_tissue.png',
+             'tissue2d_stim': 'webgl_2d_tissue_stim.png', 'spiral': 'webgl_2d_spiral.png'}
     if not all(os.path.exists(os.path.join(d, n)) for n in names.values()):
         return False
     im = {k: mpimg.imread(os.path.join(d, n))[..., :3] for k, n in names.items()}
@@ -222,10 +222,10 @@ def fig_geometry_webgl():
     fig = plt.figure(figsize=(7.0, 2.45))
     gs = fig.add_gridspec(1, 3, width_ratios=[1.95, 1, 1], wspace=0.06, left=0.005, right=0.995, top=0.9, bottom=0.03)
 
-    # (a) cable; zoom of its first n cells at the stimulus
+    # (a) 1D tissue; zoom of its first n cells at the stimulus
     n = 16
     ax = fig.add_subplot(gs[0]); ax.set_xlim(-12, 1036); ax.set_ylim(-140, 640); ax.axis('off')
-    ax.imshow(im['cable'], extent=[0, 1024, 0, 64], aspect='auto', interpolation='nearest')
+    ax.imshow(im['tissue1d'], extent=[0, 1024, 0, 64], aspect='auto', interpolation='nearest')
     ax.add_patch(Rectangle((0, 0), 1024, 64, fill=False, edgecolor='0.3', lw=0.6))
     ax.add_patch(Rectangle((0, 0), n, 64, fill=False, edgecolor='k', lw=0.8))
     ax.plot([512], [64 + 28], marker='v', color=meas, ms=5)
@@ -234,7 +234,7 @@ def fig_geometry_webgl():
     ax.text(1024, -40, '24 cm', ha='right', va='top', fontsize=6.5, color='0.35')
     zx0, zx1, zy0, zy1 = 230, 1000, 380, 560
     ins = ax.inset_axes([zx0, zy0, zx1 - zx0, zy1 - zy0], transform=ax.transData)
-    ins.imshow(im['cable0'][32:33, :n], extent=[0, n, 0, 1], aspect='auto', interpolation='nearest')
+    ins.imshow(im['tissue1d_stim'][32:33, :n], extent=[0, n, 0, 1], aspect='auto', interpolation='nearest')
     for k in range(1, n):
         ins.axvline(k, color='w', lw=0.5)
     ins.add_patch(Rectangle((0.04, 0.04), 3.92, 0.92, fill=False, edgecolor='k', lw=1.5))
@@ -244,18 +244,18 @@ def fig_geometry_webgl():
              transform=ins.transAxes, fontsize=6.3, va='top', ha='left')
     ax.plot([zx0, 0], [zy0, 64], color=link, lw=0.5)
     ax.plot([zx0, 0], [zy1, 64], color=link, lw=0.5)
-    ax.set_title('(a) 1D cable with its 0D cells', loc='left', fontsize=8)
+    ax.set_title('(a) 1D tissue with its 0D cells', loc='left', fontsize=8)
 
-    # (b) paced sheet; zoom of the m x m corner cells at the stimulus
+    # (b) paced 2D tissue; zoom of the m x m corner cells at the stimulus
     m = 8
-    ax = fig.add_subplot(gs[1]); ax.imshow(im['sheet'], extent=[0, 24, 0, 24], interpolation='nearest')
+    ax = fig.add_subplot(gs[1]); ax.imshow(im['tissue2d'], extent=[0, 24, 0, 24], interpolation='nearest')
     ax.set_xticks([]); ax.set_yticks([])
     ax.plot([12], [12], marker='o', color='w', mec=meas, ms=5, mew=1.2)
     ax.text(12, 10.3, '2D measurement', ha='center', va='top', fontsize=6.5, color='w')
     ax.text(23.4, 0.6, '$t$ = 200 ms', ha='right', va='bottom', fontsize=6.5, color='w')
     ax.text(23.4, 23.4, '24 cm', ha='right', va='top', fontsize=6.5, color='w')
     ins = ax.inset_axes([0.06, 0.57, 0.33, 0.33])
-    ins.imshow(im['sheet0'][-m:, :m], extent=[0, m, 0, m], interpolation='nearest')
+    ins.imshow(im['tissue2d_stim'][-m:, :m], extent=[0, m, 0, m], interpolation='nearest')
     for k in range(1, m):
         ins.axvline(k, color='w', lw=0.5); ins.axhline(k, color='w', lw=0.5)
     ins.add_patch(Rectangle((0.06, 0.06), 1.88, 1.88, fill=False, edgecolor='k', lw=1.5))
@@ -265,7 +265,7 @@ def fig_geometry_webgl():
     ins.set_title(r'corner, $t$ = 1.2 ms', fontsize=5.8, color='w', pad=2, loc='left')
     ins.text(0.0, -0.06, r'2$\times$2 isolated', transform=ins.transAxes, fontsize=5.8, color='w', va='top')
     ax.plot([0.12, 0.06 * 24], [0.12, 0.57 * 24], color='w', lw=0.5)
-    ax.set_title('(b) 2D sheet, paced', loc='left', fontsize=8)
+    ax.set_title('(b) 2D tissue, paced', loc='left', fontsize=8)
 
     # (c) spiral
     ax = fig.add_subplot(gs[2]); ax.imshow(im['spiral'], extent=[0, 24, 0, 24]); ax.set_xticks([]); ax.set_yticks([])
@@ -284,7 +284,7 @@ FACTOR_CHANNELS = [('C_Na', r'$c_\mathrm{Na}$'), ('C_Kr', r'$c_\mathrm{Kr}$'), (
 
 
 def table_drugs():
-    """Conductance factors c_k of every drug, as used in the runs (control run of the BCL 1000 cable)."""
+    """Conductance factors c_k of every drug, as used in the runs (control run of the BCL 1000 1D tissue)."""
     rows = []
     for key, name in DRUGS:
         m = json.load(open(os.path.join(ROOT, 'data', 'tissue', f'1d_{key}_bcl1000_L24', 'control.json')))
@@ -306,7 +306,7 @@ def shade(v, base):
 
 
 def table_main():
-    """Identifiability index of the isolated cell (0D) and the cable (1D) for every condition ('--' if not run);
+    """Identifiability index of the single cell (0D) and the 1D tissue (1D) for every condition ('--' if not run);
     1D shaded by its change from 0D."""
     def spaces(name, part):
         f = os.path.join(TISSUE, f'{name}.json')
@@ -333,7 +333,7 @@ C_CELL, C_TISSUE = '#2a78d6', '#eb6834'
 
 
 def bcl_series(drug, k):
-    """Index of parameter k at every BCL: (isolated cell, cable middle), None where not run."""
+    """Index of parameter k at every BCL: (single cell, middle of the 1D tissue), None where not run."""
     c, t = [], []
     for b in BCLS:
         f = os.path.join(TISSUE, f'1d_{drug}_bcl{b}_L24.json')
@@ -356,8 +356,8 @@ def fig_bcl():
             for b, a, z in zip(BCLS, cell, tis):
                 if z >= 0.5 > a:
                     ax.axvspan(max(BCLS[0], b - 50), min(BCLS[-1], b + 50), color=C_TISSUE, alpha=0.12, lw=0)
-            ax.plot(BCLS, cell, 'o-', color=C_CELL, ms=3, lw=1.2, label='isolated cell (0D)')
-            ax.plot(BCLS, tis, 'o-', color=C_TISSUE, ms=3, lw=1.2, label='tissue (1D)')
+            ax.plot(BCLS, cell, 'o-', color=C_CELL, ms=3, lw=1.2, label='single cell (0D)')
+            ax.plot(BCLS, tis, 'o-', color=C_TISSUE, ms=3, lw=1.2, label='1D tissue')
             ax.set_ylim(0, 1.02); ax.set_xlim(480, 1220); ax.set_xticks([600, 800, 1000, 1200])
             ax.grid(axis='y', color='0.9', lw=0.5)
             if r_ == 0:
@@ -368,7 +368,7 @@ def fig_bcl():
                 ax.set_xlabel('BCL (ms)')
     from matplotlib.patches import Patch
     h, l = axs[0, 0].get_legend_handles_labels()
-    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'index $\geq$ 0.5 in tissue, $<$ 0.5 in the cell')
+    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'index $\geq$ 0.5 in the 1D tissue, $<$ 0.5 in the single cell')
     fig.legend(h, l, loc='upper center', ncol=3, fontsize=7, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
     fig.savefig(os.path.join(FIG, 'fig_bcl.pdf'))
     plt.close(fig)
@@ -385,7 +385,7 @@ def bcl_thresholds():
 
 
 # ---------------------------------------------------------------------------
-# Table IV: paced sheet vs spiral; Table V: CiPA drugs in 0D, 1D, 2D
+# Table IV: paced 2D tissue vs spiral; Table V: CiPA drugs in 0D, 1D, 2D
 # ---------------------------------------------------------------------------
 SPIRAL_CONDS = CONDS
 
@@ -396,7 +396,7 @@ def table_spiral():
     for c, _ in SPIRAL_CONDS:
         f = os.path.join(ROOT, 'results', f'spiral_2d_{c}_24cm_v2d.json')
         sp = json.load(open(f))['spaces']['0.05'] if os.path.exists(f) else None
-        data[c] = (sp['index_sheet'], sp['index']) if sp else (None, None)
+        data[c] = (sp['index_2d'], sp['index']) if sp else (None, None)
     rows = []
     for k, nm in enumerate(names):
         cells = []

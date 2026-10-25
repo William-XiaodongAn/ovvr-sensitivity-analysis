@@ -2,7 +2,7 @@
 
     python webgl_screens.py <TNNP/WebGL> <demo dir> <out dir> [which ...]
 
-which: cell, cable, sheet, spiral (default all). Each is a real run of the WebGL app, drawn by its own ComputeGL
+which: cell, 1D tissue, 2D tissue, spiral (default all). Each is a real run of the WebGL app, drawn by its own ComputeGL
 display, captured with the DevTools screenshot of the canvas.
 """
 import base64
@@ -15,9 +15,9 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 SRC, DEMO, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-WHICH = sys.argv[4:] or ['cell', 'cable', 'sheet', 'spiral']
+WHICH = sys.argv[4:] or ['cell', 'tissue1d', 'tissue2d', 'spiral']
 sys.path.insert(0, SRC)
-import run_paper_table as r  # noqa: E402
+import webgl_common as r  # noqa: E402
 
 os.makedirs(OUT, exist_ok=True)
 
@@ -56,22 +56,22 @@ def paced(app, query, canvas, path, wait_s=600):
     try:
         chrome.call('Page.enable')
         chrome.call('Page.navigate', url=f'{BASE}/{app}/index.html?{query}')
-        wait(chrome, "typeof window.cable !== 'undefined' && window.cable.status === 'stopped'", timeout=wait_s)
+        wait(chrome, "typeof window.tissue !== 'undefined' && window.tissue.status === 'stopped'", timeout=wait_s)
         time.sleep(1.0)                                   # a few more frames drawn after the stop
         shot(chrome, canvas, path)
     finally:
         chrome.close()
 
 
-if 'cell' in WHICH:      # V of an isolated (0D) cell at the end of the cable, ComputeGL signal plot
-    paced('1D-TNNP-cable', 'view&probe&n=1024&zero=4&bcl=1000&prepace=3000&stop=2450&px=0.0015&py=0.5&tw=500&cw=1024&ch=48&spf=50',
+if 'cell' in WHICH:      # V of an isolated (0D) cell at the end of the 1D tissue, ComputeGL signal plot
+    paced('1D-TNNP-tissue', 'view&probe&n=1024&zero=4&bcl=1000&prepace=3000&stop=2450&px=0.0015&py=0.5&tw=500&cw=1024&ch=48&spf=50',
           'canvas_2', os.path.join(OUT, 'webgl_0d_cell.png'))
-if 'cable' in WHICH:     # the cable 150 ms after the stimulus
-    paced('1D-TNNP-cable', 'view&n=1024&zero=4&bcl=1000&prepace=3000&stop=2150&cw=1024&ch=64&spf=50',
-          'canvas_1', os.path.join(OUT, 'webgl_1d_cable.png'))
-if 'sheet' in WHICH:     # the paced sheet 200 ms after the corner stimulus
-    paced('2D-TNNP-paced', 'view&n=1024&zero=2&patch=corner&bcl=1000&prepace=3000&stop=2200&cw=1024&ch=1024&spf=50',
-          'canvas_1', os.path.join(OUT, 'webgl_2d_sheet.png'))
+if 'tissue1d' in WHICH:     # the 1D tissue 150 ms after the stimulus
+    paced('1D-TNNP-tissue', 'view&n=1024&zero=4&bcl=1000&prepace=3000&stop=2150&cw=1024&ch=64&spf=50',
+          'canvas_1', os.path.join(OUT, 'webgl_1d_tissue.png'))
+if 'tissue2d' in WHICH:     # the paced 2D tissue 200 ms after the corner stimulus
+    paced('2D-TNNP-tissue', 'view&n=1024&zero=2&patch=corner&bcl=1000&prepace=3000&stop=2200&cw=1024&ch=1024&spf=50',
+          'canvas_1', os.path.join(OUT, 'webgl_2d_tissue.png'))
 if 'spiral' in WHICH:    # the spiral 6 s after S1, with the GPU tip trajectory
     chrome = r.Chrome(headless=True)
     try:

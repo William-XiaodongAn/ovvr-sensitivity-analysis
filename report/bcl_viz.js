@@ -1,4 +1,4 @@
-// Identifiability index vs BCL: small multiples, isolated cell (0D) vs tissue (1D), crosshair tooltip.
+// Identifiability index vs BCL: small multiples, single cell (0D) vs tissue (1D), crosshair tooltip.
 // Data: <script type="application/json" id="bcl-data"> written by make_tissue_page.py.
 (() => {
   const dataEl = document.getElementById('bcl-data');
@@ -6,8 +6,8 @@
   const D = JSON.parse(dataEl.textContent);
   const NS = 'http://www.w3.org/2000/svg';
   const LEVELS = [
-    { key: 'c', name: 'isolated cell (0D)', cls: 's1' },
-    { key: 't', name: 'tissue (1D cable)', cls: 's2' },
+    { key: 'c', name: 'single cell (0D)', cls: 's1' },
+    { key: 't', name: '1D tissue', cls: 's2' },
   ];
   const H = 156, M = { l: 30, r: 12, t: 10, b: 26 };
   const X0 = D.bcl[0], X1 = D.bcl[D.bcl.length - 1];
@@ -33,7 +33,7 @@
     return e;
   }
 
-  // shaded BCLs: the index is >= 0.5 in tissue but < 0.5 in the isolated cell
+  // shaded BCLs: the index is >= 0.5 in tissue but < 0.5 in the single cell
   const tissueOnly = (s) => D.bcl.filter((b, i) => s.t[i] != null && s.c[i] != null && s.t[i] >= 0.5 && s.c[i] < 0.5);
 
   function panel(host, spec) {

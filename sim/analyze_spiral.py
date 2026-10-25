@@ -15,7 +15,7 @@ from scipy import ndimage
 V_ISO = -40.0          # mV, wavefront / activation level
 T_TRANSIENT = 2000.0   # ms after S1 ignored for the steady-state features
 TIP_UTH = -40.0        # mV, tip threshold (tiptShader test); the WebGL default -80 mV is recorded too, but it is
-                       # within a few mV of the lowest V in the sheet and follows the recovering tissue, not the pivot
+                       # within a few mV of the lowest V in the 2D tissue and follows the recovering tissue, not the pivot
 TIP_MERGE = 4.0        # grid cells, tip detections closer than this are one tip
 
 

@@ -65,7 +65,7 @@ CACHE = os.path.join(HERE, 'spiral_cmp')
 
 
 def compare_png(name, label, pert_name, dpi=110):
-    """PNG bytes; cached in report/cable/spiral_cmp/ until either run's summary changes."""
+    """PNG bytes; cached in report/1D tissue/spiral_cmp/ until either run's summary changes."""
     os.makedirs(CACHE, exist_ok=True)
     cache = os.path.join(CACHE, f'{name}__{label}.png')
     sources = [os.path.join(ROOT, 'results', 'spiral_sens', name, n + '.json') for n in ('baseline', label)]

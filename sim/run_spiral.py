@@ -1,303 +1,198 @@
-"""S1S2 spirals in 2D-TNNP-spiral, driven over the Chrome DevTools protocol.
+"""Do the directions that are insensitive in the paced 2D tissue stay insensitive for spiral waves?
 
-Initial state: the authors' 1000 s steady state for the drug (initial_states/*.mat) is loaded into the
-whole sheet (the sheet is uniform before S1), or the sheet is prepaced in WebGL (--prepace).
-Each run then does what the 0D perturbation runs do before recording (20 beats at 1 Hz with the
-currents scaled by `multipliers`), followed by S1S2 and the spiral.
+Same model, grid and numerics as run_tissue.py --geometry 2d; differences from spiral_features.py:
+    singular vectors v_i : the 13 directions of the paced 2D tissue (results/tissue/2d_<drug>_bcl<bcl><tissue tag>.json),
+                           the 13th scales the diffusion coefficient
+    initial state        : the WebGL 1000 s steady state of the single cell for every drug (also for the
+                           conditions with a MATLAB state), then 20 beats at 1 Hz with the perturbation
+    S1, S2               : 1 ms pulses like every other stimulus
+    measure              : H_2D = |dT|/T + |dlambda|/lambda + |dD|/lambda (rotation period, wavelength, core
+                           drift); H_2D = inf if the spiral breaks up, terminates or reaches the boundary
+    insensitive space    : S = { v_i : max_eps H_2D < 3x }, x = 5 % (7.5 % as a check), compared with the
+                           paced 2D tissue (delta = 5x)
 
-The S2 time is searched automatically: every attempt restores the state after the 20 beats, applies
-S1 and S2 and runs until 1 s after S2; the attempt is classified from the phase singularities (PS)
-    single   : exactly one PS                      -> spiral initiated
-    multiple : more than one PS                    -> rejected
-    early    : no PS, the S2 wave did not propagate (S2 region still refractory)
-    late     : no PS, the S2 wave propagated freely (no unidirectional block)
-The window [earliest, latest] S2 time giving a single spiral is bracketed to S2_TOL, S2 is placed in
-its middle and that attempt is continued and recorded.
-
-    python run_spiral.py                          # no drug, unperturbed, 8 s of spiral, dt = 0.02 ms
-    python run_spiral.py --spiral 3000 --dt 0.1 --tag _test   # quick test
-
-Output: data/spiral/<drug><tag>/ and results/spiral_<drug><tag>.{json,png}.
+    python run_spiral.py --drugs none,cisapride
+Runs already done (results/spiral_sens/<drug><tag>/<label>.json) are not repeated.
 """
 import argparse
 import json
 import os
-import pickle
-import shutil
-import threading
-import time
-from http.server import ThreadingHTTPServer
 
 import numpy as np
-from scipy.io import loadmat
 
-import run_paper_table as r
-from analyze_spiral import analyze, phase_singularities, to_mV
+import tissue_common as c
+import webgl_common as r
+import spiral_common as rsp
+from analyze_spiral import analyze
+from spiral_common import NoSpiral, SpiralSession, history_summary
+from spiral_features import features
 
-SPIRAL_APP = '2D-TNNP-spiral'
-STATES = {'none': 'tentusscher_init.mat', 'verapamil': 'tentusscher_init_verapamil.mat',
-          'cisapride': 'tentusscher_init_cisapride.mat'}
-S2_STEP = 20.0     # ms, step while looking for a first successful S2
-S2_TOL = 2.0       # ms, resolution of the window edges
-MAX_ATTEMPTS = 40
-
-
-class NoSpiral(RuntimeError):
-    """No S2 time gave a single spiral (a result, not a failure of the machinery)."""
+EPSILONS = (-0.5, 0.5)
+X_MAIN, X_CHECK = 0.05, 0.075
+X_SWEEP = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.125, 0.15, 0.20)
+TERMS = ('H_T', 'H_lambda', 'H_D')
 
 
-def state_textures(y):
-    """CellML state order (Xr1 Xr2 Xs m h j d f f2 fCass s r Ca_i R' Ca_SR Ca_ss Na_i V K_i) -> textures."""
-    y = [float(v) for v in y]
-    return {'u_vrnk': [y[17], y[13], y[16] - 9.0, y[18] - 136.0],      # Na_i, K_i stored as offsets
-            'u_cssr': [y[12], y[15], y[14], 0.0],
-            'u_mhjx': [y[3], y[4], y[5], y[2]],
-            'u_dfff': [y[6], y[7], y[8], y[9]],
-            'u_rsxr': [y[11], y[10], y[0], y[1]]}
+def steady_state(drug, dt):
+    """The WebGL 1000 s steady state of the single cell (initial_states/<drug>_webgl.json), made if missing."""
+    path = os.path.join(r.ROOT, 'initial_states', f'{drug}_webgl.json')
+    if not os.path.exists(path):
+        print(f'  {drug}: 1000 s WebGL steady state', flush=True)
+        textures = rsp.webgl_steady_state(drug, dt=dt)
+        json.dump({'drug': drug, 'dict_name': r.DRUGS[drug], 'dose_x_cmax': r.DOSE[drug], 'dt': dt,
+                   'prepace_ms': 1e6, 'textures': textures}, open(path, 'w'), indent=1)
 
 
-def write_drug_data(drug_dict, key):
-    data = r.drug_data(drug_dict, key)                  # EFTPCmax scaled by the dose of the key
-    with open(os.path.join(r.ROOT, SPIRAL_APP, 'drug_data.js'), 'w') as f:
-        f.write('const drugData = ' + json.dumps(data, indent=4) + ';')
+def tissue_vectors(drug, args):
+    path = os.path.join(r.ROOT, 'results', 'tissue', f'2d_{drug}_bcl{args.bcl:g}{args.tissue_tag}.json')
+    res = json.load(open(path))
+    own = res['sets']['own']
+    return (np.array([v['v'] for v in own['vectors']]), np.array([v['H'] for v in own['vectors']]),
+            res['spaces']['own'])
 
 
-def wait_status(chrome, prefix, t0, timeout=600):
-    last, start = None, time.time()
-    while True:
-        if time.time() - start > timeout:
-            raise TimeoutError(f'waited {timeout} s for {prefix!r}, status {last!r}, error {chrome.eval("window.simError")!r}')
-        status = chrome.eval('window.simStatus')
-        error = chrome.eval("window.simError || (window.ComputeGL && ComputeGL.gl.isContextLost() ? 'webgl context lost' : null)")
-        if error:
-            raise RuntimeError(f'page error: {error}')
-        if status != last and not status.startswith(('attempt', 'checking', 'queued')):
-            print(f'{time.time() - t0:7.0f} s  {status}', flush=True)
-        last = status
-        if status.startswith(prefix):
-            return status
-        time.sleep(0.5)
+def h_2d(base, pert):
+    if isinstance(pert, str):
+        return {**{k: np.inf for k in TERMS}, 'H': np.inf, 'event': pert}
+    h = {'H_T': abs(pert['T'] - base['T']) / base['T'], 'H_lambda': abs(pert['lambda'] - base['lambda']) / base['lambda'],
+         'H_D': abs(pert['D'] - base['D']) / base['lambda']}
+    h['H'] = sum(h[k] for k in TERMS)
+    h['event'] = None
+    return h
 
 
-def command(chrome, cmd):
-    # set the status in the same call, so a stale status of the previous step is never read
-    chrome.eval('window.simCommand = ' + json.dumps(cmd) + "; window.simStatus = 'queued'")
-
-
-class S2Search:
-    def __init__(self, chrome, out, t0):
-        self.chrome, self.out, self.t0 = chrome, out, t0
-        self.history = []
-
-    def attempt(self, s2_time):
-        if len(self.history) >= MAX_ATTEMPTS:
-            raise NoSpiral(f'no S2 window found in {MAX_ATTEMPTS} attempts')
-        command(self.chrome, {'action': 'attempt', 's2_time': s2_time})
-        n = int(wait_status(self.chrome, 'check ', self.t0).split()[1])
-        info = json.load(open(r.wait_for(os.path.join(self.out, f'check_{n}.json'))))
-        size = int(self.chrome.eval('window.simConfig.snapshot_size'))
-        frames = to_mV(np.fromfile(r.wait_for(os.path.join(self.out, f'check_{n}.u8')), dtype=np.uint8).reshape(2, size, size))
-        # a uniform field at ~0 mV is a zero readback (lost context); a uniform field at rest is a result
-        if frames[1].max() - frames[1].min() < 1.0 and abs(frames[1].mean()) < 10.0:
-            raise RuntimeError(f'uniform check frame (V = {frames[1].mean():.1f} mV): readback or context failure')
-        pts, _ = phase_singularities(frames[0], frames[1])
-        info['n_PS'] = len(pts)
-        if info['s2_time'] is None:
-            info['outcome'] = 'no S2'
-        elif len(pts) == 1:
-            info['outcome'] = 'single'
-        elif len(pts) > 1:
-            info['outcome'] = 'multiple'
-        else:
-            info['outcome'] = 'late' if info['propagated'] else 'early'
-        print(f"    attempt {n}: S2 = {info['s2_time']} ms ({info['s2_rule']}) -> {info['outcome']}", flush=True)
-        self.history.append(info)
-        return info
-
-    def outcome(self, s2_time):
-        for h in self.history:
-            if h['s2_time'] is not None and abs(h['s2_time'] - s2_time) < 1e-6:
-                return h['outcome']
-        return self.attempt(s2_time)['outcome']
-
-    def run(self):
-        first = self.attempt(None)                       # first guess: S2 when the probe has recovered
-        t = first['s2_time']
-        if t is None:
-            t = (first['t_probe_excited'] or 100.0) + 300.0
-            o = self.outcome(t)
-        else:
-            o = first['outcome']
-        lo = hi = None                                   # latest 'early', earliest 'late'
-        while o != 'single':
-            if o == 'early':
-                lo = t if lo is None else max(lo, t)
-            elif o == 'late':
-                hi = t if hi is None else min(hi, t)
-            if lo is not None and hi is not None:
-                if hi - lo <= S2_TOL:
-                    raise NoSpiral(f'S2 window narrower than {S2_TOL} ms')
-                t = 0.5 * (lo + hi)
-            elif o == 'early':
-                t += S2_STEP
-            elif o == 'late':
-                t -= S2_STEP
-            else:                                        # multiple: try a slightly later S2
-                t += S2_STEP / 2
-            o = self.outcome(t)
-        t_ok = t
-        a = lo                                           # lower edge
-        if a is None:
-            a = t_ok
-            while self.outcome(a - S2_STEP) == 'single':
-                a -= S2_STEP
-            a -= S2_STEP
-        b = t_ok
-        while b - a > S2_TOL:
-            m = 0.5 * (a + b)
-            if self.outcome(m) == 'single':
-                b = m
-            else:
-                a = m
-        c, d = t_ok, hi                                  # upper edge
-        if d is None:
-            d = t_ok
-            while self.outcome(d + S2_STEP) == 'single':
-                d += S2_STEP
-            d += S2_STEP
-        while d - c > S2_TOL:
-            m = 0.5 * (c + d)
-            if self.outcome(m) == 'single':
-                c = m
-            else:
-                d = m
-        final = self.attempt(0.5 * (b + c))
-        if final['outcome'] != 'single':
-            raise NoSpiral(f'S2 in the middle of the window ({b:.1f}, {c:.1f}) did not give a single spiral')
-        return (b, c), final
-
-
-def initial_textures(drug, webgl=False):
-    """1000 s steady state of a drug: the authors' MATLAB state, else (or with webgl=True) the WebGL one
-    (webgl_steady_state, initial_states/<drug>_webgl.json)."""
-    if drug in STATES and not webgl:
-        return state_textures(np.asarray(loadmat(os.path.join(r.ROOT, 'initial_states', STATES[drug]))['states']).ravel())
-    return json.load(open(os.path.join(r.ROOT, 'initial_states', f'{drug}_webgl.json')))['textures']
-
-
-def webgl_steady_state(drug, dt=0.02, prepace_ms=1e6, headless=True):
-    """Pace a uniform 16x16 sheet (= one cell) at 1 Hz for prepace_ms with the drug model in WebGL and
-    return its state in the texture layout of load_state."""
-    session = SpiralSession(drug, spiral_ms=100, dt=dt, prepace_ms=prepace_ms, headless=headless, size=16, ds=0.4, snap=16)
+def simulate(drug, args, runs):
+    name = drug + args.tag
+    data_dir = os.path.join(r.ROOT, 'data', 'spiral_sens', name)
+    res_dir = os.path.join(r.ROOT, 'results', 'spiral_sens', name)
+    os.makedirs(res_dir, exist_ok=True)
+    summaries, session = {}, None
     try:
-        command(session.chrome, {'action': 'get_state'})
-        wait_status(session.chrome, 'state', session.t0)
-        return session.chrome.eval('window.simState')
+        for label, mult in runs:
+            out, prefix = os.path.join(data_dir, label), os.path.join(res_dir, label)
+            if os.path.exists(prefix + '.json'):
+                summaries[label] = json.load(open(prefix + '.json'))
+                print(f'{drug} {label}: done before', flush=True)
+                continue
+            print(f'=== {drug} {label}', flush=True)
+            for trial in range(3):                         # the local Python/Chrome fail now and then
+                if session is None:
+                    session = SpiralSession(drug, args.spiral, args.dt, headless=not args.headed, size=args.size,
+                                            ds=args.ds, snap=args.snap, extra={'s1dur': args.s12, 's2dur': args.s12},
+                                            webgl_state=True)
+                    if abs(session.config['s1_duration'] - args.s12) > 1e-9 or abs(session.config['s2_duration'] - args.s12) > 1e-9:
+                        raise RuntimeError('the app did not pick up the S1/S2 pulse width')
+                try:
+                    window, history = session.run(label, mult, out)
+                    break
+                except NoSpiral as e:                      # a result: no single spiral could be initiated
+                    window, reason = None, str(e)
+                    break
+                except Exception as e:                     # noqa: BLE001 - restart the session and redo the run
+                    print(f'  {label}: {type(e).__name__}: {e}; restarting the session', flush=True)
+                    try:
+                        session.close()
+                    except Exception:                      # noqa: BLE001
+                        pass
+                    session = None
+            else:
+                raise RuntimeError(f'{drug} {label} failed 3 times')
+            if window is None:
+                print(f'  {label}: no single spiral ({reason})', flush=True)
+                summaries[label] = None
+                json.dump(None, open(prefix + '.json', 'w'))
+                continue
+            for trial in range(3):                         # sporadic interpreter faults
+                try:
+                    s = analyze(out, prefix)
+                    break
+                except Exception as e:                     # noqa: BLE001
+                    print(f'  {label}: analysis failed ({e}), retrying', flush=True)
+            else:
+                raise RuntimeError(f'{drug} {label}: analysis failed 3 times')
+            s.update(history_summary(window, history))
+            json.dump(s, open(prefix + '.json', 'w'), indent=1)
+            summaries[label] = s
     finally:
-        session.close()
+        if session is not None:
+            session.close()
+    return summaries
 
 
-class SpiralSession:
-    """One Chrome page per drug: the initial state is set once, then any number of runs."""
-
-    def __init__(self, drug, spiral_ms=8000, dt=0.02, prepace_ms=None, headless=True, size=512, ds=12.0, snap=256,
-                 extra=None, webgl_state=False):
-        """extra: more URL options of the app (e.g. {'s1dur': 1, 's2dur': 1}); webgl_state: start from the
-        WebGL steady state even for the drugs that have a MATLAB state."""
-        self.drug, self.t0 = drug, time.time()
-        with open(os.path.join(r.ROOT, 'drug_dict.pkl'), 'rb') as f:
-            write_drug_data(pickle.load(f), drug)
-        self.server = ThreadingHTTPServer(('127.0.0.1', r.free_port()), r.Handler)
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.chrome = r.Chrome(headless=headless)
-        prepace = 0 if prepace_ms is None else int(round(prepace_ms))
-        url = (f'http://127.0.0.1:{self.server.server_address[1]}/{SPIRAL_APP}/index.html?save=post'
-               f'&prepace={prepace}&spiral={int(round(spiral_ms))}&dt={dt}&size={size}&ds={ds:g}&snap={snap}'
-               + ''.join(f'&{k}={v}' for k, v in (extra or {}).items()))
-        self.chrome.call('Page.navigate', url=url)
-        for _ in range(300):
-            if self.chrome.eval("typeof window.simConfig !== 'undefined' && typeof document.env !== 'undefined'"):
-                break
-            time.sleep(0.2)
-        else:
-            raise RuntimeError('spiral app did not load')
-        self.config = self.chrome.eval('window.simConfig')
-        print(f'WebGL renderer: {self.chrome.eval(r.WEBGL_RENDERER)}')
-        print(f'protocol: {self.config}', flush=True)
-        if (self.config['prepace_time'] != prepace or abs(self.config['dt'] - dt) > 1e-12
-                or self.config['width'] != size or abs(self.config['ds_x'] - ds) > 1e-9
-                or self.config['snapshot_size'] != snap):
-            raise RuntimeError('app did not pick up the URL options')
-        self.chrome.eval('document.env.running = true')
-        wait_status(self.chrome, 'ready', self.t0, timeout=600 if prepace_ms is None else 7200)
-        if prepace_ms is None:
-            command(self.chrome, {'action': 'load_state', 'textures': initial_textures(drug, webgl_state)})
-            wait_status(self.chrome, 'ready loaded', self.t0)
-
-    def run(self, label, multipliers, out, beats=20, s2=None, search_fallback=True):
-        """20 perturbed beats, S2 search, spiral; data in `out`. Returns (S2 window, attempt history).
-        s2 = (window, S2 time) of an earlier run of the same model skips the search (the simulation is
-        deterministic); the search is done anyway if that S2 time does not give a single spiral."""
-        if os.path.isdir(out):
-            shutil.rmtree(out)
-        os.makedirs(out)
-        r.Handler.save_dir = out
-        command(self.chrome, {'action': 'prepare', 'label': label,
-                              'multipliers': [float(m) for m in multipliers], 'beats': beats})
-        wait_status(self.chrome, 'prepared ' + label, self.t0)
-        search = S2Search(self.chrome, out, self.t0)
-        final = search.attempt(s2[1]) if s2 else None
-        if final is not None and final['outcome'] == 'single':
-            window = tuple(s2[0])
-        else:
-            if final is not None:
-                if not search_fallback:
-                    raise NoSpiral(f'S2 = {s2[1]:.1f} ms gave {final["outcome"]}')
-                print(f'  {label}: S2 = {s2[1]:.1f} ms of the earlier run gave {final["outcome"]}, searching', flush=True)
-            window, final = search.run()
-        print(f'  {label}: S2 window {window[0]:.1f} - {window[1]:.1f} ms, S2 = {final["s2_time"]:.1f} ms', flush=True)
-        command(self.chrome, {'action': 'continue'})
-        wait_status(self.chrome, 'done ' + label, self.t0, timeout=900)
-        r.wait_for(os.path.join(out, 'meta.json'))
-        return window, search.history
-
-    def close(self):
-        self.chrome.close()
-        self.server.shutdown()
+def run_drug(drug, args):
+    steady_state(drug, args.dt)
+    V, H_2d, sp_2d = tissue_vectors(drug, args)
+    runs = [('baseline', np.ones(13))] + [(f'v{i}_eps{e:+.1f}', 1.0 + e * V[i]) for i in range(len(V)) for e in EPSILONS]
+    summaries = simulate(drug, args, runs)
+    base = features(summaries['baseline'])
+    if isinstance(base, str):
+        raise RuntimeError(f'{drug}: the unperturbed spiral is not a single stable spiral ({base})')
+    vecs = []
+    for i in range(len(V)):
+        hs = {f'{e:+.1f}': h_2d(base, features(summaries[f'v{i}_eps{e:+.1f}'])) for e in EPSILONS}
+        vecs.append({'v': V[i].tolist(), 'H_2d': float(H_2d[i]), 'H': max(h['H'] for h in hs.values()), 'terms': hs})
+    spaces = {}
+    for x in sorted(set(X_SWEEP) | {X_MAIN, X_CHECK}):
+        S = [i for i, v in enumerate(vecs) if v['H'] < 3 * x]
+        S_2d = [i for i, v in enumerate(vecs) if v['H_2d'] < 5 * x]
+        spaces[f'{x:g}'] = {'S': S, 'index': c.index(V, S), 'S_2d': S_2d, 'index_2d': c.index(V, S_2d)}
+    b = summaries['baseline']
+    res = {'drug': r.DRUGS[drug], 'key': drug, 'baseline': base,
+           'baseline_summary': {k: b.get(k) for k in ('PS_count_steady', 'period_ms', 'cv_cm_per_s', 'S2_window_ms',
+                                                       'tip_min_distance_to_boundary_cm')},
+           'protocol': {'grid': args.size, 'domain_cm': args.ds, 'dt_ms': args.dt, 's1s2_ms': args.s12,
+                        'vectors': f'2D tissue, BCL {args.bcl:g}{args.tissue_tag}', 'spiral_ms': args.spiral},
+           'vectors': vecs, 'spaces': spaces}
+    path = os.path.join(r.ROOT, 'results', f'spiral_2d_{drug}{args.tag}.json')
+    json.dump(res, open(path, 'w'), indent=1, default=lambda x: None if not np.isfinite(x) else float(x))
+    write_report(res, path[:-5] + '.md')
+    return res
 
 
-def history_summary(window, history):
-    return {'S2_window_ms': list(window),
-            'S2_attempts': [{k: h[k] for k in ('s2_time', 's2_rule', 'outcome', 'n_PS', 'propagated')} for h in history]}
+def fmt(x):
+    return 'inf' if x is None or not np.isfinite(x) else f'{x:.3f}'
+
+
+def write_report(res, path):
+    b = res['baseline']
+    L = [f"# Spiral, 2D-tissue directions: {res['drug']}", '',
+         f"Baseline: T = {b['T']:.1f} ms, lambda = {b['lambda']:.2f} cm, core drift d = {b['D']:.2f} cm; protocol {res['protocol']}.", '',
+         '| v | main components | H paced 2D | H_T (-/+) | H_lambda (-/+) | H_drift (-/+) | H spiral |', '|---|---|---|---|---|---|---|']
+    for i, v in enumerate(res['vectors']):
+        m, p = v['terms']['-0.5'], v['terms']['+0.5']
+        ev = ', '.join(sorted({t['event'] for t in (m, p) if t['event']}))
+        L.append(f"| v{i} | {c.components(v['v'], c.PARAMS)} | {v['H_2d']:.3f} | {fmt(m['H_T'])} / {fmt(p['H_T'])} | "
+                 f"{fmt(m['H_lambda'])} / {fmt(p['H_lambda'])} | {fmt(m['H_D'])} / {fmt(p['H_D'])} | "
+                 f"{fmt(v['H'])}{' (' + ev + ')' if ev else ''} |")
+    L += ['', '| x | S paced 2D tissue (δ = 5x) | S spiral (δ = 3x) |', '|---|---|---|']
+    for x, sp in res['spaces'].items():
+        L.append(f"| {100 * float(x):g} % | {sp['S_2d']} | {sp['S']} |")
+    L += ['', f'## Identifiability index (x = {100 * X_MAIN:g} %)', '', '| parameter | paced 2D tissue | spiral |', '|---|---|---|']
+    sp = res['spaces'][f'{X_MAIN:g}']
+    for k, nm in enumerate(c.PARAMS):
+        L.append(f"| {nm} | {sp['index_2d'][k]:.2f} | {sp['index'][k]:.2f} |")
+    open(path, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
+    print('\n'.join(L), flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--drug', default='none', choices=list(r.DRUGS))
-    parser.add_argument('--prepace', type=float, default=None,
-                        help='prepace the sheet in WebGL for this many ms instead of loading the 1000 s state')
-    parser.add_argument('--spiral', type=float, default=8000, help='ms simulated after S1')
-    parser.add_argument('--dt', type=float, default=0.02)
-    parser.add_argument('--size', type=int, default=512, help='grid size in pixels')
-    parser.add_argument('--ds', type=float, default=12.0, help='domain side in cm')
-    parser.add_argument('--snap', type=int, default=256, help='snapshot size in pixels')
-    parser.add_argument('--tag', default='', help='suffix for the output folder and result files')
-    parser.add_argument('--headed', action='store_true', help='show the Chrome window')
-    args = parser.parse_args()
-
-    name = args.drug + args.tag
-    out = os.path.join(r.ROOT, 'data', 'spiral', name)
-    session = SpiralSession(args.drug, args.spiral, args.dt, args.prepace, headless=not args.headed,
-                            size=args.size, ds=args.ds, snap=args.snap)
-    try:
-        window, history = session.run('baseline', np.ones(12), out)
-    finally:
-        session.close()
-    os.makedirs(os.path.join(r.ROOT, 'results'), exist_ok=True)
-    summary = analyze(out, os.path.join(r.ROOT, 'results', f'spiral_{name}'))
-    summary.update(history_summary(window, history))
-    json.dump(summary, open(os.path.join(r.ROOT, 'results', f'spiral_{name}.json'), 'w'), indent=1)
-    print(json.dumps({k: v for k, v in summary.items() if k != 'S2_attempts'}, indent=1))
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('--drugs', default='none,cisapride')
+    p.add_argument('--bcl', type=float, default=1000.0, help='BCL of the paced 2D tissue vectors (the app paces at 1 Hz)')
+    p.add_argument('--tissue-tag', default='_L24')
+    p.add_argument('--spiral', type=float, default=8000, help='ms simulated after S1')
+    p.add_argument('--dt', type=float, default=0.02)
+    p.add_argument('--size', type=int, default=1024)
+    p.add_argument('--ds', type=float, default=24.0)
+    p.add_argument('--snap', type=int, default=512)
+    p.add_argument('--s12', type=float, default=1.0, help='S1 and S2 pulse width [ms]')
+    p.add_argument('--tag', default='_24cm_v2d')
+    p.add_argument('--headed', action='store_true')
+    args = p.parse_args()
+    if args.bcl != 1000:
+        raise SystemExit('the spiral app paces the 20 perturbed beats at 1 Hz; other BCLs need the app changed first')
+    for d in args.drugs.split(','):
+        run_drug(d, args)
 
 
 if __name__ == '__main__':

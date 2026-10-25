@@ -13,8 +13,8 @@ The apps run in Chrome, driven over the DevTools protocol; they POST their CSV f
 the local server started here (URL option ?save=post).
 
 Usage:
-    python run_paper_table.py                    # all three drugs, full 1000 s prepacing
-    python run_paper_table.py --prepace 0 --drugs none   # quick smoke test
+    python webgl_common.py                    # all three drugs, full 1000 s prepacing
+    python webgl_common.py --prepace 0 --drugs none   # quick smoke test
 """
 import argparse
 import json
@@ -137,7 +137,7 @@ class Chrome:
         self.ws = connect(page['webSocketDebuggerUrl'], max_size=None, open_timeout=30)
         self.msg_id = 0
 
-    CALL_TIMEOUT = 900    # s; a hung renderer otherwise blocks recv() forever (seen once: 19 h in a cable prepace)
+    CALL_TIMEOUT = 900    # s; a hung renderer otherwise blocks recv() forever (seen once: 19 h in a 1D tissue prepace)
 
     def call(self, method, **params):
         self.msg_id += 1

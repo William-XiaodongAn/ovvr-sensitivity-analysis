@@ -1,4 +1,4 @@
-"""Is the unperturbed spiral of a condition a single stable spiral with the run_spiral_2d.py protocol?
+"""Is the unperturbed spiral of a condition a single stable spiral with the run_spiral.py protocol?
 Runs only the baseline (kept in results/spiral_sens/<drug><tag>/, so a later full run reuses it).
 
     python check_spiral_baseline.py verapamil
@@ -7,8 +7,8 @@ import sys
 
 import numpy as np
 
-import run_spiral_2d as s2
-from run_spiral_sensitivity import features
+import run_spiral as s2
+from spiral_features import features
 
 drug = sys.argv[1]
 sys.argv = [sys.argv[0], '--drugs', drug]

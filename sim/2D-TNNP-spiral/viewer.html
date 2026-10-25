@@ -49,7 +49,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   <label for="view-select">Condition<select id="view-select"><option value="none">No drug</option><option value="cisapride">Cisapride (gKr × 0.5)</option></select></label>
   <label for="run-select">Perturbation<select id="run-select"></select></label>
   <label for="tip-select">Tip threshold<select id="tip-select"><option value="-40">&minus;40 mV (analysis)</option><option value="-80">&minus;80 mV (WebGL default)</option></select></label>
-  <label for="grid-select">Sheet<select id="grid-select"><option value="512">12 cm, 512&sup2; (fast)</option><option value="1024">24 cm, 1024&sup2; (as in the analysis)</option></select></label>
+  <label for="grid-select">2D tissue<select id="grid-select"><option value="512">12 cm, 512&sup2; (fast)</option><option value="1024">24 cm, 1024&sup2; (as in the analysis)</option></select></label>
   <label for="beats-select">Before S1S2<select id="beats-select"><option value="20">20 paced beats (as in the analysis)</option><option value="0">no pacing (quick look)</option></select></label>
   <button type="submit">Run</button>
 </form>
@@ -62,7 +62,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 <ul class="notes">
   <li>Membrane potential from &minus;90 to 10 mV. The tip is where the threshold isoline crosses dV/dt = 0, marked once per frame (about 4 ms of simulated time); the path is cleared at 2 s, after S1S2.</li>
   <li>Right panel: change the threshold while it runs (Tip Trajectory &rarr; Threshold); untick and tick &ldquo;Plot Tip Trajectory?&rdquo; to clear the path.</li>
-  <li>The 20 paced beats take one to two minutes on the 12 cm sheet before the spiral starts; the 24 cm sheet is about four times slower.</li>
+  <li>The 20 paced beats take one to two minutes on the 12 cm 2D tissue before the spiral starts; the 24 cm 2D tissue is about four times slower.</li>
 </ul>
 </main>
 <script>

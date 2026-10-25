@@ -2,7 +2,7 @@
 
     python make_webgl_demo.py <TNNP/WebGL> <demo dir>
 
-The cable and the paced sheet get the ComputeGL display of the spiral app (Plot2D of V, colormap
+The 1D tissue and the paced 2D tissue get the ComputeGL display of the spiral app (Plot2D of V, colormap
 rainbowHotSpring) and an optional SignalPlot at a probe; ?view turns it on, ?stop=<ms> stops the simulation.
 The spiral app is copied unchanged and gets a view file with the paper's protocol (WebGL 1000 s steady state,
 1 ms S1/S2, S2 = 408.84 ms). The originals are not touched.
@@ -14,10 +14,10 @@ import sys
 
 SRC, DST = sys.argv[1], sys.argv[2]
 sys.path.insert(0, SRC)
-import run_paper_table as r  # noqa: E402
+import webgl_common as r  # noqa: E402
 
 os.makedirs(DST, exist_ok=True)
-for app in ('1D-TNNP-cable', '2D-TNNP-paced', '2D-TNNP-spiral'):
+for app in ('1D-TNNP-tissue', '2D-TNNP-tissue', '2D-TNNP-spiral'):
     if os.path.exists(os.path.join(DST, app)):
         shutil.rmtree(os.path.join(DST, app))
     shutil.copytree(os.path.join(SRC, app), os.path.join(DST, app))
@@ -67,7 +67,7 @@ def patch(app):
     # stop at stop_ms, feed the signal plot, draw every frame
     a = "            for ( var i = 0 ; i < steps_per_frame ; i++ ){\n"
     assert s.count(a) == 1, app
-    s = s.replace(a, a + "                if ( stop_ms > 0 && step*time_step >= stop_ms ){ phase = 'stopped' ; cable.status = 'stopped' ; break ; }\n"
+    s = s.replace(a, a + "                if ( stop_ms > 0 && step*time_step >= stop_ms ){ phase = 'stopped' ; 1D tissue.status = 'stopped' ; break ; }\n"
                          "                if ( plot && step % 5 === 0 ) plot.update( step*time_step ) ;\n", 1)
     a = "    requestAnimationFrame( frame ) ;\n}\n"
     assert s.count(a) == 1, app
@@ -75,7 +75,7 @@ def patch(app):
     open(p, 'w', encoding='utf-8').write(s)
 
 
-for app in ('1D-TNNP-cable', '2D-TNNP-paced'):
+for app in ('1D-TNNP-tissue', '2D-TNNP-tissue'):
     patch(app)
 
 # spiral view file: the paper's protocol without drug

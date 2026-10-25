@@ -1,11 +1,11 @@
 """0D, 1D and 2D identifiability with the activation window and currents at every solver step.
 
 Geometry (same dx and D as the 24 cm spirals):
-  1d : 1D-TNNP-cable, N cells (24 cm); the first ZERO cells are isolated (0D) and stimulated; measured cell N/2.
-  2d : 2D-TNNP-paced, N x N cells (24 x 24 cm); the ZERO x ZERO corner cells are isolated and stimulated;
-       measured cell: the centre of the sheet.
-Protocol as run_cable.py (BCL, 1000 s prepacing, 20 beats, beat 21, dt = 0.02 ms, dV/dt_max at the solver step).
-Differences from run_cable.py / run_paced2d.py:
+  1d : 1D-TNNP-tissue, N cells (24 cm); the first ZERO cells are isolated (0D) and stimulated; measured cell N/2.
+  2d : 2D-TNNP-tissue, N x N cells (24 x 24 cm); the ZERO x ZERO corner cells are isolated and stimulated;
+       measured cell: the centre of the 2D tissue.
+Protocol as tissue_common.py (BCL, 1000 s prepacing, 20 beats, beat 21, dt = 0.02 ms, dV/dt_max at the solver step).
+Differences from tissue_common.py / run_paced2d.py:
   - the current matrix A and the measure H both use the window [t_act - 100, t_act + 400] ms around the local
     activation (-40 mV upstroke) of the measured cell;
   - the control run records the currents at every solver step (0.04 ms), so the I_Na and diffusion spikes
@@ -29,19 +29,19 @@ from http.server import ThreadingHTTPServer
 
 import numpy as np
 
-import run_cable as c
-import run_paper_table as r
+import tissue_common as c
+import webgl_common as r
 
 ROOT = r.ROOT
-APPS = {'1d': '1D-TNNP-cable', '2d': '2D-TNNP-paced'}
+APPS = {'1d': '1D-TNNP-tissue', '2d': '2D-TNNP-tissue'}
 EPS = c.EPS
 DELTAS = (0.25, 0.375)
 X_SWEEP = c.X_SWEEP
 WIN = c.WINDOW_MS
 
 
-class Session(c.CableSession):
-    """CableSession with the app and URL options of this script."""
+class Session(c.TissueSession):
+    """TissueSession with the app and URL options of this script."""
 
     def __init__(self, port, args, out):
         self.out, self.args = out, args
@@ -54,12 +54,12 @@ class Session(c.CableSession):
         self.chrome.call('Page.navigate', url=f'http://127.0.0.1:{port}/{APPS[args.geometry]}/index.html?'
                                               f'{urllib.parse.urlencode(opts)}')
         for _ in range(300):
-            if self.chrome.eval("typeof window.cable !== 'undefined'"):
+            if self.chrome.eval("typeof window.tissue !== 'undefined'"):
                 break
             time.sleep(0.2)
         else:
             raise RuntimeError('app did not load')
-        self.config = self.chrome.eval('window.cable.config')
+        self.config = self.chrome.eval('window.tissue.config')
         print(f'  WebGL renderer: {self.chrome.eval(r.WEBGL_RENDERER)}', flush=True)
         print(f'  config: {self.config}', flush=True)
         self.wait_idle(8 * 3600, 'prepace')
@@ -89,7 +89,7 @@ def load_run(out, name):
 
 
 def drop_frozen(out, names):
-    """Runs in which even the stimulated cell (column 0: cable cell 0 / sheet corner probe) never depolarises: the page
+    """Runs in which even the stimulated cell (column 0: 1D tissue cell 0 / 2D tissue corner probe) never depolarises: the page
     stopped advancing (seen once in 2D, five runs in a row with V constant at rest). Their files are removed so that
     the next attempt redoes them. Returns the names removed."""
     bad = []
@@ -230,7 +230,7 @@ def analyse(key, out, sets, args, tag):
 
 def write_report(res, path):
     cfg, b = res['config'], res['baseline']
-    geo = ('cable of %d cells' % cfg['n']) if res['geometry'] == '1d' else ('sheet of %d x %d cells' % (cfg['n'], cfg['n']))
+    geo = ('1D tissue of %d cells' % cfg['n']) if res['geometry'] == '1d' else ('2D tissue of %d x %d cells' % (cfg['n'], cfg['n']))
     L = [f"# {res['geometry'].upper()}: {res['drug']} (BCL {cfg['bcl']:g} ms, activation window, currents every 0.04 ms)", '',
          f"{geo}, dx = {10 * cfg['dx_cm']:.4f} mm ({cfg['n'] * cfg['dx_cm']:.0f} cm), D = {cfg['D']} cm^2/ms, "
          f"{cfg['zero_d_cells']} isolated stimulated cells per side at the {'left end' if res['geometry'] == '1d' else 'corner'}; "

@@ -1,5 +1,5 @@
-"""Index page for the unified settings: paper Table IV, 0D, 1D cable, paced 2D sheet (24 cm, activation window,
-currents every 0.04 ms) and the spiral wave (2D-sheet vectors), for the paper's three conditions. Rows that are not
+"""Index page for the unified settings: paper Table IV, 0D, 1D tissue, paced 2D tissue (24 cm, activation window,
+currents every 0.04 ms) and the spiral wave (2D-tissue directions), for the paper's three conditions. Rows that are not
 computed yet show as running.
 
     python make_tissue_page.py <out.html> [bcl]
@@ -18,7 +18,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', 'sim'))
 sys.path.insert(0, ROOT)
-import run_paper_table as r  # noqa: E402
+import webgl_common as r  # noqa: E402
 from spiral_compare import compare_png  # noqa: E402
 
 OUT = sys.argv[1]
@@ -77,10 +77,10 @@ def pending_row(label, sub, text='queued'):
 
 
 def unstable(sp):
-    """Spiral near its stability edge: at least two directions that are near-null in the sheet (H < 0.1) break up or
+    """Spiral near its stability edge: at least two directions that are near-null in the 2D tissue (H < 0.1) break up or
     terminate, so H_2D = inf says more about the spiral than about the parameters. Returns (n_inf, n_total) or None."""
     inf = [i for i, v in enumerate(sp['vectors']) if v['H'] is None or not math.isfinite(v['H'])]
-    null_inf = [i for i in inf if sp['vectors'][i]['H_sheet'] < 0.1]
+    null_inf = [i for i in inf if sp['vectors'][i]['H_2d'] < 0.1]
     return (len(inf), len(sp['vectors'])) if len(null_inf) >= 2 else None
 
 
@@ -103,7 +103,7 @@ for key, name in COND:
         sections.append(f'''
 <section class="cond" id="{key}"><header class="cond-head">
   <h2>{html.escape(name)}{' <small class="dose">4 × C<sub>max</sub></small>' if key in CIPA else ''}</h2>
-  <p class="pending">Queued: 0D and 1D cable, then 2D sheet, then spiral.</p></header></section>''')
+  <p class="pending">Queued: 0D and 1D tissue, then 2D tissue, then spiral.</p></header></section>''')
         continue
     rows = []
     if key in r.PAPER_TABLE_IV:
@@ -123,41 +123,41 @@ for key, name in COND:
         i0 = [round(x, 2) for x in r1['spaces']['0d'][DELTA]['index']]
         i1 = [round(x, 2) for x in r1['spaces']['own'][DELTA]['index']]
         rows.append('<tr class="ref"><th scope="row">0D <small>unified · reference</small></th>' + ''.join(td_plain(v) for v in i0) + '</tr>')
-        rows.append('<tr><th scope="row">1D <small>cable, own vectors</small></th>' + ''.join(td_delta(v, b) for v, b in zip(i1, i0)) + '</tr>')
+        rows.append('<tr><th scope="row">1D <small>1D tissue, own directions</small></th>' + ''.join(td_delta(v, b) for v, b in zip(i1, i0)) + '</tr>')
         S_text += [f"0D {r1['spaces']['0d'][DELTA]['S']}", f"1D {r1['spaces']['own'][DELTA]['S']}"]
     else:
-        rows += [pending_row('0D', 'unified · reference'), pending_row('1D', 'cable, own vectors')]
+        rows += [pending_row('0D', 'unified · reference'), pending_row('1D', '1D tissue, own directions')]
     n_frozen = sum(1 for v in r2['sets']['own']['vectors'] for t in v['terms'].values() if not math.isfinite(t['H'])) if r2 else 0
     if r2 and n_frozen:
-        rows.append(pending_row('2D', 'paced sheet, own vectors', f'being redone: {n_frozen} runs had a frozen simulation (no activation at all)'))
+        rows.append(pending_row('2D', 'paced 2D tissue, own directions', f'being redone: {n_frozen} runs had a frozen simulation (no activation at all)'))
     elif r2 and r1:
         i2 = [round(x, 2) for x in r2['spaces']['own'][DELTA]['index']]
-        rows.append('<tr><th scope="row">2D <small>paced sheet, own vectors</small></th>' + ''.join(td_delta(v, b) for v, b in zip(i2, i0)) + '</tr>')
+        rows.append('<tr><th scope="row">2D <small>paced 2D tissue, own directions</small></th>' + ''.join(td_delta(v, b) for v, b in zip(i2, i0)) + '</tr>')
         S_text.append(f"2D {r2['spaces']['own'][DELTA]['S']}")
     else:
-        rows.append(pending_row('2D', 'paced sheet, own vectors'))
+        rows.append(pending_row('2D', 'paced 2D tissue, own directions'))
     if sp and i0 and unstable(sp):
         n_inf, n_all = unstable(sp)
-        rows.append(pending_row('Spiral', '2D-sheet vectors', f'near breakup: {n_inf} of {n_all} directions break up or terminate, '
+        rows.append(pending_row('Spiral', '2D-tissue directions', f'near breakup: {n_inf} of {n_all} directions break up or terminate, '
                                 'also near-null ones, so S and the index are not meaningful'))
     elif sp and i0:
         isp = [round(x, 2) for x in sp['spaces'][SPIRAL_X]['index']]
-        rows.append('<tr class="spiral"><th scope="row">Spiral <small>2D-sheet vectors, x = 5 %</small></th>'
+        rows.append('<tr class="spiral"><th scope="row">Spiral <small>2D-tissue directions, x = 5 %</small></th>'
                     + ''.join(td_delta(v, b) for v, b in zip(isp, i0)) + '</tr>')
         S_text.append(f"spiral {sp['spaces'][SPIRAL_X]['S']} (H<sub>2D</sub> &lt; 0.15)")
     elif key in SPIRAL_SKIP:
-        rows.append(pending_row('Spiral', '2D-sheet vectors', SPIRAL_SKIP[key]))
+        rows.append(pending_row('Spiral', '2D-tissue directions', SPIRAL_SKIP[key]))
     else:
         n_sp = spiral_done(key)
-        rows.append(pending_row('Spiral', '2D-sheet vectors, x = 5 %', f'{n_sp} of {SPIRAL_RUNS} runs done' if n_sp else 'queued'))
+        rows.append(pending_row('Spiral', '2D-tissue directions, x = 5 %', f'{n_sp} of {SPIRAL_RUNS} runs done' if n_sp else 'queued'))
     head = ''.join(f'<th scope="col">{h}</th>' for h in COLS)
     meta = []
     if r1:
         b = r1['baseline']
-        meta.append(f"cable: measured cell activates {b['t_act_measured_ms']:.0f} ms after the stimulus, APD<sub>90</sub> {b['apd_measured']['90']:.0f} ms")
+        meta.append(f"1D tissue: measured cell activates {b['t_act_measured_ms']:.0f} ms after the stimulus, APD<sub>90</sub> {b['apd_measured']['90']:.0f} ms")
     if r2:
         b = r2['baseline']
-        meta.append(f"sheet: centre activates {b['t_act_measured_ms']:.0f} ms after the stimulus, APD<sub>90</sub> {b['apd_measured']['90']:.0f} ms")
+        meta.append(f"2D tissue: centre activates {b['t_act_measured_ms']:.0f} ms after the stimulus, APD<sub>90</sub> {b['apd_measured']['90']:.0f} ms")
     if sp:
         b = sp['baseline']
         meta.append(f"spiral: T {b['T']:.0f} ms, λ {b['lambda']:.1f} cm")
@@ -204,7 +204,7 @@ def spiral_block(key, name):
         return f'''<div class="sub"><h3>{html.escape(name)}</h3>
       <p class="pending">Running: {spiral_done(key)} of {SPIRAL_RUNS} runs done.</p></div>'''
     sx = sp['spaces'][SPIRAL_X]
-    S_sheet, S_sp = set(sx['S_sheet']), set(sx['S'])
+    S_2d, S_sp = set(sx['S_2d']), set(sx['S'])
     b0, bs0 = sp['baseline'], sp['baseline_summary']
     if unstable(sp):
         n_inf, n_all = unstable(sp)
@@ -213,18 +213,18 @@ def spiral_block(key, name):
             for e, t in v['terms'].items():
                 if t.get('event'):
                     ev.setdefault(t['event'], []).append(i)
-        i_ex = min((i for i, v in enumerate(sp['vectors']) if v['H'] is None or not math.isfinite(v['H'])), key=lambda i: sp['vectors'][i]['H_sheet'])
+        i_ex = min((i for i, v in enumerate(sp['vectors']) if v['H'] is None or not math.isfinite(v['H'])), key=lambda i: sp['vectors'][i]['H_2d'])
         e_ex = next(float(e) for e, t in sp['vectors'][i_ex]['terms'].items() if t.get('event'))
         png = compare_png(key + SPIRAL_TAG, f'v{i_ex}_eps{e_ex:+.1f}', f'v{i_ex}, ε = {e_ex:+.1f}')
         events = '; '.join(f"{k}: {ranges(sorted(set(v)))}" for k, v in ev.items())
         return f'''<div class="sub"><h3>{html.escape(name)}<small>baseline T = {b0['T']:.0f} ms (±{bs0['period_ms']['std']:.0f}) · λ = {b0['lambda']:.1f} cm ·
       core drift {b0['D']:.1f} cm · one phase singularity {bs0['PS_count_steady']['fraction_single'] * 100:.1f} % of the time</small></h3>
       <p class="meta"><strong>Near breakup, not classified.</strong> {n_inf} of {n_all} directions give H<sub>2D</sub> = ∞ ({events}), including directions that are
-      near-null in the sheet. Example: v<sub>{i_ex}</sub> (H sheet {sp['vectors'][i_ex]['H_sheet']:.3f}) at ε = {e_ex:+.1f}.</p>
-      <div class="fig-card"><img src="{img_src(png)}" alt="v{i_ex}, epsilon {e_ex:+.1f}: the perturbed spiral breaks up although the direction is near-null in the sheet."></div>
+      near-null in the 2D tissue. Example: v<sub>{i_ex}</sub> (H paced 2D {sp['vectors'][i_ex]['H_2d']:.3f}) at ε = {e_ex:+.1f}.</p>
+      <div class="fig-card"><img src="{img_src(png)}" alt="v{i_ex}, epsilon {e_ex:+.1f}: the perturbed spiral breaks up although the direction is near-null in the 2D tissue."></div>
     </div>'''
     by_h = lambda i: -sp['vectors'][i]['H']
-    revealed, lost = sorted(S_sheet - S_sp, key=by_h), sorted(S_sp - S_sheet, key=by_h)
+    revealed, lost = sorted(S_2d - S_sp, key=by_h), sorted(S_sp - S_2d, key=by_h)
     cards = []
     for i in revealed + lost:
         v = sp['vectors'][i]
@@ -232,21 +232,21 @@ def spiral_block(key, name):
         terms = sorted(TERM_NAMES, key=lambda k: -(worst[k] if worst[k] is not None else float('inf')))
         parts = ' + '.join(f'{TERM_NAMES[k]} {fmt_h(worst[k])}' for k in terms)
         e = float(eps)
-        sheet_txt, sp_txt = ('&lt; 0.25, insensitive', '&gt; 0.15') if i in revealed else ('&gt; 0.25, identifiable', '&lt; 0.15, insensitive')
+        paced_txt, sp_txt = ('&lt; 0.25, insensitive', '&gt; 0.15') if i in revealed else ('&gt; 0.25, identifiable', '&lt; 0.15, insensitive')
         tag = 'revealed by the spiral' if i in revealed else 'hidden by the spiral'
         png = compare_png(key + SPIRAL_TAG, f'v{i}_eps{e:+.1f}', f'v{i}, ε = {e:+.1f}')
         cards.append(f'''<div class="hcard">
         <div class="hhead"><span class="hv">v<sub>{i}</sub></span><span class="tag{' lost' if i in lost else ''}">{tag}</span><span class="comp">{components(v['v'])}</span></div>
-        <p class="hnum">H sheet <b>{fmt_h(v['H_sheet'])}</b> <span class="muted">({sheet_txt})</span> → H<sub>2D</sub> <b>{fmt_h(v['H'])}</b>
+        <p class="hnum">H paced 2D <b>{fmt_h(v['H_2d'])}</b> <span class="muted">({paced_txt})</span> → H<sub>2D</sub> <b>{fmt_h(v['H'])}</b>
         <span class="muted">({sp_txt}; ε = {e:+.1f}: {parts})</span></p>
         <div class="fig-card"><img src="{img_src(png)}" alt="v{i}, epsilon {e:+.1f}: snapshot of the baseline and the perturbed spiral at 8 s, and V at one point over five rotations."></div>
       </div>''')
     b = sp['baseline']
-    both = sorted(S_sheet & S_sp)
+    both = sorted(S_2d & S_sp)
     check = sp['spaces'].get('0.075')
     check_txt = ''
     if check:
-        r2, l2 = sorted(set(check['S_sheet']) - set(check['S'])), sorted(set(check['S']) - set(check['S_sheet']))
+        r2, l2 = sorted(set(check['S_2d']) - set(check['S'])), sorted(set(check['S']) - set(check['S_2d']))
         check_txt = (f"<br>Check with x = 7.5 % (thresholds 0.375 and 0.225): revealed {ranges(r2) or 'none'} · "
                      f"hidden {ranges(l2) or 'none'}.")
     near = [i for i, v in enumerate(sp['vectors']) if v['H'] is not None and abs(v['H'] - 3 * float(SPIRAL_X)) < 0.02]
@@ -254,8 +254,8 @@ def spiral_block(key, name):
         check_txt += ('<br>Within 0.02 of the threshold 0.15, so not a firm classification: '
                       + ', '.join(f"v<sub>{i}</sub> ({sp['vectors'][i]['H']:.3f})" for i in near) + '.')
     return f'''<div class="sub"><h3>{html.escape(name)}<small>baseline T = {b['T']:.0f} ms · λ = {b['lambda']:.1f} cm · core drift {b['D']:.2f} cm</small></h3>
-      <p class="meta">Revealed by the spiral (insensitive in the sheet): <strong>{ranges(revealed) or 'none'}</strong> ·
-      hidden by the spiral (identifiable in the sheet): <strong>{ranges(lost) or 'none'}</strong> ·
+      <p class="meta">Revealed by the spiral (insensitive in the 2D tissue): <strong>{ranges(revealed) or 'none'}</strong> ·
+      hidden by the spiral (identifiable in the 2D tissue): <strong>{ranges(lost) or 'none'}</strong> ·
       insensitive in both: {ranges(both) or 'none'}{check_txt}</p>
       {''.join(cards)}
     </div>'''
@@ -273,7 +273,7 @@ def s_short(S):
 
 
 def bcl_table(key, level):
-    """Rows = BCL, columns = APD90 and the 13 indices of one level ('0d' = isolated cell, 'own' = cable middle)."""
+    """Rows = BCL, columns = APD90 and the 13 indices of one level ('0d' = isolated cell, 'own' = middle of the 1D tissue)."""
     res = {b: load(f'1d_{key}_bcl{b}{TAG}') for b in BCL_LIST}
     ref = res.get(BCL_REF)
     i_ref = [round(x, 2) for x in ref['spaces'][level][DELTA]['index']] if ref else None
@@ -315,16 +315,16 @@ def bcl_viz_data():
 
 
 BCL_JS = open(os.path.join(HERE, 'bcl_viz.js'), encoding='utf-8').read()
-viz_legend = ('<div class="viz-legend"><span><i class="key s1"></i>isolated cell (0D)</span><span><i class="key s2"></i>tissue (1D, cable middle)</span>'
-              '<span><i class="bandkey"></i>index ≥ 0.5 in tissue but &lt; 0.5 in the cell</span><span>x: BCL (ms) · y: identifiability index</span></div>')
+viz_legend = ('<div class="viz-legend"><span><i class="key s1"></i>single cell (0D)</span><span><i class="key s2"></i>1D tissue (middle)</span>'
+              '<span><i class="bandkey"></i>index ≥ 0.5 in tissue but &lt; 0.5 in the single cell</span><span>x: BCL (ms) · y: identifiability index</span></div>')
 bcl_blocks = ''.join(f'''<div class="sub"><h3>{html.escape(name)}{' <small>4 × C<sub>max</sub></small>' if key in CIPA else ''}</h3>
-      <p class="meta"><strong>0D</strong> · isolated cell at the end of the cable</p>{bcl_table(key, '0d')}
-      <p class="meta"><strong>1D</strong> · cable middle, own vectors</p>{bcl_table(key, 'own')}</div>''' for key, name in BCL_DRUGS)
+      <p class="meta"><strong>0D</strong> · isolated cell at the end of the 1D tissue</p>{bcl_table(key, '0d')}
+      <p class="meta"><strong>1D</strong> · middle of the 1D tissue, own directions</p>{bcl_table(key, 'own')}</div>''' for key, name in BCL_DRUGS)
 bcl_section = f'''
 <section class="cond" id="bcl">
   <header class="cond-head">
     <h2>Pacing rate: 0D and 1D at BCL 500–1200 ms</h2>
-    <p class="meta">Same protocol at every BCL (1000 s prepacing at that BCL, 20 beats, beat 21; activation window; own vectors);
+    <p class="meta">Same protocol at every BCL (1000 s prepacing at that BCL, 20 beats, beat 21; activation window; own directions);
     {n_bcl_done} of {len(BCL_DRUGS) * len(BCL_LIST)} runs done. Colours: change of the index from BCL {BCL_REF} ms (grey row) at the same level;
     S lists the insensitive directions (δ = 0.25). BCL 400 does not fit the window [t<sub>act</sub> − 100, t<sub>act</sub> + 400] ms
     (it reaches the next beat).</p>
@@ -333,12 +333,12 @@ bcl_section = f'''
     {viz_legend}
     <div class="viz-grid viz-head" id="viz-ik1"></div>
     <p class="foot">In every drug the I<sub>K1</sub> direction is hidden at slow pacing and appears at fast pacing, first in tissue
-    and only later in the isolated cell. In the shaded band it is hidden in the cell and revealed in tissue.</p></div>
+    and only later in the single cell. In the shaded band it is hidden in the cell and revealed in tissue.</p></div>
   <div class="sub"><h3>All 13 parameters</h3>
     <div class="segbar" role="group" aria-label="Drug" id="viz-drugs"></div>
     {viz_legend}
     <div class="viz-grid" id="viz-all"></div>
-    <p class="foot">D is 0 in the isolated cell by construction (no neighbours).</p></div>
+    <p class="foot">D is 0 in the single cell by construction (no neighbours).</p></div>
   <details class="tables"><summary>Tables: every index, APD<sub>90</sub> and S at each BCL</summary>
   {bcl_blocks}
   </details>
@@ -349,8 +349,8 @@ spiral_section = f'''
 <section class="cond" id="spiral">
   <header class="cond-head">
     <h2>Spiral wave</h2>
-    <p class="meta">The paced-sheet singular vectors, ε = ±0.5, applied to an S1S2 spiral on the same sheet. Shown: the
-    directions whose status differs between the sheet and the spiral.</p>
+    <p class="meta">The singular directions of the paced 2D tissue, ε = ±0.5, applied to an S1S2 spiral on the same 2D tissue. Shown: the
+    directions whose status differs between the 2D tissue and the spiral.</p>
   </header>
   {''.join(spiral_block(k, n) for k, n in COND if k not in SPIRAL_SKIP and (load_spiral(k) or spiral_done(k)))}
   <p class="pending">Queued: {', '.join(n for k, n in COND if k not in SPIRAL_SKIP and not load_spiral(k) and not spiral_done(k)) or 'none'}.</p>
@@ -364,7 +364,7 @@ h_section = '''
     in its unperturbed steady state. Both H start after the same 20 perturbed beats at 1 Hz.</p>
   </header>
   <div class="scroll"><div class="tl">
-    <div class="lane"><span class="lname">Paced sheet</span>
+    <div class="lane"><span class="lname">Paced 2D tissue</span>
       <div class="bar">
         <span class="seg pre" style="flex:2.2">1000 s prepacing, unperturbed</span>
         <span class="seg pert" style="flex:3">beats 1–20, perturbed (0–20 s)</span>
@@ -374,15 +374,15 @@ h_section = '''
     <div class="lane"><span class="lname">Spiral</span>
       <div class="bar">
         <span class="seg pre" style="flex:2.2">1000 s single-cell steady state</span>
-        <span class="seg pert" style="flex:3">beats 1–20, perturbed, whole sheet at once (0–20 s)</span>
+        <span class="seg pert" style="flex:3">beats 1–20, perturbed, whole 2D tissue at once (0–20 s)</span>
         <span class="seg tr" style="flex:1.2">S1, S2, transient<br><small>20–22 s</small></span>
         <span class="seg meas" style="flex:2.6">spiral → H<sub>2D</sub><br><small>22–28 s (2–8 s after S1)</small></span>
       </div></div>
   </div></div>
   <div class="hdefs">
-    <div><h3>Paced sheet: from the action potential</h3>
+    <div><h3>Paced 2D tissue: from the action potential</h3>
       <p class="formula">H = ‖V − V̄‖<sub>2</sub> / ‖V‖<sub>2</sub> + |ΔdV/dt<sub>max</sub>| / dV/dt<sub>max</sub> + Σ<sub>p=30,50,80</sub> |ΔAPD<sub>p</sub>| / APD<sub>p</sub></p>
-      <p class="foot">V of the measured cell (cable middle, sheet centre) in beat 21, window [t<sub>act</sub> − 100, t<sub>act</sub> + 400] ms
+      <p class="foot">V of the measured cell (middle of the 1D tissue, centre of the 2D tissue) in beat 21, window [t<sub>act</sub> − 100, t<sub>act</sub> + 400] ms
       around its own activation (−40 mV upstroke): V unperturbed, V̄ perturbed. Insensitive if max<sub>ε</sub> H &lt; 0.25.</p></div>
     <div><h3>Spiral: from the rotation, not the AP shape</h3>
       <p class="formula">H<sub>2D</sub> = |ΔT| / T + |Δλ| / λ + |Δd| / λ</p>
@@ -398,15 +398,15 @@ h_section = '''
 </section>'''
 
 STYLE = open(os.path.join(HERE, 'page_style.css'), encoding='utf-8').read()
-svg = '''<figure class="fig sheet" id="geometry">
-    <figcaption><strong>Geometry.</strong> Cable of 1024 cells and sheet of 1024 × 1024 cells, 24 cm, no-flux edges.</figcaption>
-    <div class="fig-card" style="background:var(--panel)"><svg viewBox="0 0 640 300" role="img" aria-label="Left: a cable with four isolated cells at its left end and the measured cell in the middle. Right: a square sheet with two by two isolated cells in the lower-left corner and the measured cell in the centre.">
+svg = '''<figure class="fig geom" id="geometry">
+    <figcaption><strong>Geometry.</strong> 1D tissue of 1024 cells and 2D tissue of 1024 × 1024 cells, 24 cm, no-flux edges.</figcaption>
+    <div class="fig-card" style="background:var(--panel)"><svg viewBox="0 0 640 300" role="img" aria-label="Left: a 1D tissue with four isolated cells at its left end and the measured cell in the middle. Right: a square 2D tissue with two by two isolated cells in the lower-left corner and the measured cell in the centre.">
       <rect class="tissue" x="20" y="120" width="300" height="22"/>
       <rect class="patch" x="20" y="120" width="8" height="22"/>
       <circle class="main" cx="170" cy="131" r="6"/>
       <text x="170" y="108" text-anchor="middle">measured (middle, 12 cm)</text>
       <text x="20" y="170" class="m">4 isolated cells (stimulated)</text>
-      <text x="320" y="170" text-anchor="end" class="m">1D cable, 24 cm</text>
+      <text x="320" y="170" text-anchor="end" class="m">1D tissue, 24 cm</text>
       <rect class="tissue" x="380" y="20" width="240" height="240"/>
       <path class="wave" d="M 380 180 A 80 80 0 0 0 460 260"/>
       <path class="wave" d="M 380 100 A 160 160 0 0 0 540 260"/>
@@ -414,7 +414,7 @@ svg = '''<figure class="fig sheet" id="geometry">
       <circle class="main" cx="500" cy="140" r="6"/>
       <text x="500" y="125" text-anchor="middle">measured (centre)</text>
       <text x="372" y="262" text-anchor="end" class="m">2 × 2 isolated cells (stimulated)</text>
-      <text x="620" y="285" text-anchor="end" class="m">2D sheet, 24 × 24 cm</text>
+      <text x="620" y="285" text-anchor="end" class="m">2D tissue, 24 × 24 cm</text>
     </svg></div>
   </figure>'''
 
@@ -425,12 +425,12 @@ page = f'''<title>TP06 Tissue Identifiability</title>
 <style>{STYLE}</style>
 <main class="wrap">
   <header>
-    <h1>TP06 identifiability index: 0D, 1D cable, paced 2D sheet and spiral wave</h1>
+    <h1>TP06 identifiability index: 0D, 1D tissue, paced 2D tissue and spiral wave</h1>
     <p class="lede">The three conditions of <a href="https://doi.org/10.1063/1.5087629" target="_blank" rel="noopener">Jæger, Wall &amp; Tveito (Chaos 29, 073102, 2019)</a> and four CiPA drugs at
     4 × C<sub>max</sub> (Passini et al. 2017, Table S3), BCL = {BCL} ms, δ = 0.25.
     One setting for every level: window aligned to the local activation, currents every 0.04 ms, dV/dt<sub>max</sub> at the solver step,
-    each geometry with its own singular vectors (13 columns: 12 currents and the diffusion current). The spiral uses the vectors of the
-    paced 2D sheet.</p>
+    each geometry with its own singular directions (13 columns: 12 currents and the diffusion current). The spiral uses the directions of the
+    paced 2D tissue.</p>
   </header>
   <p class="refline">Reference paper: K. H. Jæger, S. Wall, A. Tveito, “Detecting undetectables: Can conductances of action potential
   models be changed without appreciable change in the transmembrane potential?”, Chaos 29, 073102 (2019), © the authors, CC BY 4.0 ·
@@ -449,7 +449,7 @@ page = f'''<title>TP06 Tissue Identifiability</title>
   {svg}
   <div class="notes">
     <p>0D (original settings) is the validation against Table IV: stimulus window and currents every 0.2 ms, as in the paper.
-    0D (unified) is the isolated cell at the end of the cable with the settings of all other rows; the 1D, 2D and spiral rows are
+    0D (unified) is the isolated cell at the end of the 1D tissue with the settings of all other rows; the 1D, 2D and spiral rows are
     coloured by their change from it. D is 0 in 0D by construction.</p>
     <p>Protocol: 1000 s prepacing of the tissue, 20 beats, beat 21 recorded; dt = 0.02 ms; ε = ±0.5; stimulus −40 A/F, 1 ms.</p>
     <p>Spiral: initial state the WebGL 1000 s single-cell steady state, then 20 beats at 1 Hz with the perturbation; S1 along the left

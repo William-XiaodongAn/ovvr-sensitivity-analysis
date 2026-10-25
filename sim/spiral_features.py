@@ -1,6 +1,6 @@
 """Do the 0D-insensitive singular vectors stay insensitive for 2D spiral waves?
 
-Everything is as in the 0D identifiability analysis (run_paper_table.py) except the measure H:
+Everything is as in the 0D identifiability analysis (webgl_common.py) except the measure H:
     singular vectors v_i : SVD of the 0D current matrix (data/<drug>/voltage_TNNP_pacingPeriod_1000_*.csv)
     perturbation         : currents scaled by (1 + eps * v_i), eps = -0.5, +0.5
     initial state        : 1000 s steady state of the drug model, then 20 beats at 1 Hz with the perturbation
@@ -13,9 +13,9 @@ Everything is as in the 0D identifiability analysis (run_paper_table.py) except 
                            terminated or the tip came near the boundary
     insensitive space    : S_2D = { v_i : max_eps H_spiral < DELTA }, compared with the 0D S
 
-    python run_spiral_sensitivity.py                         # none, verapamil, cisapride; dt = 0.02 ms
-    python run_spiral_sensitivity.py --drugs none --vectors 0,11 --spiral 3000 --dt 0.1 --tag _test
-    python run_spiral_sensitivity.py --size 1024 --ds 24 --snap 512 --tag _24cm_tip --reuse-s2 _24cm
+    python spiral_features.py                         # none, verapamil, cisapride; dt = 0.02 ms
+    python spiral_features.py --drugs none --vectors 0,11 --spiral 3000 --dt 0.1 --tag _test
+    python spiral_features.py --size 1024 --ds 24 --snap 512 --tag _24cm_tip --reuse-s2 _24cm
 Runs already done (results/spiral_sens/<drug><tag>/<label>.json) are not repeated. --reuse-s2 takes the
 S2 time of each run from an earlier run of the same models instead of searching it again.
 """
@@ -25,9 +25,9 @@ import os
 
 import numpy as np
 
-import run_paper_table as r
+import webgl_common as r
 from analyze_spiral import TIP_UTH, analyze
-from run_spiral import NoSpiral, SpiralSession, history_summary
+from spiral_common import NoSpiral, SpiralSession, history_summary
 
 DELTA = 0.15                    # 3 terms x 5 %
 DELTAS = (0.075, 0.15, 0.3)     # robustness of the conclusion

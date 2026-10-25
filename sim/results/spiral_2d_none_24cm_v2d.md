@@ -1,8 +1,8 @@
-# Spiral, 2D-sheet vectors: test3(none)
+# Spiral, 2D-tissue directions: test3(none)
 
-Baseline: T = 236.4 ms, lambda = 9.47 cm, drift D = 0.13 cm; protocol {'grid': 1024, 'domain_cm': 24.0, 'dt_ms': 0.02, 's1s2_ms': 1.0, 'vectors': '2d sheet, BCL 1000_L24', 'spiral_ms': 8000}.
+Baseline: T = 236.4 ms, lambda = 9.47 cm, core drift d = 0.13 cm; protocol {'grid': 1024, 'domain_cm': 24.0, 'dt_ms': 0.02, 's1s2_ms': 1.0, 'vectors': '2D tissue, BCL 1000_L24', 'spiral_ms': 8000}.
 
-| v | main components | H sheet | H_T (-/+) | H_lambda (-/+) | H_D (-/+) | H spiral |
+| v | main components | H paced 2D | H_T (-/+) | H_lambda (-/+) | H_drift (-/+) | H spiral |
 |---|---|---|---|---|---|---|
 | v0 | C_Na +0.92, D -0.40 | 0.475 | 0.080 / 0.045 | 0.070 / 0.064 | 0.010 / 0.011 | 0.160 |
 | v1 | D +0.91, C_Na +0.40 | 0.159 | 0.063 / 0.024 | 0.305 / 0.308 | 0.011 / 0.003 | 0.379 |
@@ -18,7 +18,7 @@ Baseline: T = 236.4 ms, lambda = 9.47 cm, drift D = 0.13 cm; protocol {'grid': 1
 | v11 | C_pCa -0.92, C_bCa +0.27, C_NaK +0.22 | 0.066 | 0.018 / 0.021 | 0.019 / 0.020 | 0.007 / 0.001 | 0.045 |
 | v12 | C_bNa -0.94, C_bCa +0.34 | 0.029 | 0.006 / 0.005 | 0.005 / 0.005 | 0.002 / 0.002 | 0.013 |
 
-| x | S paced sheet (δ = 5x) | S spiral (δ = 3x) |
+| x | S paced 2D tissue (δ = 5x) | S spiral (δ = 3x) |
 |---|---|---|
 | 1 % | [12] | [10, 12] |
 | 2 % | [6, 8, 9, 10, 11, 12] | [10, 11, 12] |
@@ -32,7 +32,7 @@ Baseline: T = 236.4 ms, lambda = 9.47 cm, drift D = 0.13 cm; protocol {'grid': 1
 
 ## Identifiability index (x = 5 %)
 
-| parameter | paced sheet | spiral |
+| parameter | paced 2D tissue | spiral |
 |---|---|---|
 | C_Na | 0.92 | 1.00 |
 | C_to | 0.84 | 0.93 |

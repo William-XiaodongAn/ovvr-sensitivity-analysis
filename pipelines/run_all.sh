@@ -16,7 +16,7 @@ run_until() {   # run_until <result file> <command...>: retry the command (crash
   [ -f "$out" ] || echo "FAILED: $*"
 }
 
-# 1. isolated cell (0D) and cable (1D), then the paced sheet (2D), at BCL 1000 ms
+# 1. single cell (0D) and 1D tissue, then paced 2D tissue, at BCL 1000 ms
 for geo in 1d 2d; do
   for d in $CONDS; do
     run_until "results/tissue/${geo}_${d}_bcl1000_L24.json" python -B run_tissue.py --geometry "$geo" --drugs "$d" --bcl 1000 --headless
@@ -30,7 +30,7 @@ for bcl in 500 600 700 800 900 1100 1200; do
   done
 done
 
-# 3. spiral waves along the 13 directions of the paced sheet, only if the unperturbed spiral is single and stable
+# 3. spiral waves along the 13 directions of the paced 2D tissue, only if the unperturbed spiral is single and stable
 for d in $CONDS; do
   out="results/spiral_2d_${d}_24cm_v2d.json"
   [ -f "$out" ] && continue
@@ -43,7 +43,7 @@ for d in $CONDS; do
   [ -z "$stable" ] && { echo "SKIPPED $d: unperturbed spiral is not a single stable spiral"; continue; }
   for i in $(seq 1 20); do
     [ -f "$out" ] && break
-    python -B run_spiral_2d.py --drugs "$d" || echo "exit $? for spiral $d"
+    python -B run_spiral.py --drugs "$d" || echo "exit $? for spiral $d"
     sleep 10
   done
 done

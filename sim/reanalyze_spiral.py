@@ -1,6 +1,6 @@
 """Re-run analyze_spiral.analyze on saved spiral runs (data/spiral_sens/<name>/<label>) after a change of the
 analysis, keeping the S2 search history of each run. The previous summaries are copied to
-results/spiral_sens/<name>_before_reanalysis/ first. Then aggregate with run_spiral_2d.py (no simulation is repeated).
+results/spiral_sens/<name>_before_reanalysis/ first. Then aggregate with run_spiral.py (no simulation is repeated).
 
     python reanalyze_spiral.py none_24cm_v2d [labels...]
     python reanalyze_spiral.py --tips-only none_24cm_v2d [labels...]   # only the GPU tip features (fast)
@@ -15,7 +15,7 @@ import numpy as np
 
 import analyze_spiral as a
 from analyze_spiral import analyze
-import run_paper_table as r
+import webgl_common as r
 
 args = sys.argv[1:]
 tips_only = '--tips-only' in args
