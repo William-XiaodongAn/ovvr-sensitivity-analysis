@@ -186,7 +186,7 @@ def fig_geometry():
                     arrowprops=dict(arrowstyle='->', color='w', lw=0.7))
     ax.set_xticks([]); ax.set_yticks([])
     ax.set_title('(d) 2D spiral (S1S2)', loc='left', fontsize=8)
-    ax.text(0.98 * L, 0.02 * L, f'{L:g} cm', color='w', fontsize=6.5, ha='right', va='bottom')
+    ax.text(0.98 * L, 0.98 * L, f'{L:g} cm', color='w', fontsize=6.5, ha='right', va='top')
     fig.savefig(os.path.join(FIG, 'fig_geometry.pdf'))
     plt.close(fig)
     return run
@@ -250,6 +250,122 @@ def table_main():
     open(os.path.join(TAB, 'index_main.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
 
 
+# ---------------------------------------------------------------------------
+# Fig. 4: identifiability against the pacing rate (0D and 1D)
+# ---------------------------------------------------------------------------
+BCLS = [500, 600, 700, 800, 900, 1000, 1100, 1200]
+BCL_DRUGS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine')]
+C_CELL, C_TISSUE = '#2a78d6', '#eb6834'
+
+
+def bcl_series(drug, k):
+    """Index of parameter k at every BCL: (isolated cell, cable middle), None where not run."""
+    c, t = [], []
+    for b in BCLS:
+        f = os.path.join(TISSUE, f'1d_{drug}_bcl{b}_L24.json')
+        if os.path.exists(f):
+            sp = json.load(open(f))['spaces']
+            c.append(sp['0d']['0.25']['index'][k]); t.append(sp['own']['0.25']['index'][k])
+        else:
+            c.append(np.nan); t.append(np.nan)
+    return np.array(c), np.array(t)
+
+
+def fig_bcl():
+    rows = [(8, LATEX_NAMES[8]), (7, LATEX_NAMES[7])]                  # I_K1, I_NaCa
+    fig, axs = plt.subplots(len(rows), len(BCL_DRUGS), figsize=(7.0, 3.2), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.075, right=0.99, top=0.84, bottom=0.13, wspace=0.12, hspace=0.28)
+    for r_, (k, nm) in enumerate(rows):
+        for c_, (drug, name) in enumerate(BCL_DRUGS):
+            ax = axs[r_, c_]
+            cell, tis = bcl_series(drug, k)
+            for b, a, z in zip(BCLS, cell, tis):
+                if z >= 0.5 > a:
+                    ax.axvspan(max(BCLS[0], b - 50), min(BCLS[-1], b + 50), color=C_TISSUE, alpha=0.12, lw=0)
+            ax.plot(BCLS, cell, 'o-', color=C_CELL, ms=3, lw=1.2, label='isolated cell (0D)')
+            ax.plot(BCLS, tis, 'o-', color=C_TISSUE, ms=3, lw=1.2, label='tissue (1D)')
+            ax.set_ylim(0, 1.02); ax.set_xlim(480, 1220); ax.set_xticks([600, 800, 1000, 1200])
+            ax.grid(axis='y', color='0.9', lw=0.5)
+            if r_ == 0:
+                ax.set_title(name, fontsize=8)
+            if c_ == 0:
+                ax.set_ylabel(f'{nm} index')
+            if r_ == len(rows) - 1:
+                ax.set_xlabel('BCL (ms)')
+    from matplotlib.patches import Patch
+    h, l = axs[0, 0].get_legend_handles_labels()
+    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append('index $\geq$ 0.5 in tissue, $<$ 0.5 in the cell')
+    fig.legend(h, l, loc='upper center', ncol=3, fontsize=7, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
+    fig.savefig(os.path.join(FIG, 'fig_bcl.pdf'))
+    plt.close(fig)
+
+
+def bcl_thresholds():
+    """Largest BCL at which the I_K1 index is >= 0.5, in the cell and in tissue, per drug (for the text)."""
+    out = {}
+    for drug, _ in BCL_DRUGS:
+        cell, tis = bcl_series(drug, 8)
+        out[drug] = (max([b for b, v in zip(BCLS, cell) if v >= 0.5], default=None),
+                     max([b for b, v in zip(BCLS, tis) if v >= 0.5], default=None))
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Table IV: paced sheet vs spiral; Table V: CiPA drugs in 0D, 1D, 2D
+# ---------------------------------------------------------------------------
+SPIRAL_CONDS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol')]
+CIPA = [('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'), ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
+
+
+def table_spiral():
+    names = LATEX_NAMES + ['$D$']
+    data = {}
+    for c, _ in SPIRAL_CONDS:
+        f = os.path.join(ROOT, 'results', f'spiral_2d_{c}_24cm_v2d.json')
+        sp = json.load(open(f))['spaces']['0.05'] if os.path.exists(f) else None
+        data[c] = (sp['index_sheet'], sp['index']) if sp else (None, None)
+    rows = []
+    for k, nm in enumerate(names):
+        cells = []
+        for c, _ in SPIRAL_CONDS:
+            i2, isp = data[c]
+            cells.append('--' if i2 is None else f'{i2[k]:.2f}')
+            cells.append('--' if isp is None else shade(isp[k], i2[k]))
+        rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+    open(os.path.join(TAB, 'index_spiral.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
+
+
+def table_cipa():
+    def spaces(name, part):
+        p = os.path.join(TISSUE, f'{name}.json')
+        return json.load(open(p))['spaces'][part]['0.25']['index'] if os.path.exists(p) else None
+    names = LATEX_NAMES + ['$D$']
+    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own'), spaces(f'2d_{c}_bcl1000_L24', 'own'))
+            for c, _ in CIPA}
+    rows = []
+    for k, nm in enumerate(names):
+        cells = []
+        for c, _ in CIPA:
+            i0, i1, i2 = data[c]
+            cells.append('--' if i0 is None else f'{i0[k]:.2f}')
+            for ix in (i1, i2):
+                cells.append('--' if ix is None or i0 is None else shade(ix[k], i0[k]))
+        rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+    open(os.path.join(TAB, 'index_cipa.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
+
+
+def max_2d_vs_1d():
+    """Largest |2D - 1D| index difference over all conditions at BCL 1000 (for the text)."""
+    worst = 0.0
+    for c in ('none', 'cisapride', 'verapamil') + tuple(k for k, _ in CIPA):
+        f1, f2 = (os.path.join(TISSUE, f'{g}_{c}_bcl1000_L24.json') for g in ('1d', '2d'))
+        if os.path.exists(f1) and os.path.exists(f2):
+            i1 = json.load(open(f1))['spaces']['own']['0.25']['index']
+            i2 = json.load(open(f2))['spaces']['own']['0.25']['index']
+            worst = max(worst, max(abs(round(a, 2) - round(b, 2)) for a, b in zip(i1, i2)))
+    return worst
+
+
 def macros(unified, spiral_run):
     spiral = 'new spiral protocol' if spiral_run.endswith('v2d') else r'earlier spiral protocol \todo{replace}'
     open(os.path.join(TAB, 'macros.tex'), 'w').write('\\newcommand{\\spiralexample}{' + spiral + '}\n')
@@ -259,6 +375,9 @@ if __name__ == '__main__':
     unified, H = fig_method_0d()
     print('0D example:', 'unified settings' if unified else 'original settings', np.round(H, 3).tolist())
     spiral_run = fig_geometry()
-    table_drugs(); table_main()
+    table_drugs(); table_main(); table_spiral(); table_cipa()
+    fig_bcl()
+    print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
+    print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
     macros(unified, spiral_run)
     print('done')
