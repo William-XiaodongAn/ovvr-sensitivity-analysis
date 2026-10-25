@@ -259,11 +259,11 @@ which changes the upstroke) and an insensitive direction ($\bm{v}_9$).}
 \subsection{Extension to tissue: 1D cable and paced 2D sheet}
 \label{sec:tissue}
 \textit{Geometry.} The cable and the sheet are built so that the single cell and the tissue are simulated together
-(Fig.~\ref{fig:geometry}). A few cells at one end of the cable, or in one corner of the sheet, have no diffusion
-($D = 0$ in their own equation) and are the only cells that are stimulated. They are therefore exact single cells,
-paced exactly as in 0D, and at the same time they drive the wave into the rest of the tissue, because their
-neighbors still receive current from them. The 0D measure is taken in one of these cells and the tissue measure in
-the middle of the cable or the center of the sheet.
+(Fig.~\ref{fig:geometry}). The first 4 cells of the cable, and $2\times2$ cells in one corner of the sheet, have no
+diffusion ($D = 0$ in their own equation) and are the only cells that are stimulated. They are therefore exact single
+cells, paced exactly as in 0D, and at the same time they drive the wave into the rest of the tissue, because their
+neighbors still receive current from them. The 0D measure is taken in the first cell of the cable and the tissue
+measure in the middle of the cable or the center of the sheet.
 
 \textit{Diffusion current.} In tissue the AP of a cell is also shaped by the current it receives from its
 neighbors. We write the diffusion term of Eq.~\eqref{eq:mono} as a current,
@@ -287,19 +287,20 @@ the cable, and the 2D directions from $A$ of the sheet and tested in the sheet.
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/fig_geometry.pdf}
-\caption{Geometries, shown as frames of the WebGL simulations without drug ($V$ from $-90$ to 10~mV). (a) AP of an
-isolated cell at the end of the cable. (b) 1D cable of 1024 cells (24~cm), 150~ms after the stimulus of its first 4
-isolated cells; the measured cell is in the middle. (c) 2D sheet of $1024\times1024$ cells ($24\times24$~cm), 200~ms
-after the stimulus of $2\times2$ isolated cells in the lower-left corner; the measured cell is the center. (d) Spiral
-wave in the same sheet 6~s after S1, with the tip trajectory near the core. In (a)--(c) the tissue is paced from rest
-for a few beats.}
+\caption{Geometries, shown as frames of the WebGL simulations without drug ($V$ from $-90$ to 10~mV). (a) 1D cable of
+1024 cells (24~cm), 150~ms after the stimulus; the 1D measurement is the middle cell. Zoom: its first 16 cells 1.2~ms
+after the stimulus onset, when only the 4 isolated cells (outlined; $D = 0$ in their own equation, the only stimulated
+cells) have fired. These are the 0D cells, and the first of them is the 0D measurement. (b) 2D sheet of
+$1024\times1024$ cells ($24\times24$~cm), 200~ms after the stimulus; the 2D measurement is the center. Zoom: the
+$8\times8$ corner cells at 1.2~ms with the $2\times2$ isolated cells outlined. (c) Spiral wave in the same sheet 6~s
+after S1, with the tip trajectory near the core. In (a) and (b) the tissue is paced from rest for a few beats.}
 \label{fig:geometry}
 \end{figure*}
 \subsection{Spiral waves}
 \label{sec:spiral}
 Spiral waves are initiated in the $1024\times1024$ sheet by the S1S2 cross-field protocol: S1 is a plane wave from
 a strip of width 0.72~cm at the left edge, and S2 stimulates the lower-left quadrant inside the vulnerable window of the S1 wave
-[Fig.~\ref{fig:geometry}(d)]\cite{fenton2002multiple}. S1 and S2 have the amplitude and duration of all other
+[Fig.~\ref{fig:geometry}(c)]\cite{fenton2002multiple}. S1 and S2 have the amplitude and duration of all other
 stimuli ($-40$~A/F, 1~ms). The S2 time is placed in the middle of the window that produces a single spiral.
 A spiral has no beat over which a current matrix could be formed, so the perturbations are the 13 singular directions
 of the paced 2D sheet (Sec.~\ref{sec:tissue}), including $D$. Each run starts from the 1000~s steady state of the
