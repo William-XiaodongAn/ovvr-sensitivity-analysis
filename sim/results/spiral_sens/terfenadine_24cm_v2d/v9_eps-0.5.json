@@ -1,0 +1,223 @@
+{
+ "drug": "Terfenadine I",
+ "domain_cm": 24,
+ "grid": 1024,
+ "dx_mm": 0.234375,
+ "dt_ms": 0.02,
+ "S2_ms": 423.2,
+ "PS_count_steady": {
+  "mean": 0.9983361064891847,
+  "max": 1,
+  "fraction_single": 0.9983361064891847,
+  "fraction_zero": 0.0016638935108153079
+ },
+ "period_ms": {
+  "median": 253.4524659931667,
+  "mean": 253.57904520279297,
+  "std": 2.6377972916673036,
+  "n": 205
+ },
+ "cv_rotations": 23,
+ "cv_spread": 0.006920497799547494,
+ "tip_center_cm": [
+  6.509453125,
+  7.916015625
+ ],
+ "core_radius_cm": {
+  "mean": 0.7117735269157046,
+  "max": 1.3422244838108883
+ },
+ "tip_drift_cm": 0.3144482724780867,
+ "tip_min_distance_to_boundary_cm": 5.3671875,
+ "cv_cm_per_s": {
+  "median": 39.77475644174329,
+  "n_pixels": 497840
+ },
+ "wavelength_cv_T_cm": 10.08101010443743,
+ "wavelength_cm": {
+  "median": 10.49560473515885,
+  "method": "front spacing"
+ },
+ "gpu_tip": {
+  "-80": {
+   "core_radius_cm": 0.8846570563497078,
+   "core_radius_iqr_cm": 0.07563865278925264,
+   "rotations": 23,
+   "core_radius_global_cm": 0.9154667868980768,
+   "drift_cm": 0.18293587944816705,
+   "min_distance_to_boundary_cm": 5.272594928741455,
+   "fraction_detected": 0.9180054663022466,
+   "fraction_multiple": 0.0041330577961469234
+  },
+  "-40": {
+   "core_radius_cm": 0.43162700734195203,
+   "core_radius_iqr_cm": 0.21935834074346577,
+   "rotations": 23,
+   "core_radius_global_cm": 0.6510936501448271,
+   "drift_cm": 0.3286981061032236,
+   "min_distance_to_boundary_cm": 5.361980438232422,
+   "fraction_detected": 0.9776681554563029,
+   "fraction_multiple": 0.2755816278914739
+  }
+ },
+ "S2_window_ms": [
+  339.9375,
+  506.5
+ ],
+ "S2_attempts": [
+  {
+   "s2_time": 469,
+   "s2_rule": "first guess",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 449,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 429,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 409,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 389,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 369,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 349,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 329,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 399,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 364,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 346.52,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 337.76,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 342.12,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 339.92,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 338.84000000000003,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 489,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 509,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 499,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 504,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 506.52000000000004,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 507.76,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 423.2,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  }
+ ]
+}

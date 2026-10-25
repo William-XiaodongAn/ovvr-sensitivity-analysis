@@ -414,11 +414,10 @@ front is nearly planar, so the measured cell is loaded as in the 1D tissue.
 
 \subsection{Pacing rate}
 Figure~\ref{fig:bcl} shows the indices of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ in the single cell and in the 1D tissue for BCLs
-from 500 to 1200~ms, without drug and with cisapride, sotalol and mexiletine \todo{add chlorpromazine and
-terfenadine}. At slow pacing both are small at both levels. At fast pacing the direction dominated by
-$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ leaves the insensitive space, and both indices rise to 0.6--0.8. In the
-single cell this happens between 700 and 600~ms, in the 1D tissue already between 900 and 800~ms (between 800 and
-700~ms with cisapride). At BCLs of 700--800~ms this direction is therefore hidden in the cell and revealed in
+from 500 to 1200~ms in all six conditions. At slow pacing both are small at both levels. At fast pacing the direction dominated by
+$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ leaves the insensitive space, and both indices rise to 0.5--0.8. In the
+single cell this happens between 700 and 600~ms in every condition, in the 1D tissue already between 900 and 800~ms
+(between 800 and 700~ms with cisapride). At BCLs of 700--800~ms this direction is therefore hidden in the cell and revealed in
 tissue. The other indices change smoothly with the BCL ($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and
 $\iota_\mathrm{Kr}$ fall with the BCL), and the index of $D$ in the 1D tissue stays near 0.4 at every BCL.
 
@@ -432,17 +431,21 @@ BCLs where the index is at least 0.5 in the 1D tissue but below 0.5 in the singl
 \end{figure*}
 
 \subsection{Spiral waves}
-The unperturbed spirals rotate with $T = 236$, 261 and 235~ms and have $\lambda = 9.5$, 10.4 and 9.8~cm without
-drug, with cisapride and with sotalol \todo{mexiletine, chlorpromazine and terfenadine are running}.
+The unperturbed spirals rotate with $T = 236$, 261, 235, 255, 238 and 257~ms and have $\lambda = 9.5$, 10.4, 9.8,
+10.0, 9.5 and 10.4~cm without drug and with cisapride, sotalol, mexiletine, chlorpromazine and terfenadine.
 Table~\ref{tab:spiral} compares the paced 2D tissue with the spiral, both
-evaluated along the 13 directions of the paced 2D tissue. In every condition computed so far two directions that are insensitive
-in the paced 2D tissue are clearly detected by the spiral: the $D$ direction ($\bm{v}_1$), through the wavelength
-($H_{2D} = 0.38$, 0.45 and 0.39), and the direction of $g_\mathrm{K1}$, $g_\mathrm{NaCa}$ and $g_\mathrm{to}$
-($\bm{v}_4$, $H_{2D} = 0.37$, 0.24 and 0.37), through the period, the wavelength and the drift. Both remain detected
-at $x = 7.5\%$; a few further directions pass the threshold only at $x = 5\%$. As a result $\iota_D$ rises to
-0.92--1.00, $\iota_\mathrm{K1}$ to 0.85--0.95 and $\iota_\mathrm{NaCa}$ to 0.65--0.99. With sotalol the direction
-dominated by $g_\mathrm{Na}$ ($\bm{v}_0$, $H_{2D} = 0.14$) falls below the threshold, so that $\iota_\mathrm{Na}$
-drops to 0.40.
+evaluated along the 13 directions of the paced 2D tissue. In every condition two directions that are insensitive
+in the paced 2D tissue are detected by the spiral: the $D$ direction ($\bm{v}_1$), through the wavelength
+($H_{2D} = 0.38$--0.45), and the direction of $g_\mathrm{K1}$, $g_\mathrm{NaCa}$ and $g_\mathrm{to}$
+($\bm{v}_4$, $H_{2D} = 0.19$--0.38), through the period, the wavelength and the drift. In all conditions but sotalol
+the spiral also detects a second direction of $g_\mathrm{NaCa}$, $g_\mathrm{K1}$ and $g_\mathrm{Kr}$ ($\bm{v}_7$,
+$H_{2D} = 0.19$--0.25). At $x = 7.5\%$ the $D$ direction stays detected everywhere; the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
+content is carried by $\bm{v}_4$ in four conditions and by $\bm{v}_7$ with mexiletine and terfenadine. As a result
+$\iota_D$ rises to 0.92--1.00, $\iota_\mathrm{K1}$ to 0.85--0.95 and $\iota_\mathrm{NaCa}$ to 0.65--0.99. With sotalol
+the direction dominated by $g_\mathrm{Na}$ ($\bm{v}_0$, $H_{2D} = 0.14$) falls below the threshold, so that
+$\iota_\mathrm{Na}$ drops to 0.40; without drug and with mexiletine and chlorpromazine it lies just above it
+($H_{2D} = 0.16$--0.17). With mexiletine the perturbation $+0.5\,\bm{v}_2$ (dominated by $g_\mathrm{CaL}$) breaks the
+spiral up; this direction is detected in the paced 2D tissue as well.
 
 The spirals rotate faster than the fastest pacing, so the detection of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction
 is consistent with the rate dependence of Fig.~\ref{fig:bcl}. The detection of $D$ is specific to the spiral, whose
@@ -452,7 +455,7 @@ wavelength depends directly on the conduction velocity.
 \centering
 \caption{Identifiability index of the paced 2D tissue ($\delta = 0.25$) and of the spiral wave ($\delta_{2D} = 0.15$,
 $x = 5\%$), both along the 13 singular directions of the paced 2D tissue. Spiral values are shaded by their change from the
-paced 2D tissue, as in Table~\ref{tab:index}; ``--'': not computed yet.}
+paced 2D tissue, as in Table~\ref{tab:index}.}
 \label{tab:spiral}
 \vspace{0.5em}
 \setlength{\tabcolsep}{3pt}
@@ -486,7 +489,7 @@ the cell model alone, but of the model together with the tissue and its dynamica
 \section{Limitations and Future Work}
 We use one model, the epicardial TNNP model, in isotropic monodomain tissue of one size. Each spiral is simulated
 once, so the drift, the noisiest of the three spiral features, can include the intrinsic variability of the spiral,
-in particular for cisapride (core drift 0.9~cm without perturbation); directions close to the threshold
+in particular for cisapride and terfenadine (core drift 0.9 and 0.5~cm without perturbation); directions close to the threshold
 depend on the tolerance $x$. The window of 500~ms limits the pacing to BCLs of at least 500~ms. Future work will
 extend the analysis to other models, to anisotropic and heterogeneous tissue, and to measures that include
 conduction.

@@ -90,13 +90,14 @@ def load_run(out, name):
 
 def drop_frozen(out, names):
     """Runs in which even the stimulated cell (column 0: 1D tissue cell 0 / 2D tissue corner probe) never depolarises: the page
-    stopped advancing (seen once in 2D, five runs in a row with V constant at rest). Their files are removed so that
+    stopped advancing (seen in 2D with V constant at rest, and in 1D with V constant at +22 mV). Their files are removed so that
     the next attempt redoes them. Returns the names removed."""
     bad = []
     for n in names:
         if not os.path.exists(os.path.join(out, n + '.json')):
             continue
-        if load_run(out, n)[2][:, 0].max() < 0.0:
+        v0 = load_run(out, n)[2][:, 0]
+        if v0.max() - v0.min() < 50.0:           # no AP at all: the page stopped (V constant, at rest or depolarised)
             bad.append(n)
             for suffix in ('.json', '_V.f32', '_I.f32'):
                 if os.path.exists(os.path.join(out, n + suffix)):
