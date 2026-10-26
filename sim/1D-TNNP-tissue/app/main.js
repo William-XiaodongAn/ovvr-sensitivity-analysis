@@ -375,13 +375,22 @@ var disp = null, plot = null, viewText = null, view_t = 0 ;
 if ( view ){
     document.body.style.margin = '8px' ;
     document.body.style.fontFamily = 'sans-serif' ;
-    var c1 = document.createElement('canvas') ;
+    var c1 = document.createElement('canvas') ;      // the single row of N cells, drawn 48 px tall
     c1.width = 1024 ; c1.height = 48 ; c1.style.display = 'block' ;
+    var cs = document.createElement('canvas') ;      // scale: 0D cells, measured cell, cm
+    cs.width = 1024 ; cs.height = 34 ; cs.style.display = 'block' ;
+    var g = cs.getContext('2d') ;
+    g.fillStyle = '#1f4fd0' ; g.fillRect( 0, 0, Math.max( 2, n0d*1024/N ), 8 ) ;
+    g.fillStyle = '#d0281a' ; g.fillRect( 512 - 1, 0, 3, 8 ) ;
+    g.font = '12px sans-serif' ; g.textBaseline = 'top' ; g.fillStyle = '#222' ;
+    g.textAlign = 'left' ; g.fillText( '0  (' + n0d + ' isolated 0D cells, stimulated)', 0, 11 ) ;
+    g.textAlign = 'center' ; g.fillText( (N*dx/2).toFixed(0) + ' cm (measured cell)', 512, 11 ) ;
+    g.textAlign = 'right' ; g.fillText( (N*dx).toFixed(0) + ' cm', 1024, 11 ) ;
     var c2 = document.createElement('canvas') ;
-    c2.width = 640 ; c2.height = 260 ; c2.style.display = 'block' ; c2.style.marginTop = '8px' ;
+    c2.width = 640 ; c2.height = 260 ; c2.style.display = 'block' ; c2.style.marginTop = '4px' ;
     viewText = document.createElement('div') ;
     viewText.style.fontSize = '14px' ; viewText.style.marginTop = '6px' ; viewText.style.whiteSpace = 'pre' ;
-    [ c1, c2, viewText ].forEach( (e) => document.body.appendChild( e ) ) ;
+    [ c1, cs, c2, viewText ].forEach( (e) => document.body.appendChild( e ) ) ;
     disp = new ComputeGL.Plot2D( { target : f.vrnk, prevTarget : s.vrnk, colormap : 'rainbowHotSpring', canvas : c1,
                                    minValue : -90, maxValue : 10, tipt : false, probeVisible : false, unit : 'mv' } ) ;
     disp.initialize() ;
@@ -396,13 +405,22 @@ function viewStep(){                                // after every solver step
     view_t += time_step ;
     if ( step % 25 === 0 ) plot.update( view_t ) ;
 }
+function runMeaning( name ){                        // what a run name means
+    var m = /^(own|0d)_v(\d+)_eps([+-][\d.]+)$/.exec( name || '' ) ;
+    if ( name === 'control' ) return 'unperturbed beat: its currents give the singular directions' ;
+    if ( !m ) return '' ;
+    return ( m[1] === 'own' ? '1D-tissue' : '0D' ) + ' direction v' + m[2] + ', conductances x (1 ' + m[3][0] + ' '
+        + m[3].slice(1) + ' v' + m[2] + '); H at the ' + ( m[1] === 'own' ? 'measured cell' : '0D cell' ) ;
+}
 function viewRender(){                              // once per frame
     disp.render() ;
     plot.render() ;
     viewText.textContent = drugData['drug_name'] + '   BCL ' + bcl + ' ms   ' + tissue.status
-        + ( phase === 'run' ? '   beat ' + Math.min( beats + 1, Math.floor( step/period_steps ) + 1 ) + ' of ' + ( beats + 1 ) : '' )
+        + ( phase === 'run' ? '   beat ' + Math.min( beats + 1, Math.floor( step/period_steps ) + 1 ) + ' of ' + ( beats + 1 )
+            + ' (beat ' + ( beats + 1 ) + ' is recorded)\n' + runMeaning( job && job.name ) : '' )
         + ( state_file ? '\nsteady state: ' + state_file : '' )
-        + '\nred: measured cell (middle)   blue: 0D cell (cell 0)' ;
+        + '\nstrip: the 1D tissue, one row of ' + N + ' cells (' + (N*dx).toFixed(0) + ' cm), drawn ' + c1.height + ' px tall; V from -90 (blue) to 10 mV (red)'
+        + '\ncurves: red = measured cell (middle), blue = 0D cell (cell 0)' ;
 }
 
 init.forEach( (sv) => sv.render() ) ;
