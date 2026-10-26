@@ -397,11 +397,13 @@ if ( view ){
     g.textAlign = 'left' ; g.fillText( '0  (' + n0d + ' isolated 0D cells, stimulated)', 0, 11 ) ;
     g.textAlign = 'center' ; g.fillText( (N*dx/2).toFixed(0) + ' cm (measured cell)', 512, 11 ) ;
     g.textAlign = 'right' ; g.fillText( (N*dx).toFixed(0) + ' cm', 1024, 11 ) ;
-    [ c1, cs ].forEach( (e) => document.body.appendChild( e ) ) ;
+    var cx1 = document.createElement('canvas') ;     // V along the 1D tissue, aligned with the strip
+    cx1.width = 1024 ; cx1.height = 170 ; cx1.style.display = 'block' ;
+    [ c1, cs, cx1 ].forEach( (e) => document.body.appendChild( e ) ) ;
     var row = el( 'div', { display : 'flex', gap : '24px', marginTop : '6px' } ) ;
     var left = el( 'div', {}, row ) ;
     var c2 = document.createElement('canvas') ;
-    c2.width = 640 ; c2.height = 260 ; c2.style.display = 'block' ;
+    c2.width = 640 ; c2.height = 230 ; c2.style.display = 'block' ;
     left.appendChild( c2 ) ;
     el( 'div', { fontSize : '13px', marginTop : '4px' }, left ).textContent =
         'red: measured cell (middle)     blue: 0D cell (cell 0)' ;
@@ -447,9 +449,37 @@ function runMeaning( name ){                        // what a run name means
     return name + ':  conductances c_k x (1 ' + m[3][0] + ' ' + m[3].slice(1) + ' v' + m[2] + '_k), v' + m[2] + ' = '
         + ( m[1] === 'own' ? '1D-tissue' : '0D' ) + ' direction ' + m[2] ;
 }
+function drawProfile(){                             // V(x) of the whole 1D tissue now
+    var v = vReader.read() ;
+    var g2 = cx1.getContext('2d'), W = cx1.width, H = cx1.height, T = 14, B = 20 ;
+    var vy = (u) => T + ( H - T - B )*( 40 - Math.max( -90, Math.min( 40, u ) ) )/130 ;
+    var xp = (i) => W*( i + 0.5 )/N ;
+    g2.clearRect( 0, 0, W, H ) ;
+    g2.font = '11px sans-serif' ; g2.lineWidth = 1 ;
+    [ 40, 0, -40, -80 ].forEach( (u) => {
+        g2.strokeStyle = '#e2e2e2' ; g2.beginPath() ; g2.moveTo( 0, vy(u) ) ; g2.lineTo( W, vy(u) ) ; g2.stroke() ;
+        g2.fillStyle = '#666' ; g2.textAlign = 'left' ; g2.fillText( u + ' mV', 3, vy(u) - 2 ) ;
+    } ) ;
+    [ [ xp( n0d - 0.5 ), '#1f4fd0' ], [ xp( N/2 ), '#d0281a' ] ].forEach( (m) => {
+        g2.strokeStyle = m[1] ; g2.setLineDash( [ 4, 3 ] ) ; g2.beginPath() ; g2.moveTo( m[0], T ) ; g2.lineTo( m[0], H - B ) ; g2.stroke() ;
+    } ) ;
+    g2.setLineDash( [] ) ;
+    g2.strokeStyle = '#111' ; g2.lineWidth = 1.6 ; g2.beginPath() ;
+    for ( var i = 0 ; i < N ; i++ ){
+        if ( i ) g2.lineTo( xp(i), vy( v[4*i] ) ) ; else g2.moveTo( xp(i), vy( v[4*i] ) ) ;
+    }
+    g2.stroke() ;
+    g2.fillStyle = '#222' ; g2.textAlign = 'left' ; g2.fillText( 'V(x) along the 1D tissue', 60, 11 ) ;
+    var L = N*dx ;
+    [ 0, 0.25, 0.5, 0.75, 1 ].forEach( (q) => {
+        g2.textAlign = q === 0 ? 'left' : ( q === 1 ? 'right' : 'center' ) ;
+        g2.fillText( ( q*L ).toFixed(0) + ' cm', q*W, H - 5 ) ;
+    } ) ;
+}
 function viewRender(){                              // once per frame
     disp.render() ;
     plot.render() ;
+    drawProfile() ;
     var now = stepNow() ;
     viewSteps.textContent = STEPS.map( (s, i) => {
         var mark = i < now ? '✓' : ( i === now ? '▶' : ' ' ) ;
