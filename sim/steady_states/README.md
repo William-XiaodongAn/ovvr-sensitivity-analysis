@@ -5,7 +5,7 @@ The state every run starts from: the TP06 model with the drug, paced for 1000 s 
 | File | What | Made by |
 |---|---|---|
 | `1d_<drug>_bcl<BCL>_L24.npz` | 1D tissue, 1024 cells (24 cm); cells 0–3 are the isolated single cells (0D) | `run_tissue.py --geometry 1d --state-only`: 1000 s pacing at the BCL from cells 0–3 |
-| `2d_<drug>_bcl1000_L24.npz` | paced 2D tissue, 1024 × 1024 cells | the same with `--geometry 2d` (80 MB each, not in git) |
+| `2d_<drug>_bcl1000_L24.npz` | paced 2D tissue, 1024 × 1024 cells | not made in advance; a 2D run saves its own (80 MB, not in git) |
 | `spiral_<drug>.json` | one cell at BCL 1000; copied to every cell of the 2D tissue before S1 | `run_spiral.py`: 1000 s pacing of a uniform 16 × 16 grid |
 
 - Drugs: `none`, `cisapride` (c_Kr = 0.5), `sotalol`, `mexiletine`, `chlorpromazine`, `terfenadine` (IC50 and Hill of
