@@ -2,7 +2,8 @@
 
     python make_webgl_demo.py <TNNP/WebGL> <demo dir>
 
-The 1D tissue and the paced 2D tissue get the ComputeGL display of the spiral app (Plot2D of V, colormap
+For the apps before their built-in ?view (commit 618e541 and earlier). The 1D tissue and the paced 2D tissue get the
+ComputeGL display of the spiral app (Plot2D of V, colormap
 rainbowHotSpring) and an optional SignalPlot at a probe; ?view turns it on, ?stop=<ms> stops the simulation.
 The spiral app is copied unchanged and gets a view file with the paper's protocol (WebGL 1000 s steady state,
 1 ms S1/S2, S2 = 408.84 ms). The originals are not touched.
@@ -67,7 +68,7 @@ def patch(app):
     # stop at stop_ms, feed the signal plot, draw every frame
     a = "            for ( var i = 0 ; i < steps_per_frame ; i++ ){\n"
     assert s.count(a) == 1, app
-    s = s.replace(a, a + "                if ( stop_ms > 0 && step*time_step >= stop_ms ){ phase = 'stopped' ; 1D tissue.status = 'stopped' ; break ; }\n"
+    s = s.replace(a, a + "                if ( stop_ms > 0 && step*time_step >= stop_ms ){ phase = 'stopped' ; tissue.status = 'stopped' ; break ; }\n"
                          "                if ( plot && step % 5 === 0 ) plot.update( step*time_step ) ;\n", 1)
     a = "    requestAnimationFrame( frame ) ;\n}\n"
     assert s.count(a) == 1, app

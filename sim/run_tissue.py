@@ -21,6 +21,7 @@ a later run with the same tag, drug, BCL and numerics loads it instead of prepac
     python run_tissue.py --geometry 1d --drugs none,cisapride,verapamil --bcl 1000 --headless
     python run_tissue.py --geometry 2d --drugs none,cisapride,verapamil --bcl 1000 --headless
     python run_tissue.py --geometry 1d --drugs sotalol --bcl 800 --state-only --headless   # only the steady state
+    python run_tissue.py --geometry 1d --drugs sotalol --bcl 700 --tag _test --view       # watch it in Chrome
 """
 import argparse
 import json
@@ -86,6 +87,8 @@ class Session(c.TissueSession):
             opts['patch'] = 'corner'
         if state_url:
             opts['state'] = state_url
+        if args.view:
+            opts['view'] = 1
         self.chrome.call('Page.navigate', url=f'http://127.0.0.1:{port}/{app_dir(args)}/index.html?'
                                               f'{urllib.parse.urlencode(opts)}')
         for _ in range(300):
@@ -379,8 +382,11 @@ def main():
     p.add_argument('--check-control', action='store_true', help='with --state-only: also one control beat (state_check)')
     p.add_argument('--no-state', action='store_true', help='prepace even if a saved steady state exists')
     p.add_argument('--app', default=None, help='app folder relative to sim/ (a copy, for runs in parallel)')
+    p.add_argument('--view', action='store_true', help='show the simulation in a Chrome window (same results, slower)')
     args = p.parse_args()
     args.zero = args.zero or (4 if args.geometry == '1d' else 2)
+    if args.view:                                    # fewer steps per frame: smooth display; the results do not change
+        args.spf = args.spf or (200 if args.geometry == '1d' else 50)
     args.spf = args.spf or (2000 if args.geometry == '1d' else 200)
     drug_dict = pickle.load(open(os.path.join(ROOT, 'drug_dict.pkl'), 'rb'))
     server = ThreadingHTTPServer(('127.0.0.1', r.free_port()), r.Handler)

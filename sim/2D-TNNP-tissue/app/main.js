@@ -360,6 +360,7 @@ function frame(){
                 comp1.render() ;
                 comp2.render() ;
                 step += 1 ;
+                if ( plot ) viewStep() ;
                 if ( phase === 'prepace' ){
                     if ( step % (50*period_steps) === 0 ) tissue.status = 'prepace ' + (step*time_step/1000) + ' s' ;
                     continue ;
@@ -380,7 +381,56 @@ function frame(){
         phase = 'error' ;
         tissue.status = 'error' ;
     }
+    if ( disp ) viewRender() ;
     requestAnimationFrame( frame ) ;
+}
+
+/*------------------------------------------------------------------------
+ * ?view: draw V of the 2D tissue (-90 to 10 mV), the AP of the measured cell
+ * (red, centre) and of the 0D cell (blue, stimulated patch), and the status.
+ * The display only reads the state, so the results are the same with and
+ * without it.
+ *------------------------------------------------------------------------
+ */
+var view = url.has('view') ;
+var disp = null, plot = null, viewText = null, view_t = 0 ;
+if ( view ){
+    document.body.style.margin = '8px' ;
+    document.body.style.fontFamily = 'sans-serif' ;
+    var row = document.createElement('div') ;
+    row.style.display = 'flex' ; row.style.gap = '10px' ;
+    var c1 = document.createElement('canvas') ;
+    c1.width = 512 ; c1.height = 512 ;
+    var col = document.createElement('div') ;
+    var c2 = document.createElement('canvas') ;
+    c2.width = 520 ; c2.height = 260 ; c2.style.display = 'block' ;
+    viewText = document.createElement('div') ;
+    viewText.style.fontSize = '14px' ; viewText.style.marginTop = '6px' ; viewText.style.whiteSpace = 'pre' ;
+    col.appendChild( c2 ) ; col.appendChild( viewText ) ;
+    row.appendChild( c1 ) ; row.appendChild( col ) ;
+    document.body.appendChild( row ) ;
+    disp = new ComputeGL.Plot2D( { target : f.vrnk, prevTarget : s.vrnk, colormap : 'rainbowHotSpring', canvas : c1,
+                                   minValue : -90, maxValue : 10, tipt : false, probeVisible : false, unit : 'mv' } ) ;
+    disp.initialize() ;
+    plot = new ComputeGL.SignalPlot( { noPltPoints : 2048, grid : 'on', nx : 5, ny : 6, canvas : c2,
+                xticks : { mode : 'auto', unit : 'ms', font : '11pt Times' }, yticks : { mode : 'auto', unit : 'mv' } } ) ;
+    var p0d = corner ? [ 0.5/N, 0.5/N ] : [ (cx + 0.5)/N, (cy + 0.5)/N ] ;
+    [ [ [ (cx + 0.5)/N, (cy + 0.5)/N ], [0.8, 0.1, 0.0] ], [ p0d, [0.1, 0.3, 0.9] ] ].forEach( (pc) => plot.addSignal( f.vrnk, {
+        channel : 'r', minValue : -100, maxValue : 50, restValue : -83, color : pc[1], visible : true,
+        linewidth : 2, timeWindow : 2*bcl, probePosition : pc[0] } ) ) ;
+    plot.init( 0 ) ;
+}
+function viewStep(){                                // after every solver step
+    view_t += time_step ;
+    if ( step % 25 === 0 ) plot.update( view_t ) ;
+}
+function viewRender(){                              // once per frame
+    disp.render() ;
+    plot.render() ;
+    viewText.textContent = drugData['drug_name'] + '   BCL ' + bcl + ' ms\n' + tissue.status
+        + ( phase === 'run' ? '   beat ' + Math.min( beats + 1, Math.floor( step/period_steps ) + 1 ) + ' of ' + ( beats + 1 ) : '' )
+        + ( state_file ? '\nsteady state: ' + state_file : '' )
+        + '\nred: measured cell (centre)\nblue: 0D cell (stimulated corner)' ;
 }
 
 init.forEach( (sv) => sv.render() ) ;

@@ -56,8 +56,19 @@ python run_spiral.py --drugs none                                        # resul
 cd ../paper && python make_figures.py && latexmk -pdf main.tex
 ```
 
-Run times on an RTX 4090: 1D tissue ≈ 25 min per condition and BCL, 2D tissue ≈ 4 h per condition, spiral ≈ 4 h per
-condition (27 runs of 8 s). File tags: `_L24` = 24 cm domain; `_24cm_v2d` = 24 cm spiral along the 2D-tissue directions.
+Run times on an RTX 4090: 1D tissue ≈ 11 min per condition and BCL from a saved steady state (`sim/steady_states/`),
+≈ 85 min with the 1000 s prepacing; 2D tissue ≈ 4 h per condition; spiral ≈ 4 h per condition (27 runs of 8 s). File
+tags: `_L24` = 24 cm domain; `_24cm_v2d` = 24 cm spiral along the 2D-tissue directions.
+
+Watch a simulation in a Chrome window (V of the tissue, the AP of the measured and the 0D cell, the run and beat):
+
+```bash
+python run_tissue.py --geometry 1d --drugs sotalol --bcl 700 --tag _test --view
+python check_spiral_baseline.py sotalol --tag _test --headed
+```
+
+Sequential runs without a display are bit-reproducible; a display or other simulations on the GPU at the same time
+change V by ~0.001 mV (H ~ 10⁻⁶).
 
 ## Method in brief
 
