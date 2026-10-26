@@ -80,7 +80,7 @@ for app in ('1D-TNNP-tissue', '2D-TNNP-tissue'):
 
 # spiral view file: the paper's protocol without drug
 old = json.load(open(os.path.join(SRC, '2D-TNNP-spiral', 'view', 'none.json')))
-state = json.load(open(os.path.join(SRC, 'initial_states', 'none_webgl.json')))
+state = json.load(open(os.path.join(SRC, 'steady_states', 'spiral_none.json')))
 view = {'name': 'none', 'drug_factors': {k: 1.0 for k in old['drug_factors']}, 'textures': state['textures'],
         'runs': {'baseline': {'multipliers': [1.0] * 13, 's2': {'24': 408.84}}}}
 json.dump(view, open(os.path.join(DST, '2D-TNNP-spiral', 'view', 'none_v2d.json'), 'w'))

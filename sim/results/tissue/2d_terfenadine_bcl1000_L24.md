@@ -1,6 +1,6 @@
 # 2D: Terfenadine I (BCL 1000 ms, activation window, currents every 0.04 ms)
 
-sheet of 1024 x 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 2 isolated stimulated cells per side at the corner; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+2D tissue of 1024 x 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 2 isolated stimulated cells per side at the corner; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 264.5 ms after the stimulus, dV/dt_max 276 mV/ms, APD30/50/80/90 262.0, 289.7, 311.0, 317.6 ms. 0D cell: activation 0.9 ms, APD90 318.0 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 

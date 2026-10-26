@@ -14,3 +14,7 @@ paper/mainNotes.bib
 paper/main.pdf
 # generated page
 report/index.html
+# parallel copies of the apps and logs (make_steady_states.py)
+sim/_work/
+# 2D tissue steady states (80 MB each)
+sim/steady_states/2d_*.npz

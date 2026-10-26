@@ -2,6 +2,7 @@
 Runs only the baseline (kept in results/spiral_sens/<drug><tag>/, so a later full run reuses it).
 
     python check_spiral_baseline.py verapamil
+    python check_spiral_baseline.py sotalol --tag _test --headed     # new folder, Chrome window shows the spiral
 """
 import sys
 
@@ -11,7 +12,7 @@ import run_spiral as s2
 from spiral_features import features
 
 drug = sys.argv[1]
-sys.argv = [sys.argv[0], '--drugs', drug]
+sys.argv = [sys.argv[0], '--drugs', drug] + sys.argv[2:]      # further options as in run_spiral.py
 p = s2.argparse.ArgumentParser()
 for a, kw in [('--bcl', dict(type=float, default=1000.0)), ('--tissue-tag', dict(default='_L24')),
               ('--spiral', dict(type=float, default=8000)), ('--dt', dict(type=float, default=0.02)),

@@ -23,7 +23,8 @@ sim/                         simulation and analysis (run everything from here)
   spiral_common.py             shared: browser session of the spiral app, S2 search, single-cell steady state
   spiral_features.py           shared: spiral features and the stable-spiral test
   drug_dict.pkl                drug IC50 and Hill data (Passini et al. 2017, Table S3)
-  initial_states/              1000 s single-cell steady states (initial conditions of the spirals)
+  make_steady_states.py        the steady states of the paper, several browsers in parallel
+  steady_states/               1000 s steady states per drug and BCL (README inside); runs load them
   results/                     result summaries (JSON + Markdown); raw runs go to sim/data/ (not in the repository)
 paper/                       LaTeX draft; make_figures.py writes figures/ and tables/ from sim/results
   webgl_screenshots/           demo copies of the apps with a display, and the screenshots of Fig. 3

@@ -1,7 +1,10 @@
 """S1S2 spirals in 2D-TNNP-spiral, driven over the Chrome DevTools protocol.
 
-Initial state: the authors' 1000 s steady state for the drug (initial_states/*.mat) is loaded into the
-whole 2D tissue (the 2D tissue is uniform before S1), or the 2D tissue is prepaced in WebGL (--prepace).
+Initial state: the 1000 s steady state of the single cell paced at 1 Hz with the drug, computed in WebGL
+(webgl_steady_state, saved as steady_states/spiral_<drug>.json), is loaded into every cell of the 2D tissue
+(the 2D tissue is uniform before S1). run_spiral.py always uses this state. The authors' MATLAB states
+(initial_states/*.mat, not in this repository) are used only by the older spiral_features.py runs and only
+if the file exists; with prepace_ms the whole 2D tissue is prepaced in WebGL instead.
 Each run then does what the 0D perturbation runs do before recording (20 beats at 1 Hz with the
 currents scaled by `multipliers`), followed by S1S2 and the spiral.
 
@@ -178,11 +181,11 @@ class S2Search:
 
 
 def initial_textures(drug, webgl=False):
-    """1000 s steady state of a drug: the authors' MATLAB state, else (or with webgl=True) the WebGL one
-    (webgl_steady_state, initial_states/<drug>_webgl.json)."""
-    if drug in STATES and not webgl:
+    """1000 s steady state of a drug: the WebGL one (webgl_steady_state, steady_states/spiral_<drug>.json), or
+    with webgl=False the authors' MATLAB state where that file exists (initial_states/*.mat)."""
+    if drug in STATES and not webgl and os.path.exists(os.path.join(r.ROOT, 'initial_states', STATES[drug])):
         return state_textures(np.asarray(loadmat(os.path.join(r.ROOT, 'initial_states', STATES[drug]))['states']).ravel())
-    return json.load(open(os.path.join(r.ROOT, 'initial_states', f'{drug}_webgl.json')))['textures']
+    return json.load(open(os.path.join(r.ROOT, 'steady_states', f'spiral_{drug}.json')))['textures']
 
 
 def webgl_steady_state(drug, dt=0.02, prepace_ms=1e6, headless=True):

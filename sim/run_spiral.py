@@ -34,9 +34,10 @@ TERMS = ('H_T', 'H_lambda', 'H_D')
 
 
 def steady_state(drug, dt):
-    """The WebGL 1000 s steady state of the single cell (initial_states/<drug>_webgl.json), made if missing."""
-    path = os.path.join(r.ROOT, 'initial_states', f'{drug}_webgl.json')
+    """The WebGL 1000 s steady state of the single cell (steady_states/spiral_<drug>.json), made if missing."""
+    path = os.path.join(r.ROOT, 'steady_states', f'spiral_{drug}.json')
     if not os.path.exists(path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
         print(f'  {drug}: 1000 s WebGL steady state', flush=True)
         textures = rsp.webgl_steady_state(drug, dt=dt)
         json.dump({'drug': drug, 'dict_name': r.DRUGS[drug], 'dose_x_cmax': r.DOSE[drug], 'dt': dt,

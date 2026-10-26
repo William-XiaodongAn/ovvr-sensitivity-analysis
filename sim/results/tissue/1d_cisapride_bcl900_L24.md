@@ -1,6 +1,6 @@
 # 1D: test1(cisapride) (BCL 900 ms, activation window, currents every 0.04 ms)
 
-cable of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 182.2 ms after the stimulus, dV/dt_max 284 mV/ms, APD30/50/80/90 262.2, 291.1, 313.5, 320.5 ms. 0D cell: activation 0.9 ms, APD90 321.3 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 

@@ -1,6 +1,6 @@
 # 1D: Mexiletine I (BCL 1100 ms, activation window, currents every 0.04 ms)
 
-cable of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 191.0 ms after the stimulus, dV/dt_max 253 mV/ms, APD30/50/80/90 270.4, 296.6, 315.4, 321.1 ms. 0D cell: activation 1.0 ms, APD90 322.5 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 

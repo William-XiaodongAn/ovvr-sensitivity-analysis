@@ -1,6 +1,6 @@
 # 1D: test3(none) (BCL 700 ms, activation window, currents every 0.04 ms)
 
-cable of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 185.8 ms after the stimulus, dV/dt_max 259 mV/ms, APD30/50/80/90 241.8, 266.0, 284.7, 291.0 ms. 0D cell: activation 0.9 ms, APD90 292.2 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 

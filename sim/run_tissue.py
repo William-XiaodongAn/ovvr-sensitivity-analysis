@@ -15,8 +15,12 @@ Runs: control, eps = +-0.5 along the 13 vectors of the measured cell ('own'); in
 the 0D cell ('0d', activation window, 0.04 ms), measured at the 0D cell. The 0D cell is also compared with the
 0D pipeline (stimulus window, 0.2 ms samples) through its singular values.
 
+Steady states: after the 1000 s prepacing the state of the whole tissue is saved as steady_states/<tag>.npz;
+a later run with the same tag, drug, BCL and numerics loads it instead of prepacing (--no-state prepaces anyway).
+
     python run_tissue.py --geometry 1d --drugs none,cisapride,verapamil --bcl 1000 --headless
     python run_tissue.py --geometry 2d --drugs none,cisapride,verapamil --bcl 1000 --headless
+    python run_tissue.py --geometry 1d --drugs sotalol --bcl 800 --state-only --headless   # only the steady state
 """
 import argparse
 import json
@@ -40,10 +44,39 @@ X_SWEEP = c.X_SWEEP
 WIN = c.WINDOW_MS
 
 
-class Session(c.TissueSession):
-    """TissueSession with the app and URL options of this script."""
+STATE_DIR = os.path.join(ROOT, 'steady_states')
+TEXTURES = ['vrnk', 'cssr', 'mhjx', 'dfff', 'rsxr']        # the state textures of the apps, in their file order
+STATE_KEYS = ['geometry', 'drug', 'dose_x_cmax', 'bcl_ms', 'prepace_ms', 'dt_ms', 'n', 'dx_cm', 'D_cm2_per_ms', 'zero_d_cells']
 
-    def __init__(self, port, args, out):
+
+def app_dir(args):
+    return args.app or APPS[args.geometry]
+
+
+def state_meta(args, key):
+    """What defines a steady state (a saved state is used only if all of it matches)."""
+    return {'geometry': args.geometry, 'drug': r.DRUGS[key], 'dose_x_cmax': r.DOSE[key], 'bcl_ms': args.bcl,
+            'prepace_ms': args.prepace, 'dt_ms': args.dt, 'n': args.n, 'dx_cm': args.dx, 'D_cm2_per_ms': args.D,
+            'zero_d_cells': args.zero}
+
+
+def read_state(path):
+    """(textures {name: (height, width, 4) float32}, meta) of a saved steady state."""
+    z = np.load(path)
+    return {k: z[k] for k in TEXTURES}, json.loads(str(z['meta']))
+
+
+def state_mismatch(path, args, key):
+    meta = read_state(path)[1]
+    want = state_meta(args, key)
+    return [k for k in STATE_KEYS if meta.get(k) != want[k]]
+
+
+class Session(c.TissueSession):
+    """TissueSession with the app and URL options of this script. state_url: a raw state file served by the local
+    server, loaded instead of prepacing."""
+
+    def __init__(self, port, args, out, state_url=None):
         self.out, self.args = out, args
         self.chrome = r.Chrome(headless=args.headless)
         opts = {'n': args.n, 'dx': args.dx, 'D': args.D, 'zero': args.zero, 'bcl': args.bcl,
@@ -51,7 +84,9 @@ class Session(c.TissueSession):
                 'dt': args.dt, 'spf': args.spf}
         if args.geometry == '2d':
             opts['patch'] = 'corner'
-        self.chrome.call('Page.navigate', url=f'http://127.0.0.1:{port}/{APPS[args.geometry]}/index.html?'
+        if state_url:
+            opts['state'] = state_url
+        self.chrome.call('Page.navigate', url=f'http://127.0.0.1:{port}/{app_dir(args)}/index.html?'
                                               f'{urllib.parse.urlencode(opts)}')
         for _ in range(300):
             if self.chrome.eval("typeof window.tissue !== 'undefined'"):
@@ -62,7 +97,30 @@ class Session(c.TissueSession):
         self.config = self.chrome.eval('window.tissue.config')
         print(f'  WebGL renderer: {self.chrome.eval(r.WEBGL_RENDERER)}', flush=True)
         print(f'  config: {self.config}', flush=True)
-        self.wait_idle(8 * 3600, 'prepace')
+        self.wait_idle(8 * 3600, 'load state' if state_url else 'prepace')
+
+    def save_state(self, path, meta):
+        """Save the state the runs start from (after the prepace) as path (.npz: the textures + meta)."""
+        raw = os.path.join(self.out, 'steady_state.f32')
+        if os.path.exists(raw):
+            os.remove(raw)
+        self.chrome.eval("window.tissue.saveState('steady_state.f32')")
+        self.wait_idle(600, 'save state')
+        n, geo = self.args.n, self.args.geometry
+        shape = (len(TEXTURES), 1 if geo == '1d' else n, n, 4)
+        for _ in range(120):
+            if os.path.exists(raw) and os.path.getsize(raw) == 4 * int(np.prod(shape)):
+                break
+            time.sleep(0.5)
+        else:
+            raise RuntimeError(f'steady state not received ({raw})')
+        a = np.fromfile(raw, dtype=np.float32).reshape(shape)
+        meta = dict(meta, drug_block=self.config['drug_block'], textures=TEXTURES, shape=list(shape[1:]),
+                    app=app_dir(self.args), made=time.strftime('%Y-%m-%d %H:%M'))
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        np.savez_compressed(path, meta=np.array(json.dumps(meta)), **{k: a[i] for i, k in enumerate(TEXTURES)})
+        os.remove(raw)
+        print(f'  steady state saved: {os.path.relpath(path, ROOT)}', flush=True)
 
 
 def probes(meta):
@@ -142,21 +200,55 @@ def run_drug(key, drug_dict, port, args):
     os.makedirs(out, exist_ok=True)
     r.Handler.save_dir = out
     print(f'\n=== {tag}: {r.DRUGS[key]} ===', flush=True)
-    with open(os.path.join(ROOT, APPS[args.geometry], 'drug_data.js'), 'w') as f:
+    with open(os.path.join(ROOT, app_dir(args), 'drug_data.js'), 'w') as f:
         f.write('const drugData = ' + json.dumps(r.drug_data(drug_dict, key), indent=4) + ';')
+    spath = os.path.join(STATE_DIR, f'{tag}.npz')
+
+    def state_url():
+        """The saved steady state as a raw file served to the page, or None (prepace)."""
+        if args.no_state or not os.path.exists(spath):
+            return None
+        bad = state_mismatch(spath, args, key)
+        if bad:
+            print(f'  {os.path.relpath(spath, ROOT)} not used: different {bad}', flush=True)
+            return None
+        raw = os.path.join(out, 'steady_state_in.f32')
+        tex = read_state(spath)[0]
+        np.stack([tex[k] for k in TEXTURES]).astype(np.float32).tofile(raw)
+        print(f'  steady state from {os.path.relpath(spath, ROOT)} (no prepace)', flush=True)
+        return '/' + os.path.relpath(raw, ROOT).replace(os.sep, '/')
+
+    def new_session():
+        url = state_url()
+        s = Session(port, args, out, url)
+        if url is None and not os.path.exists(spath):
+            s.save_state(spath, state_meta(args, key))
+        return s
+
+    if args.state_only:                              # the steady state (and with --check-control one control beat)
+        if os.path.exists(spath) and not args.check_control:
+            print(f'  {os.path.relpath(spath, ROOT)} exists', flush=True)
+            return None
+        session = new_session()
+        try:
+            if args.check_control:
+                session.run([{'name': 'state_check', 'mult': [1.0] * 13}])
+        finally:
+            session.close()
+        return None
     session = None
     try:
         for attempt in range(3):
             try:
                 if not os.path.exists(os.path.join(out, 'control.json')):
-                    session = session or Session(port, args, out)
+                    session = session or new_session()
                     session.run([{'name': 'control', 'mult': [1.0] * 13, 'currents': True}])
                 meta, t, V, tI, I = load_run(out, 'control')
                 sets = vector_sets(args, meta, t, V, tI, I)
                 jobs = [{'name': n, 'mult': m} for n, m in all_runs(args, sets)
                         if not os.path.exists(os.path.join(out, n + '.json'))]
                 if jobs:
-                    session = session or Session(port, args, out)
+                    session = session or new_session()
                     for k in range(0, len(jobs), 13):
                         session.run(jobs[k:k + 13])
                         print(f'  {min(k + 13, len(jobs))}/{len(jobs)} runs saved', flush=True)
@@ -235,7 +327,8 @@ def write_report(res, path):
     L = [f"# {res['geometry'].upper()}: {res['drug']} (BCL {cfg['bcl']:g} ms, activation window, currents every 0.04 ms)", '',
          f"{geo}, dx = {10 * cfg['dx_cm']:.4f} mm ({cfg['n'] * cfg['dx_cm']:.0f} cm), D = {cfg['D']} cm^2/ms, "
          f"{cfg['zero_d_cells']} isolated stimulated cells per side at the {'left end' if res['geometry'] == '1d' else 'corner'}; "
-         f"prepace {cfg['prepace_time'] / 1000:g} s, {cfg['beats']} beats, beat {cfg['beats'] + 1}; A has {res['rows_A']} rows.", '',
+         f"prepace {cfg['prepace_time'] / 1000:g} s{' (saved steady state steady_states/' + os.path.basename(path)[:-3] + '.npz)' if cfg.get('state_file') else ''}, "
+         f"{cfg['beats']} beats, beat {cfg['beats'] + 1}; A has {res['rows_A']} rows.", '',
          f"Measured cell: activation {b['t_act_measured_ms']:.1f} ms after the stimulus, dV/dt_max {b['dvdt_max_measured']:.0f} mV/ms, "
          f"APD30/50/80/90 {', '.join(f'{b['apd_measured'][f]:.1f}' for f in (30, 50, 80, 90))} ms. 0D cell: activation "
          f"{b['t_act_0d_ms']:.1f} ms, APD90 {b['apd_0d'][90]:.1f} ms; max |Idiff| = {res['max_abs_Idiff_0d']:.1e}. "
@@ -274,6 +367,10 @@ def main():
     p.add_argument('--spf', type=int, default=None)
     p.add_argument('--tag', default='_L24')
     p.add_argument('--headless', action='store_true')
+    p.add_argument('--state-only', action='store_true', help='only make (and save) the steady state, no runs')
+    p.add_argument('--check-control', action='store_true', help='with --state-only: also one control beat (state_check)')
+    p.add_argument('--no-state', action='store_true', help='prepace even if a saved steady state exists')
+    p.add_argument('--app', default=None, help='app folder relative to sim/ (a copy, for runs in parallel)')
     args = p.parse_args()
     args.zero = args.zero or (4 if args.geometry == '1d' else 2)
     args.spf = args.spf or (2000 if args.geometry == '1d' else 200)

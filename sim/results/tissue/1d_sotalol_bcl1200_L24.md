@@ -1,6 +1,6 @@
 # 1D: Sotalol I (BCL 1200 ms, activation window, currents every 0.04 ms)
 
-cable of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 177.3 ms after the stimulus, dV/dt_max 312 mV/ms, APD30/50/80/90 251.7, 277.8, 297.9, 303.9 ms. 0D cell: activation 1.0 ms, APD90 304.4 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 

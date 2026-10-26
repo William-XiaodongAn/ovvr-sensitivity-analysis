@@ -189,6 +189,40 @@ var dvReader  = [ new RowReader( dvMax[0] ), new RowReader( dvMax[1] ) ] ;
 var curReader = [ 0, 1, 2, 3 ].map( (i) => new RowReader( cur[i] ) ) ;
 
 /*------------------------------------------------------------------------
+ * steady state: ?state=<file> loads a saved state instead of prepacing;
+ * tissue.saveState(name) posts the stored state as <name>. File layout:
+ * the textures vrnk, cssr, mhjx, dfff, rsxr in this order, each
+ * width x height x RGBA float32 (exact, so a loaded state is bit-identical)
+ *------------------------------------------------------------------------
+ */
+var state_file = url.get('state') ;
+function readTarget( target ){
+    var fb  = gl.createFramebuffer() ;
+    var buf = new Float32Array( 4*target.width*target.height ) ;
+    gl.bindFramebuffer( gl.READ_FRAMEBUFFER, fb ) ;
+    gl.framebufferTexture2D( gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0 ) ;
+    gl.readBuffer( gl.COLOR_ATTACHMENT0 ) ;
+    gl.readPixels( 0, 0, target.width, target.height, gl.RGBA, gl.FLOAT, buf ) ;
+    gl.bindFramebuffer( gl.READ_FRAMEBUFFER, null ) ;
+    gl.deleteFramebuffer( fb ) ;
+    return buf ;
+}
+async function saveState( name ){
+    var parts = NAMES.map( (k) => readTarget( p[k] ) ) ;
+    var all = new Float32Array( NAMES.length*parts[0].length ) ;
+    parts.forEach( (b, i) => all.set( b, i*b.length ) ) ;
+    await post( name, all.buffer ) ;
+}
+async function loadState( file ){
+    var res = await fetch( file ) ;
+    if ( !res.ok ) throw new Error( 'state file ' + file + ': HTTP ' + res.status ) ;
+    var all = new Float32Array( await res.arrayBuffer() ) ;
+    var n = 4*p[NAMES[0]].width*p[NAMES[0]].height ;
+    if ( all.length !== NAMES.length*n ) throw new Error( 'state file ' + file + ': ' + all.length + ' values, expected ' + NAMES.length*n ) ;
+    NAMES.forEach( (k, i) => p[k].updateData( all.slice( i*n, (i + 1)*n ) ) ) ;
+}
+
+/*------------------------------------------------------------------------
  * protocol
  *------------------------------------------------------------------------
  */
@@ -198,8 +232,14 @@ var tissue = {
                beats : beats, record_pre : record_pre, record_post : record_post, dt : dt,
                time_step : time_step, record_every : record_every, record_interval : record_every*time_step,
                n_samples : n_samples, current_cells : current_cells, drug_block : drug_block,
-               drug_name : drugData['drug_name'] },
+               drug_name : drugData['drug_name'], state_file : state_file || null },
     run : function( list ){ list.forEach( (r) => this.queue.push( r ) ) ; return this.queue.length ; },
+    saveState : function( name ){                   // call when idle (after the prepace or the state load)
+        phase = 'saving' ;
+        tissue.status = 'saving state' ;
+        saveState( name ).then( () => { phase = 'idle' ; tissue.status = 'idle' ; },
+                                (e) => { tissue.error = String( e ) ; } ) ;
+    },
 } ;
 window.tissue = tissue ;
 
@@ -324,7 +364,14 @@ function frame(){
 
 init.forEach( (sv) => sv.render() ) ;
 applyMultipliers( [ 1,1,1,1,1,1,1,1,1,1,1,1,1 ] ) ;
-tissue.status = 'prepace' ;
+if ( state_file ){
+    phase = 'loading' ;
+    tissue.status = 'loading state' ;
+    loadState( state_file ).then( () => { phase = 'idle' ; tissue.status = 'idle' ; },
+                                  (e) => { tissue.error = String( e ) ; phase = 'error' ; tissue.status = 'error' ; } ) ;
+}else{
+    tissue.status = 'prepace' ;
+}
 console.log( 'tissue: ' + JSON.stringify( tissue.config ) ) ;
 requestAnimationFrame( frame ) ;
 } ) ;
