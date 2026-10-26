@@ -29,6 +29,7 @@ paper/                       LaTeX draft; make_figures.py writes figures/ and ta
   webgl_screenshots/           demo copies of the apps with a display, and the screenshots of Fig. 3
 report/                      make_tissue_page.py: HTML progress page (tables, index-vs-BCL charts, spiral figures)
 pipelines/run_all.sh         every run of the paper, then figures, paper and page
+pipelines/sync_overleaf.sh   copy the paper into a local clone of the Overleaf project and push it
 ```
 
 ## Requirements
