@@ -114,14 +114,14 @@ def find_chrome():
 
 
 class Chrome:
-    def __init__(self, headless=False):
+    def __init__(self, headless=False, window_size=(1100, 650)):
         self.port = free_port()
         self.profile = tempfile.mkdtemp(prefix='tnnp_chrome_')
         args = [find_chrome(), f'--remote-debugging-port={self.port}', f'--user-data-dir={self.profile}',
                 '--no-first-run', '--no-default-browser-check', '--disable-extensions',
                 '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
                 '--disable-backgrounding-occluded-windows', '--ignore-gpu-blocklist',
-                '--window-size=1100,650', 'about:blank']
+                f'--window-size={window_size[0]},{window_size[1]}', 'about:blank']
         if headless:
             args.insert(1, '--headless=new')
         self.proc = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -160,6 +160,16 @@ class Chrome:
     def eval(self, expression):
         result = self.call('Runtime.evaluate', expression=expression, returnByValue=True)
         return result.get('result', {}).get('value')
+
+    def window_open(self):
+        """Is a page of this browser still open (the user has not closed the window)?"""
+        if self.proc.poll() is not None:
+            return False
+        try:
+            targets = json.load(urllib.request.urlopen(f'http://127.0.0.1:{self.port}/json', timeout=5))
+        except Exception:                                  # noqa: BLE001 - the browser is gone
+            return False
+        return any(t.get('type') == 'page' for t in targets)
 
     def close(self):
         try:

@@ -79,7 +79,7 @@ class Session(c.TissueSession):
 
     def __init__(self, port, args, out, state_url=None):
         self.out, self.args = out, args
-        self.chrome = r.Chrome(headless=args.headless)
+        self.chrome = r.Chrome(headless=args.headless, window_size=(1450, 1000) if args.view else (1100, 650))
         opts = {'n': args.n, 'dx': args.dx, 'D': args.D, 'zero': args.zero, 'bcl': args.bcl,
                 'prepace': int(round(args.prepace)), 'beats': args.beats, 'pre': 100, 'post': args.post,
                 'dt': args.dt, 'spf': args.spf}
@@ -268,6 +268,9 @@ def run_drug(key, drug_dict, port, args):
                     raise RuntimeError(f'stimulated cell never fired (frozen page) in {bad}, files removed')
                 break
             except Exception as e:                       # noqa: BLE001 - restart Chrome and redo what is missing
+                if args.view and not args.headless and session is not None and not session.chrome.window_open():
+                    print('  the window was closed: stopped (finished runs are kept; the same command continues)', flush=True)
+                    raise SystemExit(1) from None
                 print(f'  {type(e).__name__}: {e}; restarting the browser', flush=True)
                 if session is not None:
                     try:
@@ -277,10 +280,29 @@ def run_drug(key, drug_dict, port, args):
                 session = None
                 if attempt == 2:
                     raise
+        res = analyse(key, out, sets, args, tag)
+        if args.view and not args.headless and session is not None:
+            session.chrome.eval(f'window.tissue.showResult({json.dumps(result_text(res, tag))})')
+            print('  the results are shown in the Chrome window; close it to finish', flush=True)
+            while session.chrome.window_open():
+                time.sleep(1)
     finally:
         if session is not None:
             session.close()
-    return analyse(key, out, sets, args, tag)
+    return res
+
+
+def result_text(res, tag):
+    """Insensitive spaces and indices (delta = 0.25) for the view window."""
+    sp = res['spaces']
+    sets = ([('0d', '0D')] if '0d' in sp else []) + [('own', res['geometry'].upper())]
+    L = [f'Results (also in results/tissue/{tag}.md)', '']
+    for n, lab in sets:
+        L.append(f"  {lab}: insensitive directions S (max H < 0.25) = {sp[n]['0.25']['S']}")
+    L += ['', '  index      ' + ''.join(f'{lab:>7s}' for _, lab in sets)]
+    for k, p in enumerate(c.PARAMS):
+        L.append(f'  {p:10s} ' + ''.join(f"{sp[n]['0.25']['index'][k]:7.2f}" for n, _ in sets))
+    return '\n'.join(L)
 
 
 def analyse(key, out, sets, args, tag):

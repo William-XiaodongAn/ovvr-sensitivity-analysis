@@ -340,6 +340,7 @@ async function finishJob(){
         tissue.error = String( e ) ;
     }
     tissue.n_done += 1 ;
+    finished.push( r.name ) ;
     job = null ;
     phase = 'idle' ;
     tissue.status = 'idle' ;
@@ -393,22 +394,50 @@ function frame(){
  *------------------------------------------------------------------------
  */
 var view = url.has('view') ;
-var disp = null, plot = null, viewText = null, view_t = 0 ;
+var disp = null, plot = null, viewSteps = null, viewNow = null, viewResult = null, view_t = 0 ;
+var finished = [], result_text = null ;             // names of the finished runs; the results (set by Python)
+tissue.showResult = function( text ){ result_text = text ; } ;
+function el( tag, css, parent ){
+    var e = document.createElement( tag ) ;
+    Object.assign( e.style, css || {} ) ;
+    ( parent || document.body ).appendChild( e ) ;
+    return e ;
+}
 if ( view ){
-    document.body.style.margin = '8px' ;
+    document.body.style.margin = '10px' ;
     document.body.style.fontFamily = 'sans-serif' ;
-    var row = document.createElement('div') ;
-    row.style.display = 'flex' ; row.style.gap = '10px' ;
+    el( 'div', { fontSize : '17px', fontWeight : 'bold', marginBottom : '6px' } ).textContent =
+        drugData['drug_name'] + '   BCL ' + bcl + ' ms   paced 2D tissue' ;
+    var row = el( 'div', { display : 'flex', gap : '20px' } ) ;
+    var box = el( 'div', { position : 'relative', width : '512px', height : '512px', flex : 'none' }, row ) ;
     var c1 = document.createElement('canvas') ;
-    c1.width = 512 ; c1.height = 512 ;
-    var col = document.createElement('div') ;
+    c1.width = 512 ; c1.height = 512 ; c1.style.display = 'block' ;
+    box.appendChild( c1 ) ;
+    var ov = document.createElement('canvas') ;      // marks: stimulated 0D patch (blue), measured cell (red)
+    ov.width = 512 ; ov.height = 512 ;
+    Object.assign( ov.style, { position : 'absolute', left : '0', top : '0', pointerEvents : 'none' } ) ;
+    box.appendChild( ov ) ;
+    var g = ov.getContext('2d') ;
+    var px = (x, y) => [ x/N*512, 512 - y/N*512 ] ;  // texture cell -> canvas pixel (texture row 0 at the bottom)
+    var q0 = corner ? px( 0, n0d ) : px( cx - n0d/2, cy + n0d/2 ) ;
+    g.strokeStyle = '#1f4fd0' ; g.lineWidth = 3 ; g.strokeRect( q0[0], q0[1], Math.max( 6, n0d/N*512 ), Math.max( 6, n0d/N*512 ) ) ;
+    var qm = px( cx + 0.5, cy + 0.5 ) ;
+    g.strokeStyle = '#d0281a' ; g.lineWidth = 2 ; g.beginPath() ; g.arc( qm[0], qm[1], 7, 0, 2*Math.PI ) ; g.stroke() ;
+    g.font = '13px sans-serif' ; g.fillStyle = '#fff' ;
+    g.fillText( 'measured cell (centre)', qm[0] + 10, qm[1] - 8 ) ;
+    g.fillText( n0d + ' x ' + n0d + ' isolated 0D cells (stimulated)', 12, corner ? 498 : q0[1] - 8 ) ;
+    var right = el( 'div', {}, row ) ;
     var c2 = document.createElement('canvas') ;
-    c2.width = 520 ; c2.height = 260 ; c2.style.display = 'block' ;
-    viewText = document.createElement('div') ;
-    viewText.style.fontSize = '14px' ; viewText.style.marginTop = '6px' ; viewText.style.whiteSpace = 'pre' ;
-    col.appendChild( c2 ) ; col.appendChild( viewText ) ;
-    row.appendChild( c1 ) ; row.appendChild( col ) ;
-    document.body.appendChild( row ) ;
+    c2.width = 560 ; c2.height = 240 ; c2.style.display = 'block' ;
+    right.appendChild( c2 ) ;
+    el( 'div', { fontSize : '13px', marginTop : '4px' }, right ).textContent =
+        'red: measured cell (centre)     blue: 0D cell (stimulated corner)' ;
+    viewSteps = el( 'div', { fontSize : '14px', whiteSpace : 'pre', lineHeight : '1.55', marginTop : '10px' }, right ) ;
+    viewNow = el( 'div', { fontSize : '14px', whiteSpace : 'pre', marginTop : '8px' } ) ;
+    viewResult = el( 'div', { fontSize : '13px', whiteSpace : 'pre', fontFamily : 'Consolas, monospace', marginTop : '8px' } ) ;
+    el( 'div', { fontSize : '12px', color : '#555', marginTop : '8px' } ).textContent =
+        'map: the 2D tissue, ' + N + ' x ' + N + ' cells (' + (N*dx).toFixed(0) + ' x ' + (N*dx).toFixed(0)
+        + ' cm); V from -90 mV (blue) to 10 mV (red)' ;
     disp = new ComputeGL.Plot2D( { target : f.vrnk, prevTarget : s.vrnk, colormap : 'rainbowHotSpring', canvas : c1,
                                    minValue : -90, maxValue : 10, tipt : false, probeVisible : false, unit : 'mv' } ) ;
     disp.initialize() ;
@@ -424,13 +453,50 @@ function viewStep(){                                // after every solver step
     view_t += time_step ;
     if ( step % 25 === 0 ) plot.update( view_t ) ;
 }
+var STEPS = [                                       // [kind of run, title, what it does]
+    [ 'state',   'Steady state',   '' ],
+    [ 'control', 'Control',        'no perturbation; the currents of beat ' + ( beats + 1 ) + ' give the 13 singular directions' ],
+    [ 'own',     '2D directions',  'own_v0 ... own_v12, eps = -0.5 and +0.5 (26 runs); H at the measured cell' ],
+    [ 'result',  'Analysis',       'Python: H of every run, insensitive space S, index; results/tissue/*.md' ] ] ;
+function kindOf( name ){ return name === 'control' ? 'control' : ( /^(own|0d)_/.exec( name || '' ) || [ '', '' ] )[1] ; }
+function stepNow(){                                 // index in STEPS of what the page is doing now
+    if ( result_text ) return STEPS.length ;
+    if ( phase === 'loading' || phase === 'prepace' ) return 0 ;
+    var k = job ? kindOf( job.name ) : ( finished.length ? kindOf( finished[finished.length - 1] ) : 'control' ) ;
+    var i = STEPS.findIndex( (s) => s[0] === k ) ;
+    if ( !job && i === STEPS.length - 2 && finished.filter( (n) => kindOf(n) === k ).length >= 26 ) i += 1 ;
+    return i ;
+}
+function runMeaning( name ){                        // what a run name means
+    var m = /^(own|0d)_v(\d+)_eps([+-][\d.]+)$/.exec( name || '' ) ;
+    if ( name === 'control' ) return 'control: the unperturbed model' ;
+    if ( !m ) return name || '' ;
+    return name + ':  conductances c_k x (1 ' + m[3][0] + ' ' + m[3].slice(1) + ' v' + m[2] + '_k), v' + m[2] + ' = '
+        + ( m[1] === 'own' ? '2D-tissue' : '0D' ) + ' direction ' + m[2] ;
+}
 function viewRender(){                              // once per frame
     disp.render() ;
     plot.render() ;
-    viewText.textContent = drugData['drug_name'] + '   BCL ' + bcl + ' ms\n' + tissue.status
-        + ( phase === 'run' ? '   beat ' + Math.min( beats + 1, Math.floor( step/period_steps ) + 1 ) + ' of ' + ( beats + 1 ) : '' )
-        + ( state_file ? '\nsteady state: ' + state_file : '' )
-        + '\nred: measured cell (centre)\nblue: 0D cell (stimulated corner)' ;
+    var now = stepNow() ;
+    viewSteps.textContent = STEPS.map( (s, i) => {
+        var mark = i < now ? '✓' : ( i === now ? '▶' : ' ' ) ;
+        var info = s[2] ;
+        if ( s[0] === 'state' ) info = state_file ? 'loaded from steady_states/' + state_file.split('/').pop().replace( '.f32', '.npz' )
+                                                   + ' (no prepacing)'
+                                                 : phase === 'prepace' ? 'prepacing ' + prepace_time/1000 + ' s at BCL ' + bcl + ' ms:  '
+                                                                         + Math.floor( step*time_step/1000 ) + ' s done'
+                                                                       : 'prepaced ' + prepace_time/1000 + ' s at BCL ' + bcl + ' ms' ;
+        if ( s[0] === 'own' ) info = finished.filter( (n) => kindOf(n) === s[0] ).length + ' of 26 done.   ' + info ;
+        return mark + '  ' + ( i + 1 ) + '. ' + s[1] + '\n       ' + info ;
+    } ).join( '\n' ) ;
+    viewNow.textContent = ( phase === 'run' && !result_text )
+        ? 'Now: ' + runMeaning( job && job.name ) + '\n       beat ' + Math.min( beats + 1, Math.floor( step/period_steps ) + 1 )
+          + ' of ' + ( beats + 1 ) + '  (every run starts from the steady state, paces ' + beats + ' beats, records beat ' + ( beats + 1 ) + ')'
+        : 'Now: ' + ( result_text ? 'finished; close this window to end'
+                    : phase === 'idle' ? ( now === STEPS.length - 1 ? 'Python is computing H and the index'
+                                                                     : 'waiting for the next runs from Python' )
+                    : tissue.status ) ;
+    viewResult.textContent = result_text || '' ;
 }
 
 init.forEach( (sv) => sv.render() ) ;
