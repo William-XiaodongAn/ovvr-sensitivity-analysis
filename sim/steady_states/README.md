@@ -11,8 +11,9 @@ The state every run starts from: the TP06 model with the drug, paced for 1000 s 
 - Drugs: `none`, `cisapride` (c_Kr = 0.5), `sotalol`, `mexiletine`, `chlorpromazine`, `terfenadine` (IC50 and Hill of
   Passini et al. 2017 at 4 × EFTPC_max). BCL 500–1200 ms in steps of 100 (1D), 1000 ms (2D, spiral).
 - Numerics: dt = 0.02 ms, D = 0.001 cm²/ms, 1 ms stimuli. `meta` in each file lists drug, BCL, numerics and block factors.
-- `run_tissue.py` loads the matching file instead of prepacing (`--no-state` prepaces anyway); a new tag, drug or
-  BCL saves a new file. A loaded state gives bit-identical runs.
+- `run_tissue.py` loads the matching file (its own tag, else `_L24` with the same drug, BCL and numerics) instead of
+  prepacing (`--no-state` prepaces anyway); otherwise it prepaces and saves `<tag>.npz`. A loaded state gives
+  bit-identical runs.
 
 Read a state:
 

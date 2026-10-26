@@ -202,20 +202,28 @@ def run_drug(key, drug_dict, port, args):
     print(f'\n=== {tag}: {r.DRUGS[key]} ===', flush=True)
     with open(os.path.join(ROOT, app_dir(args), 'drug_data.js'), 'w') as f:
         f.write('const drugData = ' + json.dumps(r.drug_data(drug_dict, key), indent=4) + ';')
-    spath = os.path.join(STATE_DIR, f'{tag}.npz')
+    # steady state: this tag's file, else the paper's (_L24) if drug, BCL and numerics are the same
+    spath = os.path.join(STATE_DIR, f'{tag}.npz')    # where a new one is saved
+    candidates = [os.path.join(STATE_DIR, f'{args.geometry}_{key}_bcl{args.bcl:g}{t}.npz') for t in dict.fromkeys([args.tag, '_L24'])]
+
+    def find_state():
+        for f in candidates:
+            if os.path.exists(f):
+                bad = state_mismatch(f, args, key)
+                if not bad:
+                    return f
+                print(f'  {os.path.relpath(f, ROOT)} not used: different {bad}', flush=True)
+        return None
 
     def state_url():
         """The saved steady state as a raw file served to the page, or None (prepace)."""
-        if args.no_state or not os.path.exists(spath):
+        f = None if args.no_state else find_state()
+        if f is None:
             return None
-        bad = state_mismatch(spath, args, key)
-        if bad:
-            print(f'  {os.path.relpath(spath, ROOT)} not used: different {bad}', flush=True)
-            return None
-        raw = os.path.join(out, 'steady_state_in.f32')
-        tex = read_state(spath)[0]
+        raw = os.path.join(out, os.path.basename(f)[:-4] + '.f32')
+        tex = read_state(f)[0]
         np.stack([tex[k] for k in TEXTURES]).astype(np.float32).tofile(raw)
-        print(f'  steady state from {os.path.relpath(spath, ROOT)} (no prepace)', flush=True)
+        print(f'  steady state from {os.path.relpath(f, ROOT)} (no prepace)', flush=True)
         return '/' + os.path.relpath(raw, ROOT).replace(os.sep, '/')
 
     def new_session():
@@ -226,8 +234,8 @@ def run_drug(key, drug_dict, port, args):
         return s
 
     if args.state_only:                              # the steady state (and with --check-control one control beat)
-        if os.path.exists(spath) and not args.check_control:
-            print(f'  {os.path.relpath(spath, ROOT)} exists', flush=True)
+        if find_state() is not None and not args.check_control:
+            print(f'  {os.path.relpath(find_state(), ROOT)} exists', flush=True)
             return None
         session = new_session()
         try:
@@ -327,7 +335,7 @@ def write_report(res, path):
     L = [f"# {res['geometry'].upper()}: {res['drug']} (BCL {cfg['bcl']:g} ms, activation window, currents every 0.04 ms)", '',
          f"{geo}, dx = {10 * cfg['dx_cm']:.4f} mm ({cfg['n'] * cfg['dx_cm']:.0f} cm), D = {cfg['D']} cm^2/ms, "
          f"{cfg['zero_d_cells']} isolated stimulated cells per side at the {'left end' if res['geometry'] == '1d' else 'corner'}; "
-         f"prepace {cfg['prepace_time'] / 1000:g} s{' (saved steady state steady_states/' + os.path.basename(path)[:-3] + '.npz)' if cfg.get('state_file') else ''}, "
+         f"prepace {cfg['prepace_time'] / 1000:g} s{' (saved steady state steady_states/' + os.path.basename(cfg['state_file'])[:-4] + '.npz)' if cfg.get('state_file') else ''}, "
          f"{cfg['beats']} beats, beat {cfg['beats'] + 1}; A has {res['rows_A']} rows.", '',
          f"Measured cell: activation {b['t_act_measured_ms']:.1f} ms after the stimulus, dV/dt_max {b['dvdt_max_measured']:.0f} mV/ms, "
          f"APD30/50/80/90 {', '.join(f'{b['apd_measured'][f]:.1f}' for f in (30, 50, 80, 90))} ms. 0D cell: activation "
