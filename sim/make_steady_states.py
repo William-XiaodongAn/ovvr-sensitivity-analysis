@@ -6,6 +6,7 @@
 
 Each worker drives its own copy of the app (sim/_work/w<k>/), so the drug files of parallel runs do not collide.
 States that exist are skipped (with --check they are loaded and checked); a crashed run is retried.
+Simulations sharing the GPU are not bit-reproducible (differences ~0.001 mV); --workers 1 gives bit-exact states.
 """
 import argparse
 import os
