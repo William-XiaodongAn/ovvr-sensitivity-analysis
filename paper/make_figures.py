@@ -350,16 +350,17 @@ def table_bcl():
 # ---------------------------------------------------------------------------
 # Fig. 4: identifiability against the pacing rate (0D and 1D)
 # ---------------------------------------------------------------------------
-BCLS = [500, 600, 700, 800, 900, 1000, 1100, 1200]
+BCLS = [500, 600, 700, 800, 900, 1000, 1100, 1200]           # the index tables
+BCLS_FINE = list(range(500, 1201, 25))                         # Fig. 4
 BCL_DRUGS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'),
              ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
 C_CELL, C_TISSUE = '#2a78d6', '#eb6834'
 
 
-def bcl_series(drug, k):
-    """Index of parameter k at every BCL: (single cell, middle of the 1D tissue), None where not run."""
+def bcl_series(drug, k, bcls=BCLS_FINE):
+    """Index of parameter k at every BCL: (single cell, middle of the 1D tissue), NaN where not run."""
     c, t = [], []
-    for b in BCLS:
+    for b in bcls:
         f = os.path.join(TISSUE, f'1d_{drug}_bcl{b}_L24.json')
         if os.path.exists(f):
             sp = json.load(open(f))['spaces']
@@ -369,31 +370,65 @@ def bcl_series(drug, k):
     return np.array(c), np.array(t)
 
 
+def bcl_restitution(drug):
+    """APD90 of the single cell and of the 1D tissue and the 1D conduction velocity at every BCL (NaN where not run),
+    from results/bcl_scan/<drug>.csv (sim/bcl_summary.py)."""
+    import csv
+    apd0, apd1, cv = (np.full(len(BCLS_FINE), np.nan) for _ in range(3))
+    f = os.path.join(ROOT, 'results', 'bcl_scan', f'{drug}.csv')
+    if os.path.exists(f):
+        for row in csv.DictReader(open(f)):
+            b = int(row['bcl_ms'])
+            if b not in BCLS_FINE:
+                continue
+            i = BCLS_FINE.index(b)
+            if row['level'] == '0D':
+                apd0[i] = float(row['apd90_ms'])
+            else:
+                apd1[i] = float(row['apd90_ms'])
+                cv[i] = float(row['cv_cm_per_s']) if row['cv_cm_per_s'] else np.nan
+    return apd0, apd1, cv
+
+
 def fig_bcl():
-    rows = [(8, LATEX_NAMES[8]), (7, LATEX_NAMES[7])]                  # I_K1, I_NaCa
-    fig, axs = plt.subplots(len(rows), len(BCL_DRUGS), figsize=(7.0, 3.0), sharex=True, sharey=True)
-    fig.subplots_adjust(left=0.07, right=0.975, top=0.83, bottom=0.14, wspace=0.12, hspace=0.28)
-    for r_, (k, nm) in enumerate(rows):
-        for c_, (drug, name) in enumerate(BCL_DRUGS):
+    """APD90, conduction velocity and the indices of g_K1 and g_NaCa against the BCL, one column per condition."""
+    x = np.array(BCLS_FINE)
+    half = (BCLS_FINE[1] - BCLS_FINE[0]) / 2
+    fig, axs = plt.subplots(4, len(BCL_DRUGS), figsize=(6.69, 5.0), sharex=True, sharey='row')
+    fig.subplots_adjust(left=0.085, right=0.985, top=0.9, bottom=0.08, wspace=0.12, hspace=0.18)
+
+    def line(ax, y, col, lab, ls='-'):
+        ok = np.isfinite(y)                                  # BCLs not run yet are left out
+        ax.plot(x[ok], y[ok], marker='o', ls=ls, color=col, ms=2, lw=1.1, label=lab)
+
+    for c_, (drug, name) in enumerate(BCL_DRUGS):
+        k1c, k1t = bcl_series(drug, 8)
+        window = [b for b, a, z in zip(BCLS_FINE, k1c, k1t) if z >= 0.5 > a]    # I_K1 seen in tissue, not in the cell
+        apd0, apd1, cv = bcl_restitution(drug)
+        panels = [(apd0, apd1, r'APD$_{90}$ (ms)'), (None, cv, 'CV (cm/s)'),
+                  (*bcl_series(drug, 8), r'$I_\mathrm{K1}$ index'), (*bcl_series(drug, 7), r'$I_\mathrm{NaCa}$ index')]
+        for r_, (yc, yt, lab) in enumerate(panels):
             ax = axs[r_, c_]
-            cell, tis = bcl_series(drug, k)
-            for b, a, z in zip(BCLS, cell, tis):
-                if z >= 0.5 > a:
-                    ax.axvspan(max(BCLS[0], b - 50), min(BCLS[-1], b + 50), color=C_TISSUE, alpha=0.12, lw=0)
-            ax.plot(BCLS, cell, 'o-', color=C_CELL, ms=3, lw=1.2, label='single cell (0D)')
-            ax.plot(BCLS, tis, 'o-', color=C_TISSUE, ms=3, lw=1.2, label='1D tissue')
-            ax.set_ylim(0, 1.02); ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200])
+            for b in window:
+                ax.axvspan(max(BCLS_FINE[0], b - half), min(BCLS_FINE[-1], b + half), color=C_TISSUE, alpha=0.12, lw=0)
+            if yc is not None:
+                line(ax, yc, C_CELL, 'single cell (0D)')
+            line(ax, yt, C_TISSUE, '1D tissue', ls='--' if r_ == 0 else '-')
+            if r_ >= 2:
+                ax.set_ylim(0, 1.02)
+            ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200])
             ax.grid(axis='y', color='0.9', lw=0.5)
+            ax.tick_params(labelsize=8)
             if r_ == 0:
                 ax.set_title(name, fontsize=8)
             if c_ == 0:
-                ax.set_ylabel(f'{nm} index')
-            if r_ == len(rows) - 1:
-                ax.set_xlabel('BCL (ms)')
+                ax.set_ylabel(lab, fontsize=8)
+            if r_ == 3:
+                ax.set_xlabel('BCL (ms)', fontsize=8)
     from matplotlib.patches import Patch
-    h, l = axs[0, 0].get_legend_handles_labels()
-    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'index $\geq$ 0.5 in the 1D tissue, $<$ 0.5 in the single cell')
-    fig.legend(h, l, loc='upper center', ncol=3, fontsize=7, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
+    h, l = axs[2, 0].get_legend_handles_labels()
+    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'$\iota_\mathrm{K1} \geq$ 0.5 in the 1D tissue, $<$ 0.5 in the single cell')
+    fig.legend(h, l, loc='upper center', ncol=3, fontsize=8, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
     fig.savefig(os.path.join(FIG, 'fig_bcl.pdf'))
     plt.close(fig)
 
@@ -403,8 +438,8 @@ def bcl_thresholds():
     out = {}
     for drug, _ in BCL_DRUGS:
         cell, tis = bcl_series(drug, 8)
-        out[drug] = (max([b for b, v in zip(BCLS, cell) if v >= 0.5], default=None),
-                     max([b for b, v in zip(BCLS, tis) if v >= 0.5], default=None))
+        out[drug] = (max([b for b, v in zip(BCLS_FINE, cell) if v >= 0.5], default=None),
+                     max([b for b, v in zip(BCLS_FINE, tis) if v >= 0.5], default=None))
     return out
 
 

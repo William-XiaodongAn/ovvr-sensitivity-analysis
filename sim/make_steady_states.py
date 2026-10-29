@@ -1,12 +1,15 @@
-"""Make the steady states of the paper (steady_states/<tag>.npz) with several browsers in parallel.
+"""Make the steady states of the paper (steady_states/<tag>.npz) with several browsers in parallel, or with --full
+the whole 0D/1D analysis (run_tissue.py: steady state, control, 52 perturbation runs, results/tissue/<tag>.json).
 
     python make_steady_states.py                                    # 1D tissue: 6 conditions x BCL 500-1200
     python make_steady_states.py --geometry 2d --bcls 1000 --workers 3
     python make_steady_states.py --check                            # also one control beat each (data/tissue/<tag>/state_check*)
+    python make_steady_states.py --full --bcls 525,550,575 --workers 12   # whole analysis at these BCLs
 
 Each worker drives its own copy of the app (sim/_work/w<k>/), so the drug files of parallel runs do not collide.
-States that exist are skipped (with --check they are loaded and checked); a crashed run is retried.
-Simulations sharing the GPU are not bit-reproducible (differences ~0.001 mV); --workers 1 gives bit-exact states.
+What exists is skipped (the state, or with --full the result; with --check the states are loaded and checked); a
+crashed run is retried. Simulations sharing the GPU are not bit-reproducible (differences ~0.001 mV); --workers 1
+gives bit-exact results.
 """
 import argparse
 import os
@@ -30,10 +33,15 @@ def main():
     p.add_argument('--tag', default='_L24')
     p.add_argument('--workers', type=int, default=6)
     p.add_argument('--check', action='store_true')
+    p.add_argument('--full', action='store_true', help='the whole analysis, not only the steady state')
     a = p.parse_args()
-    jobs = [(d, b) for d in a.drugs.split(',') for b in a.bcls.split(',')
-            if a.check or not os.path.exists(os.path.join(HERE, 'steady_states', f'{a.geometry}_{d}_bcl{b}{a.tag}.npz'))]
-    print(f'{len(jobs)} steady states to make, {a.workers} at a time', flush=True)
+
+    def done(d, b):
+        if a.full:
+            return os.path.exists(os.path.join(HERE, 'results', 'tissue', f'{a.geometry}_{d}_bcl{b}{a.tag}.json'))
+        return not a.check and os.path.exists(os.path.join(HERE, 'steady_states', f'{a.geometry}_{d}_bcl{b}{a.tag}.npz'))
+    jobs = [(d, b) for b in a.bcls.split(',') for d in a.drugs.split(',') if not done(d, b)]
+    print(f"{len(jobs)} {'analyses' if a.full else 'steady states'} to make, {a.workers} at a time", flush=True)
     app = APPS[a.geometry]
     free = queue.Queue()
     for k in range(min(a.workers, len(jobs))):
@@ -48,8 +56,8 @@ def main():
         try:
             log = os.path.join(HERE, '_work', f'{a.geometry}_{d}_bcl{b}{a.tag}.log')
             cmd = [sys.executable, '-B', 'run_tissue.py', '--geometry', a.geometry, '--drugs', d, '--bcl', b,
-                   '--tag', a.tag, '--state-only', '--headless', '--app', f'_work/w{k}/{app}']
-            cmd += ['--check-control'] if a.check else []
+                   '--tag', a.tag, '--headless', '--app', f'_work/w{k}/{app}']
+            cmd += [] if a.full else ['--state-only'] + (['--check-control'] if a.check else [])
             for _ in range(4):                       # the local Python crashes now and then: retry
                 with open(log, 'a') as f:
                     rc = subprocess.run(cmd, cwd=HERE, stdout=f, stderr=subprocess.STDOUT).returncode
