@@ -371,34 +371,17 @@ Threshold & $\delta$ & 0.25 \\
 \section{Results}
 %==========================================================================
 \subsection{Single cell}
-Table~\ref{tab:index} lists the identifiability index of every parameter in the single cell and the 1D tissue. Without
-drug and with cisapride our 0D indices are those of Table~IV of Ref.~\onlinecite{jaeger2019detecting} (all within
-0.01). Without drug
+Table~\ref{tab:bcl_none} lists the identifiability index of every parameter in the single cell and the 1D tissue
+without drug at every BCL, and Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}) the
+same for the five drugs. At BCL 1000~ms, without drug and with cisapride, our 0D indices are those of Table~IV of
+Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
 the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
 
-\begin{table*}[htbp]
-\centering
-\caption{Identifiability index $\iota_k$ ($\delta = 0.25$, BCL 1000~ms) of the single cell (0D) and the middle of
-the 24~cm 1D tissue (1D), each with its own singular directions. The 1D values are shaded by their change from 0D, red
-for higher and blue for lower, light to dark for 0.01--0.04, 0.05--0.14 and 0.15 or more. The paced 2D tissue agrees
-with the 1D tissue within 0.02 and is not shown.}
-\label{tab:index}
-\vspace{0.5em}
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccccccccccc}
-\toprule
- & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Sotalol} & \multicolumn{2}{c}{Mexiletine}
- & \multicolumn{2}{c}{\shortstack{Chlor-\\promazine}} & \multicolumn{2}{c}{Terfenadine} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
-\textbf{Parameter} & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D & 0D & 1D \\
-\midrule
-\input{tables/index_main.tex}
-\end{tabular}
-\end{table*}
+\input{tables/index_bcl_none.tex}
 
 
 \subsection{1D tissue}
-In the 1D tissue (Table~\ref{tab:index}) the conductances that are identifiable in the single cell remain identifiable,
+In the 1D tissue at BCL 1000~ms (Table~\ref{tab:bcl_none}) the conductances that are identifiable in the single cell remain identifiable,
 but the indices shift. Without drug $\iota_\mathrm{Na}$ drops from 1.00 to 0.92 and $\iota_\mathrm{to}$ from 0.95 to
 0.85, while $\iota_\mathrm{K1}$ and $\iota_\mathrm{NaCa}$ rise from 0.16 and 0.18 to 0.27 and 0.26. The diffusion
 coefficient has an index of about 0.4: the direction dominated by $D$ ($\bm{v}_1$, with components 0.92 for $D$ and
@@ -455,7 +438,7 @@ wavelength depends directly on the conduction velocity.
 \centering
 \caption{Identifiability index of the paced 2D tissue ($\delta = 0.25$) and of the spiral wave ($\delta_{2D} = 0.15$,
 $x = 5\%$), both along the 13 singular directions of the paced 2D tissue. Spiral values are shaded by their change from the
-paced 2D tissue, as in Table~\ref{tab:index}.}
+paced 2D tissue, as in Table~\ref{tab:bcl_none}.}
 \label{tab:spiral}
 \vspace{0.5em}
 \setlength{\tabcolsep}{3pt}
@@ -499,6 +482,19 @@ conduction.
 
 \section*{Acknowledgments}
 \todo{Grants.}
+
+\appendix
+\section{Identifiability index at every BCL with the drugs}
+\label{app:bcl}
+Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} give the indices of Table~\ref{tab:bcl_none} for the five
+drugs.
+
+\input{tables/index_bcl_cisapride.tex}
+\input{tables/index_bcl_sotalol.tex}
+\input{tables/index_bcl_mexiletine.tex}
+\input{tables/index_bcl_chlorpromazine.tex}
+\input{tables/index_bcl_terfenadine.tex}
+\clearpage                               % the appendix tables before the references
 
 \bibliographystyle{apsrev4-2}
 \bibliography{refs}

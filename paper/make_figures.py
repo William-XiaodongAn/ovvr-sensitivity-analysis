@@ -305,23 +305,46 @@ def shade(v, base):
     return '\\cellcolor{' + ('up' if d > 0 else 'dn') + f'{level}}}{v:.2f}'
 
 
-def table_main():
-    """Identifiability index of the single cell (0D) and the 1D tissue (1D) for every condition ('--' if not run);
-    1D shaded by its change from 0D."""
-    def spaces(name, part):
-        f = os.path.join(TISSUE, f'{name}.json')
-        return json.load(open(f))['spaces'][part]['0.25']['index'] if os.path.exists(f) else None
+def table_bcl():
+    """One table per condition: identifiability index of the single cell (0D) and the 1D tissue (1D) at every BCL
+    ('--' if not run), 1D shaded by its change from 0D. tables/index_bcl_<condition>.tex holds the whole table
+    (no drug in the Results, the drugs in the appendix)."""
+    def spaces(c, b):
+        f = os.path.join(TISSUE, f'1d_{c}_bcl{b}_L24.json')
+        if not os.path.exists(f):
+            return None, None
+        sp = json.load(open(f))['spaces']
+        return sp['0d']['0.25']['index'], sp['own']['0.25']['index']
     names = LATEX_NAMES + ['$D$']
-    data = {c: (spaces(f'1d_{c}_bcl1000_L24', '0d'), spaces(f'1d_{c}_bcl1000_L24', 'own')) for c, _ in CONDS}
-    rows = []
-    for k, nm in enumerate(names):
-        cells = []
-        for c, _ in CONDS:
-            i0, i1 = data[c]
-            cells.append('--' if i0 is None else f'{i0[k]:.2f}')
-            cells.append('--' if i1 is None or i0 is None else shade(i1[k], i0[k]))
-        rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
-    open(os.path.join(TAB, 'index_main.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
+    nb = len(BCLS)
+    head = [r'\begin{table*}[htbp]', r'\centering', None, None, r'\vspace{0.5em}', r'\small', r'\setlength{\tabcolsep}{2.6pt}',
+            r'\begin{tabular}{l' + 'cc' * nb + '}', r'\toprule',
+            r' & \multicolumn{' + str(2 * nb) + r'}{c}{BCL (ms)} \\',
+            ' & ' + ' & '.join(r'\multicolumn{2}{c}{' + str(b) + '}' for b in BCLS) + r' \\',
+            ''.join(r'\cmidrule(lr){' + f'{2 + 2 * i}-{3 + 2 * i}' + '}' for i in range(nb)),
+            r'\textbf{Parameter} & ' + ' & '.join(['0D & 1D'] * nb) + r' \\', r'\midrule']
+    for c, title in CONDS:
+        data = [spaces(c, b) for b in BCLS]
+        rows = []
+        for k, nm in enumerate(names):
+            cells = []
+            for i0, i1 in data:
+                cells.append('--' if i0 is None else f'{i0[k]:.2f}')
+                cells.append('--' if i1 is None or i0 is None else shade(i1[k], i0[k]))
+            rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+        if c == 'none':
+            cap = (r'\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) without drug at every BCL, in the single cell '
+                   r'(0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. The 1D '
+                   r'values are shaded by their change from 0D, red for higher and blue for lower, light to dark for '
+                   r'0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in Tables~\ref{tab:bcl_cisapride}--'
+                   r'\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
+        else:
+            cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
+                   r'Table~\ref{tab:drugs}).}')
+        lines = list(head)
+        lines[2], lines[3] = cap, r'\label{tab:bcl_' + c + '}'
+        lines += rows + [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
+        open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
 
 # ---------------------------------------------------------------------------
@@ -436,7 +459,7 @@ if __name__ == '__main__':
         unified, spiral_run = True, 'none_24cm_v2d'
     if os.path.isdir(os.path.join(raw, 'tissue')):     # Table I reads the factors from the runs
         table_drugs()
-    table_main(); table_spiral()
+    table_bcl(); table_spiral()
     fig_bcl()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())

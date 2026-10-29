@@ -13,6 +13,7 @@ git pull -q
 cp "$HERE/paper/main.tex" "$HERE/paper/refs.bib" "$HERE/paper/make_figures.py" .
 [ -f "$HERE/paper/main.pdf" ] && cp "$HERE/paper/main.pdf" .      # the local build, so no stale PDF is left
 mkdir -p figures tables
+rm -f tables/*.tex figures/*.pdf                                   # mirror the repository: tables and figures removed there go here too
 cp "$HERE"/paper/figures/*.pdf figures/
 cp "$HERE"/paper/tables/*.tex tables/
 
