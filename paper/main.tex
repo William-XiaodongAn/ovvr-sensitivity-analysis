@@ -94,8 +94,9 @@ enters the current matrix as an additional column, and the measure of the AP is 
 local activation. For spiral waves the measure is built from the rotation period, the wavelength and the drift of
 the spiral core. The single cell reproduces the published indices. At a basic cycle length (BCL) of 1000~ms
 coupling changes the indices only moderately, and the paced 2D tissue agrees with the 1D tissue within 0.02. Faster pacing
-makes a direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ identifiable, in tissue already at a BCL of
-800~ms but in the single cell only at 600~ms, so that in between it is hidden in the cell and revealed in tissue.
+makes a direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ identifiable in one step, in tissue already at
+BCLs of 775--850~ms but in the single cell only at 625--675~ms, so that over a window of 150--200~ms it is hidden in
+the cell and revealed in tissue, while the APD and the conduction velocity change smoothly.
 Spiral waves reveal this direction and, through their wavelength, the diffusion coefficient. The five drugs, which
 block different channels, give the same picture.
 \end{abstract}
@@ -335,7 +336,7 @@ for the 1D and the paced 2D tissue, and the single cell for the spiral, whose ti
 perturbation starts from this state and is paced for 20 beats; the 21st beat is recorded. All stimuli, including S1 and
 S2, are $-40$~A/F for 1~ms. The 1D tissue is stimulated through its first 4 cells and the 2D tissue through $2\times2$ cells in a
 corner; the measured cell is the middle of the 1D tissue and the center of the 2D tissue. The 1D tissue is also paced at BCLs
-from 500 to 1200~ms in steps of 100~ms; at each BCL the prepacing, the 20 perturbed beats and the recorded beat use
+from 500 to 1200~ms in steps of 25~ms; at each BCL the prepacing, the 20 perturbed beats and the recorded beat use
 that BCL, and the singular directions are computed at that BCL. Below 500~ms the window $W$ would reach the next
 beat. The currents are recorded every
 0.04~ms, the voltage every 0.2~ms, and $\dot V_\mathrm{max}$ at every time step. Spirals are simulated for 8~s and
@@ -361,6 +362,7 @@ Texture size (2D) & -- & $1024\times1024$ \\
 Domain size & -- & 24 cm \\
 Basic cycle length & BCL & 1000 ms \\
 BCL range (1D) & -- & 500--1200 ms \\
+BCL step (1D) & -- & 25 ms \\
 Perturbation & $\epsilon$ & $\pm 0.5$ \\
 Threshold & $\delta$ & 0.25 \\
 \hline\hline
@@ -396,20 +398,30 @@ by more than 0.02. At the center of the 2D tissue, 17~cm from the stimulated cor
 front is nearly planar, so the measured cell is loaded as in the 1D tissue.
 
 \subsection{Pacing rate}
-Figure~\ref{fig:bcl} shows the indices of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ in the single cell and in the 1D tissue for BCLs
-from 500 to 1200~ms in all six conditions. At slow pacing both are small at both levels. At fast pacing the direction dominated by
-$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ leaves the insensitive space, and both indices rise to 0.5--0.8. In the
-single cell this happens between 700 and 600~ms in every condition, in the 1D tissue already between 900 and 800~ms
-(between 800 and 700~ms with cisapride). At BCLs of 700--800~ms this direction is therefore hidden in the cell and revealed in
-tissue. The other indices change smoothly with the BCL ($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and
-$\iota_\mathrm{Kr}$ fall with the BCL), and the index of $D$ in the 1D tissue stays near 0.4 at every BCL.
+Figure~\ref{fig:bcl} shows the APD$_{90}$, the conduction velocity of the 1D tissue and the indices of $g_\mathrm{K1}$ and
+$g_\mathrm{NaCa}$ for BCLs from 500 to 1200~ms in steps of 25~ms in all six conditions. The APD$_{90}$ and the
+conduction velocity change smoothly: from 500 to 1200~ms the APD$_{90}$ rises by 29--36~ms, and is the same in the cell
+and in the middle of the 1D tissue within 3~ms, and the conduction velocity rises by 4--6~cm/s. The indices of
+$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ instead change in one step, between two BCLs 25~ms apart. At fast pacing the
+direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ lies outside the insensitive space and both indices are
+0.5--0.8; at slower pacing it lies inside, and they fall to 0.2--0.5. In the single cell the step lies between 675 and
+700~ms without drug and with chlorpromazine, between 650 and 675~ms with mexiletine and terfenadine, and between 625 and
+650~ms with cisapride and sotalol. In the 1D tissue it lies 150--200~ms later: between 850 and 875~ms without drug,
+between 825 and 850~ms with sotalol, mexiletine and chlorpromazine, between 800 and 825~ms with terfenadine and between
+775 and 800~ms with cisapride; there the index of $g_\mathrm{to}$ falls with them, by 0.13--0.28, because the 1D
+direction also contains $g_\mathrm{to}$. Over this window the direction is hidden in the cell and revealed in tissue.
+The drugs move the step to faster pacing, by up to 50~ms in the cell and 25--75~ms in tissue, most with cisapride;
+chlorpromazine, which hardly blocks any channel at this concentration (Table~\ref{tab:drugs}), moves it only in tissue,
+by 25~ms. All other indices change smoothly with the BCL ($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and
+$\iota_\mathrm{Kr}$ fall with the BCL), and the index of $D$ in the 1D tissue stays between 0.38 and 0.43.
 
 \begin{figure*}
 \centering
 \includegraphics[width=\textwidth]{figures/fig_bcl.pdf}
-\caption{Identifiability index of $g_\mathrm{K1}$ (top) and $g_\mathrm{NaCa}$ (bottom) against the BCL in the
-single cell (0D) and the middle of the 1D tissue (1D), each with its own singular directions at that BCL. Shaded:
-BCLs where the index is at least 0.5 in the 1D tissue but below 0.5 in the single cell.}
+\caption{From top to bottom: APD$_{90}$, conduction velocity (CV, 1D tissue only) and identifiability index of
+$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ against the BCL (steps of 25~ms) in the single cell (0D) and the middle of the 1D
+tissue (1D), each with its own singular directions at that BCL. Shaded: BCLs where $\iota_\mathrm{K1}$ is at least 0.5
+in the 1D tissue but below 0.5 in the single cell.}
 \label{fig:bcl}
 \end{figure*}
 
