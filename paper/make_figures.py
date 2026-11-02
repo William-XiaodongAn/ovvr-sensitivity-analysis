@@ -371,67 +371,55 @@ def bcl_series(drug, k, bcls=BCLS_FINE):
     return np.array(c), np.array(t)
 
 
-def bcl_restitution(drug):
-    """APD90 of the single cell and of the 1D tissue and the 1D conduction velocity at every BCL (NaN where not run),
-    from results/bcl_scan/<drug>.csv (sim/bcl_summary.py)."""
-    import csv
-    apd0, apd1, cv = (np.full(len(BCLS_FINE), np.nan) for _ in range(3))
-    f = os.path.join(ROOT, 'results', 'bcl_scan', f'{drug}.csv')
-    if os.path.exists(f):
-        for row in csv.DictReader(open(f)):
-            b = int(row['bcl_ms'])
-            if b not in BCLS_FINE:
-                continue
-            i = BCLS_FINE.index(b)
-            if row['level'] == '0D':
-                apd0[i] = float(row['apd90_ms'])
-            else:
-                apd1[i] = float(row['apd90_ms'])
-                cv[i] = float(row['cv_cm_per_s']) if row['cv_cm_per_s'] else np.nan
-    return apd0, apd1, cv
+C_HIDDEN = '#2a78d6'                                          # shading: seen in the cell, not in tissue
 
 
-def fig_bcl():
-    """APD90, conduction velocity and the indices of g_K1 and g_NaCa against the BCL, one column per condition."""
+def fig_bcl(drug, path, height=5.4):
+    """Index of the 12 conductances and of D against the BCL in the single cell and the 1D tissue, one panel per
+    parameter. Shaded orange where the index is >= 0.5 in the 1D tissue but < 0.5 in the cell, blue the reverse."""
     x = np.array(BCLS_FINE)
     half = (BCLS_FINE[1] - BCLS_FINE[0]) / 2
-    fig, axs = plt.subplots(4, len(BCL_DRUGS), figsize=(6.69, 5.0), sharex=True, sharey='row')
-    fig.subplots_adjust(left=0.085, right=0.985, top=0.9, bottom=0.08, wspace=0.12, hspace=0.18)
-
-    def line(ax, y, col, lab, ls='-'):
-        ok = np.isfinite(y)                                  # BCLs not run yet are left out
-        ax.plot(x[ok], y[ok], marker='o', ls=ls, color=col, ms=2, lw=1.1, label=lab)
-
-    for c_, (drug, name) in enumerate(BCL_DRUGS):
-        k1c, k1t = bcl_series(drug, 8)
-        window = [b for b, a, z in zip(BCLS_FINE, k1c, k1t) if z >= 0.5 > a]    # I_K1 seen in tissue, not in the cell
-        apd0, apd1, cv = bcl_restitution(drug)
-        panels = [(apd0, apd1, r'APD$_{90}$ (ms)'), (None, cv, 'CV (cm/s)'),
-                  (*bcl_series(drug, 8), r'$I_\mathrm{K1}$ index'), (*bcl_series(drug, 7), r'$I_\mathrm{NaCa}$ index')]
-        for r_, (yc, yt, lab) in enumerate(panels):
-            ax = axs[r_, c_]
-            for b in window:
-                ax.axvspan(max(BCLS_FINE[0], b - half), min(BCLS_FINE[-1], b + half), color=C_TISSUE, alpha=0.12, lw=0)
-            if yc is not None:
-                line(ax, yc, C_CELL, 'single cell (0D)')
-            line(ax, yt, C_TISSUE, '1D tissue', ls='--' if r_ == 0 else '-')
-            if r_ >= 2:
-                ax.set_ylim(0, 1.02)
-            ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200])
-            ax.grid(axis='y', color='0.9', lw=0.5)
-            ax.tick_params(labelsize=8)
-            if r_ == 0:
-                ax.set_title(name, fontsize=8)
-            if c_ == 0:
-                ax.set_ylabel(lab, fontsize=8)
-            if r_ == 3:
-                ax.set_xlabel('BCL (ms)', fontsize=8)
+    names = LATEX_NAMES + ['$D$']
+    fig, axs = plt.subplots(4, 4, figsize=(6.69, height), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.075, right=0.97, top=1 - 0.55 / height, bottom=0.45 / height, wspace=0.1, hspace=0.36)
+    for k, nm in enumerate(names):
+        ax = axs.flat[k]
+        cell, tis = bcl_series(drug, k)
+        for b, a, z in zip(BCLS_FINE, cell, tis):
+            if z >= 0.5 > a or a >= 0.5 > z:
+                ax.axvspan(max(BCLS_FINE[0], b - half), min(BCLS_FINE[-1], b + half), lw=0, alpha=0.15,
+                           color=C_TISSUE if z >= 0.5 else C_HIDDEN)
+        for y, col, lab in ((cell, C_CELL, 'single cell (0D)'), (tis, C_TISSUE, '1D tissue')):
+            ok = np.isfinite(y)                                  # BCLs not run are left out
+            ax.plot(x[ok], y[ok], marker='o', color=col, ms=1.6, lw=1.0, label=lab)
+        ax.set_ylim(0, 1.05); ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200]); ax.set_yticks([0, 0.5, 1])
+        ax.grid(axis='y', color='0.9', lw=0.5)
+        ax.tick_params(labelsize=8)
+        ax.set_title(nm, fontsize=8, pad=2)
+    for k in range(len(names), 16):
+        axs.flat[k].set_visible(False)
+    for k in range(16):                                         # BCL labels under the lowest panel of every column
+        if k < len(names) and (k + 4 >= len(names)):
+            axs.flat[k].tick_params(labelbottom=True)
+            axs.flat[k].set_xlabel('BCL (ms)', fontsize=8)
+    for r in range(4):
+        axs[r, 0].set_ylabel('index', fontsize=8)
     from matplotlib.patches import Patch
-    h, l = axs[2, 0].get_legend_handles_labels()
-    h.append(Patch(facecolor=C_TISSUE, alpha=0.12, lw=0)); l.append(r'$\iota_\mathrm{K1} \geq$ 0.5 in the 1D tissue, $<$ 0.5 in the single cell')
-    fig.legend(h, l, loc='upper center', ncol=3, fontsize=8, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
-    fig.savefig(os.path.join(FIG, 'fig_bcl.pdf'))
+    h, l = axs.flat[0].get_legend_handles_labels()
+    h += [Patch(facecolor=C_TISSUE, alpha=0.15, lw=0), Patch(facecolor=C_HIDDEN, alpha=0.15, lw=0)]
+    l += [r'$\geq$ 0.5 in the 1D tissue, $<$ 0.5 in the cell', r'$\geq$ 0.5 in the cell, $<$ 0.5 in the 1D tissue']
+    fig.legend(h, l, loc='upper center', ncol=2, fontsize=8, handlelength=1.6, bbox_to_anchor=(0.53, 1.0))
+    fig.savefig(path)
     plt.close(fig)
+
+
+def figs_bcl():
+    """Fig. 4 (no drug) and one appendix figure per drug."""
+    for c, _ in CONDS:
+        if c == 'none':
+            fig_bcl(c, os.path.join(FIG, 'fig_bcl.pdf'))
+        else:                                                   # appendix: two per page
+            fig_bcl(c, os.path.join(FIG, f'fig_bcl_{c}.pdf'), height=4.0)
 
 
 def bcl_thresholds():
@@ -496,7 +484,7 @@ if __name__ == '__main__':
     if os.path.isdir(os.path.join(raw, 'tissue')):     # Table I reads the factors from the runs
         table_drugs()
     table_bcl(); table_spiral()
-    fig_bcl()
+    figs_bcl()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
     macros(unified, spiral_run)
