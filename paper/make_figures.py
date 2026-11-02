@@ -328,15 +328,20 @@ def table_bcl():
         rows = []
         for k, nm in enumerate(names):
             cells = []
-            for i0, i1 in data:
-                cells.append('--' if i0 is None else f'{i0[k]:.2f}')
-                cells.append('--' if i1 is None or i0 is None else shade(i1[k], i0[k]))
+            ref = data[BCLS.index(1000)][0]                     # the single cell at BCL 1000 ms: the reference
+            for b, (i0, i1) in zip(BCLS, data):
+                if b == 1000:
+                    cells.append('--' if i0 is None else r'\cellcolor{refcol}' + f'{i0[k]:.2f}')
+                else:
+                    cells.append('--' if i0 is None or ref is None else shade(i0[k], ref[k]))
+                cells.append('--' if i1 is None or ref is None else shade(i1[k], ref[k]))
             rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) without drug at BCLs from 500 to 1200~ms in '
                    r'steps of 100~ms (steps of 25~ms in Fig.~\ref{fig:bcl}), in the single cell '
-                   r'(0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. The 1D '
-                   r'values are shaded by their change from 0D, red for higher and blue for lower, light to dark for '
+                   r'(0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. Every '
+                   r'value is shaded by its change from the single cell at BCL 1000~ms (grey column), red for higher and '
+                   r'blue for lower, light to dark for '
                    r'0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in Tables~\ref{tab:bcl_cisapride}--'
                    r'\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
         else:
