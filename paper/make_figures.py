@@ -337,8 +337,8 @@ def table_bcl():
                 cells.append('--' if i1 is None or ref is None else shade(i1[k], ref[k]))
             rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
-            cap = (r'\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) without drug at BCLs from 500 to 1200~ms in '
-                   r'steps of 100~ms (steps of 25~ms in Fig.~\ref{fig:bcl}), in the single cell '
+            cap = (r'\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) without drug at BCLs from 400 to 1200~ms in '
+                   r'steps of 100~ms (350--1200~ms in Fig.~\ref{fig:bcl}), in the single cell '
                    r'(0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. Every '
                    r'value is shaded by its change from the single cell at BCL 1000~ms (grey column), red for higher and '
                    r'blue for lower, light to dark for '
@@ -356,8 +356,8 @@ def table_bcl():
 # ---------------------------------------------------------------------------
 # Fig. 4: identifiability against the pacing rate (0D and 1D)
 # ---------------------------------------------------------------------------
-BCLS = [500, 600, 700, 800, 900, 1000, 1100, 1200]           # the index tables
-BCLS_FINE = list(range(500, 1201, 25))                         # Fig. 4
+BCLS = [400, 500, 600, 700, 800, 900, 1000, 1100, 1200]      # the index tables
+BCLS_FINE = [350, 400, 450] + list(range(500, 1201, 25))       # Fig. 4: every 25 ms from 500, every 50 ms below
 BCL_DRUGS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol'), ('mexiletine', 'Mexiletine'),
              ('chlorpromazine', 'Chlorpromazine'), ('terfenadine', 'Terfenadine')]
 C_CELL, C_TISSUE = '#2a78d6', '#eb6834'
@@ -383,21 +383,21 @@ def fig_bcl(drug, path, height=5.4):
     """Index of the 12 conductances and of D against the BCL in the single cell and the 1D tissue, one panel per
     parameter. Shaded orange where the index is >= 0.5 in the 1D tissue but < 0.5 in the cell, blue the reverse."""
     x = np.array(BCLS_FINE)
-    half = (BCLS_FINE[1] - BCLS_FINE[0]) / 2
+    mid = (x[1:] + x[:-1]) / 2                                   # shading: half-way to the neighbouring BCLs
+    left, right = np.r_[x[0], mid], np.r_[mid, x[-1]]
     names = LATEX_NAMES + ['$D$']
     fig, axs = plt.subplots(4, 4, figsize=(6.69, height), sharex=True, sharey=True)
     fig.subplots_adjust(left=0.075, right=0.97, top=1 - 0.55 / height, bottom=0.45 / height, wspace=0.1, hspace=0.36)
     for k, nm in enumerate(names):
         ax = axs.flat[k]
         cell, tis = bcl_series(drug, k)
-        for b, a, z in zip(BCLS_FINE, cell, tis):
+        for lo, hi, a, z in zip(left, right, cell, tis):
             if z >= 0.5 > a or a >= 0.5 > z:
-                ax.axvspan(max(BCLS_FINE[0], b - half), min(BCLS_FINE[-1], b + half), lw=0, alpha=0.15,
-                           color=C_TISSUE if z >= 0.5 else C_HIDDEN)
+                ax.axvspan(lo, hi, lw=0, alpha=0.15, color=C_TISSUE if z >= 0.5 else C_HIDDEN)
         for y, col, lab in ((cell, C_CELL, 'single cell (0D)'), (tis, C_TISSUE, '1D tissue')):
             ok = np.isfinite(y)                                  # BCLs not run are left out
             ax.plot(x[ok], y[ok], marker='o', color=col, ms=1.6, lw=1.0, label=lab)
-        ax.set_ylim(0, 1.05); ax.set_xlim(480, 1220); ax.set_xticks([600, 900, 1200]); ax.set_yticks([0, 0.5, 1])
+        ax.set_ylim(0, 1.05); ax.set_xlim(330, 1220); ax.set_xticks([400, 800, 1200]); ax.set_yticks([0, 0.5, 1])
         ax.grid(axis='y', color='0.9', lw=0.5)
         ax.tick_params(labelsize=8)
         ax.set_title(nm, fontsize=8, pad=2)

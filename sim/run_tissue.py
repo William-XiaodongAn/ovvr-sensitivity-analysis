@@ -5,15 +5,18 @@ Geometry (same dx and D as the 24 cm spirals):
   2d : 2D-TNNP-tissue, N x N cells (24 x 24 cm); the ZERO x ZERO corner cells are isolated and stimulated;
        measured cell: the centre of the 2D tissue.
 Protocol as tissue_common.py (BCL, 1000 s prepacing, 20 beats, beat 21, dt = 0.02 ms, dV/dt_max at the solver step).
+Window: [t_act - 100, t_act + 400] ms; below BCL 410 ms it ends 10 ms before the next activation (tissue_common.set_window).
 Differences from tissue_common.py / run_paced2d.py:
   - the current matrix A and the measure H both use the window [t_act - 100, t_act + 400] ms around the local
     activation (-40 mV upstroke) of the measured cell;
   - the control run records the currents at every solver step (0.04 ms), so the I_Na and diffusion spikes
     (~0.2 ms wide in tissue) are resolved wherever the upstroke falls;
-  - each geometry uses only its own singular vectors.
-Runs: control, eps = +-0.5 along the 13 vectors of the measured cell ('own'); in 1d also along the 13 vectors of
-the 0D cell ('0d', activation window, 0.04 ms), measured at the 0D cell. The 0D cell is also compared with the
-0D pipeline (stimulus window, 0.2 ms samples) through its singular values.
+  - the 0D directions are the common basis: every geometry is also perturbed along them, so that the 0D cell
+    and the tissue can be compared direction by direction.
+Runs: control, eps = +-0.5 along the 13 vectors of the measured cell ('own') and along the 13 vectors of the 0D
+cell ('0d', activation window, 0.04 ms). The '0d' runs are measured at the 0D cell (spaces['0d']) and at the
+measured cell of the tissue (spaces['0d_tissue']). The 0D cell is also compared with the 0D pipeline (stimulus
+window, 0.2 ms samples) through its singular values.
 
 Steady states: after the 1000 s prepacing the state of the whole tissue is saved as steady_states/<tag>.npz;
 a later run with the same tag, drug, BCL and numerics loads it instead of prepacing (--no-state prepaces anyway).
@@ -22,6 +25,7 @@ a later run with the same tag, drug, BCL and numerics loads it instead of prepac
     python run_tissue.py --geometry 2d --drugs none,cisapride,verapamil --bcl 1000 --headless
     python run_tissue.py --geometry 1d --drugs sotalol --bcl 800 --state-only --headless   # only the steady state
     python run_tissue.py --geometry 1d --drugs sotalol --bcl 700 --tag _test --view       # watch it in Chrome
+    python run_tissue.py --geometry 1d --drugs none --bcl 800 --analyse-only              # recompute H from saved runs
 """
 import argparse
 import json
@@ -42,7 +46,6 @@ APPS = {'1d': '1D-TNNP-tissue', '2d': '2D-TNNP-tissue'}
 EPS = c.EPS
 DELTAS = (0.25, 0.375)
 X_SWEEP = c.X_SWEEP
-WIN = c.WINDOW_MS
 
 
 STATE_DIR = os.path.join(ROOT, 'steady_states')
@@ -167,7 +170,7 @@ def drop_frozen(out, names):
 
 
 def act_rows(tI, t_act):
-    return (tI >= t_act + WIN[0] - 1e-9) & (tI <= t_act + WIN[1] + 1e-9)
+    return (tI >= t_act + c.WINDOW_MS[0] - 1e-9) & (tI <= t_act + c.WINDOW_MS[1] + 1e-9)
 
 
 def vector_sets(args, meta, t, V, tI, I):
@@ -182,7 +185,7 @@ def vector_sets(args, meta, t, V, tI, I):
     sets['0d'] = {'sigma': S0.tolist(), 'Vt': Vt0.tolist(), 'rows': int(len(A0))}
     # the 0D pipeline's matrix: stimulus window, every 5th step (0.2 ms), 12 columns
     k = np.round((tI - tI[0]) / meta['time_step']).astype(int)
-    coarse = (k % meta['record_every'] == 0) & (tI >= WIN[0] - 1e-9) & (tI <= WIN[1] + 1e-9)
+    coarse = (k % meta['record_every'] == 0) & (tI >= c.WINDOW_MS[0] - 1e-9) & (tI <= c.WINDOW_MS[1] + 1e-9)
     _, Sc, _ = np.linalg.svd(I[coarse, p['i0'], :12], full_matrices=False)
     sets['_sigma_0d_coarse'] = Sc.tolist()
     sets['_max_abs_Idiff_0d'] = float(np.max(np.abs(A0[:, 12])))
@@ -190,8 +193,7 @@ def vector_sets(args, meta, t, V, tI, I):
 
 
 def all_runs(args, sets):
-    names = ['own'] + (['0d'] if args.geometry == '1d' else [])
-    for name in names:
+    for name in ('own', '0d'):
         for i, v in enumerate(sets[name]['Vt']):
             for e in EPS:
                 yield f'{name}_v{i}_eps{e:+.1f}', [1.0 + e * x for x in v]
@@ -203,8 +205,9 @@ def run_drug(key, drug_dict, port, args):
     os.makedirs(out, exist_ok=True)
     r.Handler.save_dir = out
     print(f'\n=== {tag}: {r.DRUGS[key]} ===', flush=True)
-    with open(os.path.join(ROOT, app_dir(args), 'drug_data.js'), 'w') as f:
-        f.write('const drugData = ' + json.dumps(r.drug_data(drug_dict, key), indent=4) + ';')
+    if not args.analyse_only:
+        with open(os.path.join(ROOT, app_dir(args), 'drug_data.js'), 'w') as f:
+            f.write('const drugData = ' + json.dumps(r.drug_data(drug_dict, key), indent=4) + ';')
     # steady state: this tag's file, else the paper's (_L24) if drug, BCL and numerics are the same
     spath = os.path.join(STATE_DIR, f'{tag}.npz')    # where a new one is saved
     candidates = [os.path.join(STATE_DIR, f'{args.geometry}_{key}_bcl{args.bcl:g}{t}.npz') for t in dict.fromkeys([args.tag, '_L24'])]
@@ -232,10 +235,17 @@ def run_drug(key, drug_dict, port, args):
     def new_session():
         url = state_url()
         s = Session(port, args, out, url)
-        if url is None and not os.path.exists(spath):
+        if url is None and not os.path.exists(spath) and args.geometry == '1d':     # 2D states are not kept
             s.save_state(spath, state_meta(args, key))
         return s
 
+    if args.analyse_only:                            # H, spaces and indices again from the saved runs
+        meta, t, V, tI, I = load_run(out, 'control')
+        sets = vector_sets(args, meta, t, V, tI, I)
+        missing = [n for n, _ in all_runs(args, sets) if not os.path.exists(os.path.join(out, n + '.json'))]
+        if missing:
+            raise SystemExit(f'{tag}: {len(missing)} runs missing (e.g. {missing[0]}); run without --analyse-only')
+        return analyse(key, out, sets, args, tag)
     if args.state_only:                              # the steady state (and with --check-control one control beat)
         if find_state() is not None and not args.check_control:
             print(f'  {os.path.relpath(find_state(), ROOT)} exists', flush=True)
@@ -294,12 +304,12 @@ def run_drug(key, drug_dict, port, args):
 
 def result_text(res, tag):
     """Insensitive spaces and indices (delta = 0.25) for the view window."""
-    sp = res['spaces']
-    sets = ([('0d', '0D')] if '0d' in sp else []) + [('own', res['geometry'].upper())]
+    sp, geo = res['spaces'], res['geometry'].upper()
+    sets = [(n, lab) for n, lab in (('0d', '0D'), ('0d_tissue', geo + '*'), ('own', geo)) if n in sp]
     L = [f'Results (also in results/tissue/{tag}.md)', '']
     for n, lab in sets:
         L.append(f"  {lab}: insensitive directions S (max H < 0.25) = {sp[n]['0.25']['S']}")
-    L += ['', '  index      ' + ''.join(f'{lab:>7s}' for _, lab in sets)]
+    L += [f'  ({geo}*: {geo} tissue along the 0D directions)', '', '  index      ' + ''.join(f'{lab:>7s}' for _, lab in sets)]
     for k, p in enumerate(c.PARAMS):
         L.append(f'  {p:10s} ' + ''.join(f"{sp[n]['0.25']['index'][k]:7.2f}" for n, _ in sets))
     return '\n'.join(L)
@@ -308,7 +318,7 @@ def result_text(res, tag):
 def analyse(key, out, sets, args, tag):
     meta, t, V0, _, _ = load_run(out, 'control')
     p = probes(meta)
-    Tw = np.arange(round((WIN[1] - WIN[0]) / 0.2) + 1) * 0.2
+    Tw = np.arange(round((c.WINDOW_MS[1] - c.WINDOW_MS[0]) / 0.2) + 1) * 0.2
 
     def trace(Vr, m, v_index, dv_index):
         ta = c.activation_time(t, Vr[:, v_index])
@@ -319,34 +329,41 @@ def analyse(key, out, sets, args, tag):
     base_m = trace(V0, meta, p['vm'], dv_m)
     base_0 = trace(V0, meta, p['v0'], p['v0'])
 
-    def H(name, which):
+    def H(name):
+        """H of one run at the measured cell ('m') and at the 0D cell ('0')."""
         mr, _, Vr, _, _ = load_run(out, name)
-        base, vi = (base_m, p['vm']) if which == 'm' else (base_0, p['v0'])
-        tr = trace(Vr, mr, vi, vi)
-        h = c.H_terms(Tw, base['v'], tr['v'], base['dv'], tr['dv']) if tr['v'] is not None else {'H': np.inf}
-        h['t_act'] = tr['t_act']
-        return h
+        hs = {}
+        for which, base, vi in (('m', base_m, p['vm']), ('0', base_0, p['v0'])):
+            tr = trace(Vr, mr, vi, vi)
+            h = c.H_terms(Tw, base['v'], tr['v'], base['dv'], tr['dv']) if tr['v'] is not None else {'H': np.inf}
+            h['t_act'] = tr['t_act']
+            hs[which] = h
+        return hs
 
-    res = {'drug': r.DRUGS[key], 'key': key, 'geometry': args.geometry, 'config': meta,
+    res = {'drug': r.DRUGS[key], 'key': key, 'geometry': args.geometry, 'config': meta, 'window_ms': list(c.WINDOW_MS),
            'baseline': {'t_act_measured_ms': base_m['t_act'], 't_act_0d_ms': base_0['t_act'],
                         'dvdt_max_measured': base_m['dv'], 'dvdt_max_0d': base_0['dv'],
                         'apd_measured': {f: r.compute_apd(base_m['v'], Tw, f) for f in (30, 50, 80, 90)},
                         'apd_0d': {f: r.compute_apd(base_0['v'], Tw, f) for f in (30, 50, 80, 90)}},
-           'H_control': H('control', 'm')['H'], 'rows_A': sets['own']['rows'],
+           'H_control': H('control')['m']['H'], 'rows_A': sets['own']['rows'],
            'sigma_0d_coarse': sets['_sigma_0d_coarse'], 'max_abs_Idiff_0d': sets['_max_abs_Idiff_0d'], 'sets': {}}
-    names = [('own', 'm')] + ([('0d', '0')] if args.geometry == '1d' else [])
-    for name, which in names:
+    for name, which in (('own', 'm'), ('0d', '0')):
         vecs = []
         for i, v in enumerate(sets[name]['Vt']):
-            hs = {f'{e:+.1f}': H(f'{name}_v{i}_eps{e:+.1f}', which) for e in EPS}
-            vecs.append({'v': v, 'sigma': sets[name]['sigma'][i], 'H': max(h['H'] for h in hs.values()), 'terms': hs})
+            hs = {f'{e:+.1f}': H(f'{name}_v{i}_eps{e:+.1f}') for e in EPS}
+            vec = {'v': v, 'sigma': sets[name]['sigma'][i], 'H': max(h[which]['H'] for h in hs.values()),
+                   'terms': {e: h[which] for e, h in hs.items()}}
+            if name == '0d':                        # the same runs at the measured cell of the tissue
+                vec['H_tissue'] = max(h['m']['H'] for h in hs.values())
+                vec['terms_tissue'] = {e: h['m'] for e, h in hs.items()}
+            vecs.append(vec)
         res['sets'][name] = {'sigma': sets[name]['sigma'], 'vectors': vecs}
     res['spaces'] = {}
-    for name, _ in names:
+    for space, name, field in (('own', 'own', 'H'), ('0d', '0d', 'H'), ('0d_tissue', '0d', 'H_tissue')):
         vecs = res['sets'][name]['vectors']
         Vt = np.array([v['v'] for v in vecs])
-        res['spaces'][name] = {f'{d:g}': {'S': (S := [i for i, v in enumerate(vecs) if v['H'] < d]), 'index': c.index(Vt, S)}
-                               for d in sorted(set(DELTAS) | {5 * x for x in X_SWEEP})}
+        res['spaces'][space] = {f'{d:g}': {'S': (S := [i for i, v in enumerate(vecs) if v[field] < d]), 'index': c.index(Vt, S)}
+                                for d in sorted(set(DELTAS) | {5 * x for x in X_SWEEP})}
     path = os.path.join(ROOT, 'results', 'tissue', f'{tag}.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     json.dump(res, open(path, 'w'), indent=1, default=float)
@@ -368,17 +385,24 @@ def write_report(res, path):
          f"H(control) = {res['H_control']:.1e}.", '',
          f"0D cell singular values, stimulus window at 0.2 ms (the 0D pipeline's matrix): "
          f"{', '.join(f'{x:.4g}' for x in res['sigma_0d_coarse'][:5])} ...", '']
-    for name, title in (('own', f"{res['geometry'].upper()} vectors, measured cell"), ('0d', '0D vectors (0.04 ms, activation window), 0D cell')):
-        if name not in res['sets']:
-            continue
-        L += [f'## {title}', '', '| v | sigma | main components | H |', '|---|---|---|---|']
+    geo = res['geometry'].upper()
+    for name, spaces, title in (('own', [('own', '')], f'{geo} vectors, measured cell'),
+                                ('0d', [('0d', '0D cell'), ('0d_tissue', f'{geo} tissue')],
+                                 f'0D vectors (0.04 ms, activation window) at the 0D cell and at the measured cell of the {geo} tissue')):
+        both = name == '0d'
+        L += [f'## {title}', '', '| v | sigma | main components | H |' + (f' H {geo} tissue |' if both else ''),
+              '|---|---|---|---|' + ('---|' if both else '')]
         for i, v in enumerate(res['sets'][name]['vectors']):
-            L.append(f"| v{i} | {v['sigma']:.3g} | {c.components(v['v'], c.PARAMS)} | {v['H']:.3f} |")
-        sp = res['spaces'][name]
-        L += ['', ' · '.join(f"S (δ = {d:g}) = {sp[f'{d:g}']['S']}" for d in DELTAS), '',
-              '| parameter | ' + ' | '.join(f'index δ = {d:g}' for d in DELTAS) + ' |', '|---|' + '---|' * len(DELTAS)]
+            L.append(f"| v{i} | {v['sigma']:.3g} | {c.components(v['v'], c.PARAMS)} | {v['H']:.3f} |"
+                     + (f" {v['H_tissue']:.3f} |" if both else ''))
+        for space, label in spaces:
+            sp = res['spaces'][space]
+            L += ['', (f'{label}: ' if label else '') + ' · '.join(f"S (δ = {d:g}) = {sp[f'{d:g}']['S']}" for d in DELTAS)]
+        cols = [(space, label, d) for space, label in spaces for d in DELTAS]
+        L += ['', '| parameter | ' + ' | '.join(f'index δ = {d:g}' + (f' ({label})' if label else '') for _, label, d in cols) + ' |',
+              '|---|' + '---|' * len(cols)]
         for k, nm in enumerate(c.PARAMS):
-            L.append(f'| {nm} | ' + ' | '.join(f"{sp[f'{d:g}']['index'][k]:.2f}" for d in DELTAS) + ' |')
+            L.append(f'| {nm} | ' + ' | '.join(f"{res['spaces'][space][f'{d:g}']['index'][k]:.2f}" for space, _, d in cols) + ' |')
         L.append('')
     open(path, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
     print('\n'.join(L), flush=True)
@@ -405,12 +429,18 @@ def main():
     p.add_argument('--no-state', action='store_true', help='prepace even if a saved steady state exists')
     p.add_argument('--app', default=None, help='app folder relative to sim/ (a copy, for runs in parallel)')
     p.add_argument('--view', action='store_true', help='show the simulation in a Chrome window (same results, slower)')
+    p.add_argument('--analyse-only', action='store_true', help='only recompute H, spaces and indices from the saved runs')
     args = p.parse_args()
     args.zero = args.zero or (4 if args.geometry == '1d' else 2)
+    c.set_window(args.bcl)
     if args.view:                                    # fewer steps per frame: smooth display; the results do not change
         args.spf = args.spf or (200 if args.geometry == '1d' else 50)
     args.spf = args.spf or (2000 if args.geometry == '1d' else 200)
     drug_dict = pickle.load(open(os.path.join(ROOT, 'drug_dict.pkl'), 'rb'))
+    if args.analyse_only:
+        for key in args.drugs.split(','):
+            run_drug(key, drug_dict, None, args)
+        return
     server = ThreadingHTTPServer(('127.0.0.1', r.free_port()), r.Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:

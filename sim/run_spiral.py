@@ -1,8 +1,10 @@
 """Do the directions that are insensitive in the paced 2D tissue stay insensitive for spiral waves?
 
 Same model, grid and numerics as run_tissue.py --geometry 2d; differences from spiral_features.py:
-    singular vectors v_i : the 13 directions of the paced 2D tissue (results/tissue/2d_<drug>_bcl<bcl><tissue tag>.json),
-                           the 13th scales the diffusion coefficient
+    singular vectors v_i : --basis 2d: the 13 directions of the paced 2D tissue (results/tissue/2d_<drug>_bcl<bcl><tissue tag>.json);
+                           --basis 0d: the 13 directions of the single cell (0D), the common basis of all levels
+                           (results/tissue/1d_<drug>_bcl<bcl><tissue tag>.json, sets['0d']);
+                           the 13th component scales the diffusion coefficient
     initial state        : the WebGL 1000 s steady state of the single cell for every drug (also for the
                            conditions with a MATLAB state), then 20 beats at 1 Hz with the perturbation
     S1, S2               : 1 ms pulses like every other stimulus
@@ -12,6 +14,7 @@ Same model, grid and numerics as run_tissue.py --geometry 2d; differences from s
                            paced 2D tissue (delta = 5x)
 
     python run_spiral.py --drugs none,cisapride
+    python run_spiral.py --drugs none --basis 0d        # along the 0D directions (tag _24cm_v0d)
 Runs already done (results/spiral_sens/<drug><tag>/<label>.json) are not repeated.
 """
 import argparse
@@ -45,11 +48,21 @@ def steady_state(drug, dt):
 
 
 def tissue_vectors(drug, args):
-    path = os.path.join(r.ROOT, 'results', 'tissue', f'2d_{drug}_bcl{args.bcl:g}{args.tissue_tag}.json')
-    res = json.load(open(path))
-    own = res['sets']['own']
-    return (np.array([v['v'] for v in own['vectors']]), np.array([v['H'] for v in own['vectors']]),
-            res['spaces']['own'])
+    """(directions, their H in the paced 2D tissue): the 2D tissue's own directions, or the 0D directions measured at
+    the centre of the paced 2D tissue (H = nan if the 2D tissue has not been run along them)."""
+    res = json.load(open(os.path.join(r.ROOT, 'results', 'tissue', f'2d_{drug}_bcl{args.bcl:g}{args.tissue_tag}.json')))
+    if args.basis == '2d':
+        own = res['sets']['own']['vectors']
+        return np.array([v['v'] for v in own]), np.array([v['H'] for v in own])
+    cell = json.load(open(os.path.join(r.ROOT, 'results', 'tissue', f'1d_{drug}_bcl{args.bcl:g}{args.tissue_tag}.json')))
+    V = np.array([v['v'] for v in cell['sets']['0d']['vectors']])
+    H_2d = np.full(len(V), np.nan)
+    if '0d' in res['sets']:
+        V2 = np.array([v['v'] for v in res['sets']['0d']['vectors']])
+        if np.abs(np.abs((V * V2).sum(axis=1)) - 1).max() > 1e-6:
+            raise RuntimeError(f'{drug}: the 0D directions of the 1D and the 2D runs differ')
+        H_2d = np.array([v['H_tissue'] for v in res['sets']['0d']['vectors']])
+    return V, H_2d
 
 
 def h_2d(base, pert):
@@ -122,7 +135,7 @@ def simulate(drug, args, runs):
 
 def run_drug(drug, args):
     steady_state(drug, args.dt)
-    V, H_2d, sp_2d = tissue_vectors(drug, args)
+    V, H_2d = tissue_vectors(drug, args)
     runs = [('baseline', np.ones(13))] + [(f'v{i}_eps{e:+.1f}', 1.0 + e * V[i]) for i in range(len(V)) for e in EPSILONS]
     summaries = simulate(drug, args, runs)
     base = features(summaries['baseline'])
@@ -135,16 +148,17 @@ def run_drug(drug, args):
     spaces = {}
     for x in sorted(set(X_SWEEP) | {X_MAIN, X_CHECK}):
         S = [i for i, v in enumerate(vecs) if v['H'] < 3 * x]
-        S_2d = [i for i, v in enumerate(vecs) if v['H_2d'] < 5 * x]
+        S_2d = [i for i, v in enumerate(vecs) if v['H_2d'] < 5 * x]     # (nan: not run, never in S)
         spaces[f'{x:g}'] = {'S': S, 'index': c.index(V, S), 'S_2d': S_2d, 'index_2d': c.index(V, S_2d)}
     b = summaries['baseline']
     res = {'drug': r.DRUGS[drug], 'key': drug, 'baseline': base,
            'baseline_summary': {k: b.get(k) for k in ('PS_count_steady', 'period_ms', 'cv_cm_per_s', 'S2_window_ms',
                                                        'tip_min_distance_to_boundary_cm')},
            'protocol': {'grid': args.size, 'domain_cm': args.ds, 'dt_ms': args.dt, 's1s2_ms': args.s12,
-                        'vectors': f'2D tissue, BCL {args.bcl:g}{args.tissue_tag}', 'spiral_ms': args.spiral},
+                        'vectors': f"{'2D tissue' if args.basis == '2d' else 'single cell (0D)'}, BCL {args.bcl:g}{args.tissue_tag}",
+                        'spiral_ms': args.spiral},
            'vectors': vecs, 'spaces': spaces}
-    path = os.path.join(r.ROOT, 'results', f'spiral_2d_{drug}{args.tag}.json')
+    path = os.path.join(r.ROOT, 'results', f'spiral_{args.basis}_{drug}{args.tag}.json')
     json.dump(res, open(path, 'w'), indent=1, default=lambda x: None if not np.isfinite(x) else float(x))
     write_report(res, path[:-5] + '.md')
     return res
@@ -156,7 +170,7 @@ def fmt(x):
 
 def write_report(res, path):
     b = res['baseline']
-    L = [f"# Spiral, 2D-tissue directions: {res['drug']}", '',
+    L = [f"# Spiral, directions of the {res['protocol']['vectors']}: {res['drug']}", '',
          f"Baseline: T = {b['T']:.1f} ms, lambda = {b['lambda']:.2f} cm, core drift d = {b['D']:.2f} cm; protocol {res['protocol']}.", '',
          '| v | main components | H paced 2D | H_T (-/+) | H_lambda (-/+) | H_drift (-/+) | H spiral |', '|---|---|---|---|---|---|---|']
     for i, v in enumerate(res['vectors']):
@@ -187,9 +201,11 @@ def main():
     p.add_argument('--ds', type=float, default=24.0)
     p.add_argument('--snap', type=int, default=512)
     p.add_argument('--s12', type=float, default=1.0, help='S1 and S2 pulse width [ms]')
-    p.add_argument('--tag', default='_24cm_v2d')
+    p.add_argument('--basis', choices=('2d', '0d'), default='2d', help='directions: the paced 2D tissue or the single cell')
+    p.add_argument('--tag', default=None, help='default _24cm_v2d / _24cm_v0d')
     p.add_argument('--headed', action='store_true')
     args = p.parse_args()
+    args.tag = args.tag or f'_24cm_v{args.basis}'
     if args.bcl != 1000:
         raise SystemExit('the spiral app paces the 20 perturbed beats at 1 Hz; other BCLs need the app changed first')
     for d in args.drugs.split(','):

@@ -18,6 +18,7 @@ PARAMS = r.SCALE_FACTORS + ['D']
 DELTAS = (0.25, 0.375)            # x = 5 % (the paper) and 7.5 % (the 2D tables), 5 terms
 X_SWEEP = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.125, 0.15, 0.20)
 WINDOW_MS = (-100.0, 400.0)       # 0D window, relative to the stimulus (or to the activation)
+NEXT_BEAT_GAP = 10.0              # ms: at short BCL the window ends this long before the next activation
 V_ACT = -40.0                     # mV, upstroke crossing that defines the local activation time
 
 
@@ -112,6 +113,14 @@ def activation_time(t, v, level=V_ACT):
         return np.nan
     i = i[0]
     return t[i] + (level - v[i]) * (t[i + 1] - t[i]) / (v[i + 1] - v[i])
+
+
+def set_window(bcl):
+    """[-100, 400] ms around the activation, ended NEXT_BEAT_GAP before the next activation when the BCL is shorter
+    than 410 ms (the apps keep pacing while they record, so a 400 ms window would reach into the next beat)."""
+    global WINDOW_MS
+    WINDOW_MS = (-100.0, min(400.0, bcl - NEXT_BEAT_GAP))
+    return WINDOW_MS
 
 
 def window(t, v, t_ref):

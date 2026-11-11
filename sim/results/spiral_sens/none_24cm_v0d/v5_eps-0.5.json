@@ -1,0 +1,223 @@
+{
+ "drug": "test3(none)",
+ "domain_cm": 24,
+ "grid": 1024,
+ "dx_mm": 0.234375,
+ "dt_ms": 0.02,
+ "S2_ms": 412.76,
+ "PS_count_steady": {
+  "mean": 1.0,
+  "max": 3,
+  "fraction_single": 0.9950083194675541,
+  "fraction_zero": 0.0033277870216306157
+ },
+ "period_ms": {
+  "median": 252.42568683326226,
+  "mean": 253.6098119279452,
+  "std": 3.614737109403557,
+  "n": 205
+ },
+ "cv_rotations": 23,
+ "cv_spread": 0.04653022900856166,
+ "tip_center_cm": [
+  6.870161206176962,
+  8.65485444490818
+ ],
+ "core_radius_cm": {
+  "mean": 0.7124522441357104,
+  "max": 1.7058044836390713
+ },
+ "tip_drift_cm": 0.2274222646934524,
+ "tip_min_distance_to_boundary_cm": 5.3671875,
+ "cv_cm_per_s": {
+  "median": 40.32339968926231,
+  "n_pixels": 482047
+ },
+ "wavelength_cv_T_cm": 10.178661862014193,
+ "wavelength_cm": {
+  "median": 10.677655226318166,
+  "method": "front spacing"
+ },
+ "gpu_tip": {
+  "-80": {
+   "core_radius_cm": 0.9226683504634254,
+   "core_radius_iqr_cm": 0.15787160136276368,
+   "rotations": 23,
+   "core_radius_global_cm": 0.9679935377849894,
+   "drift_cm": 0.19287509165268313,
+   "min_distance_to_boundary_cm": 5.207126140594482,
+   "fraction_detected": 0.9376708219452037,
+   "fraction_multiple": 0.03386440903939737
+  },
+  "-40": {
+   "core_radius_cm": 0.4009789034293712,
+   "core_radius_iqr_cm": 0.29077837206156465,
+   "rotations": 23,
+   "core_radius_global_cm": 0.6710549617928323,
+   "drift_cm": 0.179366040827491,
+   "min_distance_to_boundary_cm": 5.379890084266663,
+   "fraction_detected": 0.9817345510299313,
+   "fraction_multiple": 0.33357776148256785
+  }
+ },
+ "S2_window_ms": [
+  330.03125,
+  495.5
+ ],
+ "S2_attempts": [
+  {
+   "s2_time": 458,
+   "s2_rule": "first guess",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 438,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 418,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 398,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 378,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 358,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 338,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 318,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 388,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 353,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 335.52,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 326.76,
+   "s2_rule": "fixed",
+   "outcome": "early",
+   "n_PS": 0,
+   "propagated": false
+  },
+  {
+   "s2_time": 331.12,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 328.92,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 330.04,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 478,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 498,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 488,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 493,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 495.52000000000004,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  },
+  {
+   "s2_time": 496.76,
+   "s2_rule": "fixed",
+   "outcome": "late",
+   "n_PS": 0,
+   "propagated": true
+  },
+  {
+   "s2_time": 412.76,
+   "s2_rule": "fixed",
+   "outcome": "single",
+   "n_PS": 1,
+   "propagated": true
+  }
+ ]
+}
