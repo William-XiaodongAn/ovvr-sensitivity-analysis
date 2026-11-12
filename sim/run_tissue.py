@@ -83,6 +83,13 @@ class Session(c.TissueSession):
     def __init__(self, port, args, out, state_url=None):
         self.out, self.args = out, args
         self.chrome = r.Chrome(headless=args.headless, window_size=(1450, 1000) if args.view else (1100, 650))
+        try:
+            self._start(port, args, state_url)
+        except BaseException:                       # a failed start must not leave the browser running on the GPU
+            self.chrome.close()
+            raise
+
+    def _start(self, port, args, state_url):
         opts = {'n': args.n, 'dx': args.dx, 'D': args.D, 'zero': args.zero, 'bcl': args.bcl,
                 'prepace': int(round(args.prepace)), 'beats': args.beats, 'pre': 100, 'post': args.post,
                 'dt': args.dt, 'spf': args.spf}
@@ -103,7 +110,7 @@ class Session(c.TissueSession):
         self.config = self.chrome.eval('window.tissue.config')
         print(f'  WebGL renderer: {self.chrome.eval(r.WEBGL_RENDERER)}', flush=True)
         print(f'  config: {self.config}', flush=True)
-        self.wait_idle(8 * 3600, 'load state' if state_url else 'prepace')
+        self.wait_idle(24 * 3600, 'load state' if state_url else 'prepace')
 
     def save_state(self, path, meta):
         """Save the state the runs start from (after the prepace) as path (.npz: the textures + meta)."""
@@ -192,8 +199,13 @@ def vector_sets(args, meta, t, V, tI, I):
     return sets
 
 
+def run_sets(args):
+    """The direction sets that are run: the measured cell's own; the 0D cell's in 1D (always) and in 2D (--with-0d)."""
+    return ('own', '0d') if args.geometry == '1d' or args.with_0d else ('own',)
+
+
 def all_runs(args, sets):
-    for name in ('own', '0d'):
+    for name in run_sets(args):
         for i, v in enumerate(sets[name]['Vt']):
             for e in EPS:
                 yield f'{name}_v{i}_eps{e:+.1f}', [1.0 + e * x for x in v]
@@ -235,7 +247,7 @@ def run_drug(key, drug_dict, port, args):
     def new_session():
         url = state_url()
         s = Session(port, args, out, url)
-        if url is None and not os.path.exists(spath) and args.geometry == '1d':     # 2D states are not kept
+        if url is None and not os.path.exists(spath):     # 2D states (80 MB) are in .gitignore
             s.save_state(spath, state_meta(args, key))
         return s
 
@@ -347,7 +359,7 @@ def analyse(key, out, sets, args, tag):
                         'apd_0d': {f: r.compute_apd(base_0['v'], Tw, f) for f in (30, 50, 80, 90)}},
            'H_control': H('control')['m']['H'], 'rows_A': sets['own']['rows'],
            'sigma_0d_coarse': sets['_sigma_0d_coarse'], 'max_abs_Idiff_0d': sets['_max_abs_Idiff_0d'], 'sets': {}}
-    for name, which in (('own', 'm'), ('0d', '0')):
+    for name, which in [x for x in (('own', 'm'), ('0d', '0')) if x[0] in run_sets(args)]:
         vecs = []
         for i, v in enumerate(sets[name]['Vt']):
             hs = {f'{e:+.1f}': H(f'{name}_v{i}_eps{e:+.1f}') for e in EPS}
@@ -360,6 +372,8 @@ def analyse(key, out, sets, args, tag):
         res['sets'][name] = {'sigma': sets[name]['sigma'], 'vectors': vecs}
     res['spaces'] = {}
     for space, name, field in (('own', 'own', 'H'), ('0d', '0d', 'H'), ('0d_tissue', '0d', 'H_tissue')):
+        if name not in res['sets']:
+            continue
         vecs = res['sets'][name]['vectors']
         Vt = np.array([v['v'] for v in vecs])
         res['spaces'][space] = {f'{d:g}': {'S': (S := [i for i, v in enumerate(vecs) if v[field] < d]), 'index': c.index(Vt, S)}
@@ -389,6 +403,8 @@ def write_report(res, path):
     for name, spaces, title in (('own', [('own', '')], f'{geo} vectors, measured cell'),
                                 ('0d', [('0d', '0D cell'), ('0d_tissue', f'{geo} tissue')],
                                  f'0D vectors (0.04 ms, activation window) at the 0D cell and at the measured cell of the {geo} tissue')):
+        if name not in res['sets']:
+            continue
         both = name == '0d'
         L += [f'## {title}', '', '| v | sigma | main components | H |' + (f' H {geo} tissue |' if both else ''),
               '|---|---|---|---|' + ('---|' if both else '')]
@@ -430,6 +446,7 @@ def main():
     p.add_argument('--app', default=None, help='app folder relative to sim/ (a copy, for runs in parallel)')
     p.add_argument('--view', action='store_true', help='show the simulation in a Chrome window (same results, slower)')
     p.add_argument('--analyse-only', action='store_true', help='only recompute H, spaces and indices from the saved runs')
+    p.add_argument('--with-0d', action='store_true', help='2d: also perturb along the 0D directions (common basis)')
     args = p.parse_args()
     args.zero = args.zero or (4 if args.geometry == '1d' else 2)
     c.set_window(args.bcl)

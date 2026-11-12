@@ -772,8 +772,8 @@ function loadWebGL()
                             parseFloat( url_params.get('prepace') ) : ( view_mode ? 0 : 1000000 ) ; // ms
     var spiral_time     = url_params.has('spiral') ?
                             parseFloat( url_params.get('spiral') ) : ( view_mode ? 1.e7 : 8000 ) ; // ms after S1
-    var pacePeriod      = 1000 ;    // ms
-    var stim_duration   = 1 ;       // ms, 1 Hz pacing
+    var pacePeriod      = url_params.has('bcl') ? parseFloat( url_params.get('bcl') ) : 1000 ;    // ms (?bcl=)
+    var stim_duration   = 1 ;       // ms
     var pace_intensity  = 40 ;
     var s1_width        = 0.03 ;    // fraction of the domain
     // S1/S2 pulse widths: ?s1dur= / ?s2dur= (ms); the runs with the 2D vectors use 1 ms like every other stimulus,
@@ -830,7 +830,7 @@ function loadWebGL()
         window.simError = 'webgl context lost' ;
     }, false ) ;
     window.simAttempts  = [] ;
-    window.simConfig    = { prepace_time : prepace_time, spiral_time : spiral_time,
+    window.simConfig    = { prepace_time : prepace_time, spiral_time : spiral_time, pace_period : pacePeriod,
                             s1_width : s1_width, s1_duration : s1_duration,
                             s2_rect : s2_rect, s2_duration : s2_duration,
                             s2_probe : s2_probe_pos, s2_threshold : s2_threshold,

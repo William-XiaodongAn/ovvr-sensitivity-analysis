@@ -102,6 +102,10 @@
   },
   "drug_name": "test3(none)"
  },
+ "window_ms": [
+  -100.0,
+  400.0
+ ],
  "baseline": {
   "t_act_measured_ms": 264.6231086362545,
   "t_act_0d_ms": 0.9471237155305843,

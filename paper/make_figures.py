@@ -427,6 +427,54 @@ def figs_bcl():
             fig_bcl(c, os.path.join(FIG, f'fig_bcl_{c}.pdf'), height=4.0)
 
 
+# ---------------------------------------------------------------------------
+# Heat maps: index of every parameter against the BCL, one per condition and level
+# ---------------------------------------------------------------------------
+HEAT_BOUNDS = np.round(np.arange(0, 1.01, 0.1), 2)
+HEAT_COLS = ['#f7f7f7', '#e6e6e6', '#d2d2d2', '#bdbdbd', '#a3a3a3',          # index < 0.5: greys
+             '#c6dbef', '#9ecae1', '#6baed6', '#3182bd', '#08519c']          # index >= 0.5: blues
+HEAT_LEVELS = {'0d': ('0d', 'single cell (0D)'), '1d': ('own', '1D tissue')}
+
+
+def fig_heat(cond, title, level, path):
+    """Index of the 12 conductances and of D (rows) against the BCL (columns) at one level; each level with its own
+    singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank."""
+    from matplotlib.colors import BoundaryNorm, ListedColormap
+    cmap, norm = ListedColormap(HEAT_COLS), BoundaryNorm(HEAT_BOUNDS, len(HEAT_COLS))
+    space, lab = HEAT_LEVELS[level]
+    M = []
+    for b in BCLS_FINE:
+        f = os.path.join(TISSUE, f'1d_{cond}_bcl{b}_L24.json')
+        M.append(json.load(open(f))['spaces'][space]['0.25']['index'] if os.path.exists(f) else [np.nan] * 13)
+    M = np.array(M).T
+    x = np.array(BCLS_FINE, float)
+    edges = np.r_[x[0] - (x[1] - x[0]) / 2, (x[1:] + x[:-1]) / 2, x[-1] + (x[-1] - x[-2]) / 2]
+    fig, ax = plt.subplots(figsize=(3.37, 2.45))
+    fig.subplots_adjust(left=0.15, right=0.86, bottom=0.17, top=0.9)
+    ax.pcolormesh(edges, np.arange(14) - 0.5, np.ma.masked_invalid(M), cmap=cmap, norm=norm, edgecolor="face", lw=0,
+                  rasterized=True)
+    ax.set_ylim(12.5, -0.5); ax.set_xlim(edges[0], edges[-1])
+    ax.set_yticks(range(13)); ax.set_yticklabels(LATEX_NAMES + ['$D$'], fontsize=7)
+    ax.set_xticks([400, 600, 800, 1000, 1200]); ax.tick_params(length=2, labelsize=7)
+    ax.set_xlabel('BCL (ms)', fontsize=8)
+    ax.set_title(f'{title}, {lab}', fontsize=8, pad=3)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    cax = fig.add_axes([0.88, 0.17, 0.025, 0.73])
+    cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[0, 0.25, 0.5, 0.75, 1])
+    cb.ax.tick_params(labelsize=6.5); cb.set_label(r'index $\iota_k$', fontsize=7.5, labelpad=2)
+    cb.ax.axhline(0.5, color='k', lw=0.8)
+    fig.savefig(path)
+    plt.close(fig)
+
+
+def figs_heat():
+    """figures/heat_<condition>_<0d|1d>.pdf for every condition."""
+    for c, title in CONDS:
+        for level in HEAT_LEVELS:
+            fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}.pdf'))
+
+
 def bcl_thresholds():
     """Largest BCL at which the I_K1 index is >= 0.5, in the cell and in tissue, per drug (for the text)."""
     out = {}
@@ -490,6 +538,7 @@ if __name__ == '__main__':
         table_drugs()
     table_bcl(); table_spiral()
     figs_bcl()
+    figs_heat()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
     macros(unified, spiral_run)

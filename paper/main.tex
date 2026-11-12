@@ -70,7 +70,7 @@
 
 \preprint{AIP/123-QED}
 
-\title{Hidden in the Cell, Revealed in Tissue? Identifiability of Ionic Conductances from Single Cells to Cardiac Tissue}
+\title{From Cell to Tissue, Quantifying the Sensitivity of Complex Cardiac Models Across Different Stimulus Periods.}
 
 \author{Xiaodong An}
  \affiliation{%
@@ -378,17 +378,26 @@ Threshold & $\delta$ & 0.25 \\
 \section{Results}
 %==========================================================================
 \subsection{Single cell}
-Table~\ref{tab:bcl_none} lists the identifiability index of every parameter in the single cell and the 1D tissue
-without drug at every BCL, and Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}) the
+Figure~\ref{fig:heat} shows the identifiability index of every parameter in the single cell and the 1D tissue
+without drug at every BCL, and Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}) the
 same for the five drugs. At BCL 1000~ms, without drug and with cisapride, our 0D indices are those of Table~IV of
 Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
 the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
 
-\input{tables/index_bcl_none.tex}
+\begin{figure*}
+\centering
+\includegraphics[width=0.49\textwidth]{figures/heat_none_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_none_1d.pdf}
+\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) of the 12 conductances and of $D$ (rows) against the BCL
+(columns, 350--1200~ms) without drug, in the single cell (0D, left) and the middle of the 24~cm 1D tissue (1D, right),
+each with its own singular directions at that BCL. Grey: index below 0.5; blue: 0.5 or more; steps of 0.1. Each column spans half-way to the neighbouring BCLs (steps of 50~ms below 500~ms and of 25~ms above). The drugs are in
+Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}).}
+\label{fig:heat}
+\end{figure*}
 
 
 \subsection{1D tissue}
-In the 1D tissue at BCL 1000~ms (Table~\ref{tab:bcl_none}) the conductances that are identifiable in the single cell remain identifiable,
+In the 1D tissue at BCL 1000~ms (Fig.~\ref{fig:heat}) the conductances that are identifiable in the single cell remain identifiable,
 but the indices shift. Without drug $\iota_\mathrm{Na}$ drops from 1.00 to 0.92 and $\iota_\mathrm{to}$ from 0.95 to
 0.85, while $\iota_\mathrm{K1}$ and $\iota_\mathrm{NaCa}$ rise from 0.16 and 0.18 to 0.27 and 0.26. The diffusion
 coefficient has an index of about 0.4: the direction dominated by $D$ ($\bm{v}_1$, with components 0.92 for $D$ and
@@ -403,8 +412,9 @@ by more than 0.02. At the center of the 2D tissue, 17~cm from the stimulated cor
 front is nearly planar, so the measured cell is loaded as in the 1D tissue.
 
 \subsection{Pacing rate}
-Figure~\ref{fig:bcl} shows the index of every parameter against the BCL, from 350 to 1200~ms,
-without drug, and Figs.~\ref{fig:bcl_cisapride}--\ref{fig:bcl_terfenadine} (Appendix~\ref{app:bcl}) show the drugs.
+Figure~\ref{fig:bcl} shows the index of every parameter against the BCL, from 350 to 1200~ms, without drug (the
+rows of Fig.~\ref{fig:heat} as curves), and Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl})
+show the drugs.
 Most indices change smoothly with the BCL, with a nearly constant offset between the cell and the 1D tissue
 ($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and $\iota_\mathrm{Kr}$ fall with the BCL, and $\iota_D$ in the 1D
 tissue stays between 0.38 and 0.43). The indices of
@@ -439,7 +449,7 @@ $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction stays outside the insensitive space
 500~ms and of 25~ms above) without drug, in the
 single cell (0D) and the middle of the 1D tissue (1D), each with its own singular directions at that BCL. Orange: BCLs
 where the index is at least 0.5 in the 1D tissue but below 0.5 in the cell; blue: the reverse. The drugs are in
-Figs.~\ref{fig:bcl_cisapride}--\ref{fig:bcl_terfenadine} (Appendix~\ref{app:bcl}).}
+Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}).}
 \label{fig:bcl}
 \end{figure*}
 
@@ -468,7 +478,7 @@ wavelength depends directly on the conduction velocity.
 \centering
 \caption{Identifiability index of the paced 2D tissue ($\delta = 0.25$) and of the spiral wave ($\delta_{2D} = 0.15$,
 $x = 5\%$), both along the 13 singular directions of the paced 2D tissue. Spiral values are shaded by their change from the
-paced 2D tissue, with the colour scale of Table~\ref{tab:bcl_none}.}
+paced 2D tissue, red for higher and blue for lower, light to dark for 0.01--0.04, 0.05--0.14 and 0.15 or more.}
 \label{tab:spiral}
 \vspace{0.5em}
 \setlength{\tabcolsep}{3pt}
@@ -517,50 +527,31 @@ conduction.
 \appendix
 \section{Identifiability index at every BCL with the drugs}
 \label{app:bcl}
-Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} give the indices of Table~\ref{tab:bcl_none}, and
-Figs.~\ref{fig:bcl_cisapride}--\ref{fig:bcl_terfenadine} those of Fig.~\ref{fig:bcl}, for the five drugs.
-
-\input{tables/index_bcl_cisapride.tex}
-\input{tables/index_bcl_sotalol.tex}
-\input{tables/index_bcl_mexiletine.tex}
-\input{tables/index_bcl_chlorpromazine.tex}
-\input{tables/index_bcl_terfenadine.tex}
+Figures~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} show the indices of Fig.~\ref{fig:heat} for the five drugs.
 
 \begin{figure*}
 \centering
-\includegraphics[width=\textwidth]{figures/fig_bcl_cisapride.pdf}
-\caption{As Fig.~\ref{fig:bcl}, with cisapride.}
-\label{fig:bcl_cisapride}
+\includegraphics[width=0.49\textwidth]{figures/heat_cisapride_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_cisapride_1d.pdf}\\[4pt]
+\includegraphics[width=0.49\textwidth]{figures/heat_sotalol_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_sotalol_1d.pdf}\\[4pt]
+\includegraphics[width=0.49\textwidth]{figures/heat_mexiletine_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_mexiletine_1d.pdf}
+\caption{As Fig.~\ref{fig:heat}, with cisapride, sotalol and mexiletine (top to bottom; conductance factors in
+Table~\ref{tab:drugs}).}
+\label{fig:heat_drugs}
 \end{figure*}
 
 \begin{figure*}
 \centering
-\includegraphics[width=\textwidth]{figures/fig_bcl_sotalol.pdf}
-\caption{As Fig.~\ref{fig:bcl}, with sotalol.}
-\label{fig:bcl_sotalol}
+\includegraphics[width=0.49\textwidth]{figures/heat_chlorpromazine_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_chlorpromazine_1d.pdf}\\[4pt]
+\includegraphics[width=0.49\textwidth]{figures/heat_terfenadine_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/heat_terfenadine_1d.pdf}
+\caption{As Fig.~\ref{fig:heat}, with chlorpromazine and terfenadine (top to bottom).}
+\label{fig:heat_drugs2}
 \end{figure*}
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{figures/fig_bcl_mexiletine.pdf}
-\caption{As Fig.~\ref{fig:bcl}, with mexiletine.}
-\label{fig:bcl_mexiletine}
-\end{figure*}
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{figures/fig_bcl_chlorpromazine.pdf}
-\caption{As Fig.~\ref{fig:bcl}, with chlorpromazine.}
-\label{fig:bcl_chlorpromazine}
-\end{figure*}
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{figures/fig_bcl_terfenadine.pdf}
-\caption{As Fig.~\ref{fig:bcl}, with terfenadine.}
-\label{fig:bcl_terfenadine}
-\end{figure*}
-\clearpage                               % the appendix tables before the references
+\clearpage                               % the appendix figures before the references
 
 \bibliographystyle{apsrev4-2}
 \bibliography{refs}

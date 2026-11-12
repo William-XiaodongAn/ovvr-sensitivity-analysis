@@ -180,18 +180,24 @@ class S2Search:
         return (b, c), final
 
 
-def initial_textures(drug, webgl=False):
-    """1000 s steady state of a drug: the WebGL one (webgl_steady_state, steady_states/spiral_<drug>.json), or
-    with webgl=False the authors' MATLAB state where that file exists (initial_states/*.mat)."""
-    if drug in STATES and not webgl and os.path.exists(os.path.join(r.ROOT, 'initial_states', STATES[drug])):
+def state_path(drug, bcl=1000):
+    """steady_states/spiral_<drug>.json (BCL 1000 ms) or spiral_<drug>_bcl<BCL>.json."""
+    return os.path.join(r.ROOT, 'steady_states', f'spiral_{drug}' + ('' if bcl == 1000 else f'_bcl{bcl:g}') + '.json')
+
+
+def initial_textures(drug, webgl=False, bcl=1000):
+    """1000 s steady state of a drug at the BCL: the WebGL one (webgl_steady_state, state_path), or with webgl=False
+    the authors' MATLAB state (1 Hz) where that file exists (initial_states/*.mat)."""
+    if bcl == 1000 and drug in STATES and not webgl and os.path.exists(os.path.join(r.ROOT, 'initial_states', STATES[drug])):
         return state_textures(np.asarray(loadmat(os.path.join(r.ROOT, 'initial_states', STATES[drug]))['states']).ravel())
-    return json.load(open(os.path.join(r.ROOT, 'steady_states', f'spiral_{drug}.json')))['textures']
+    return json.load(open(state_path(drug, bcl)))['textures']
 
 
-def webgl_steady_state(drug, dt=0.02, prepace_ms=1e6, headless=True):
-    """Pace a uniform 16x16 2D tissue (= one cell) at 1 Hz for prepace_ms with the drug model in WebGL and
+def webgl_steady_state(drug, dt=0.02, prepace_ms=1e6, headless=True, bcl=1000):
+    """Pace a uniform 16x16 2D tissue (= one cell) at the BCL for prepace_ms with the drug model in WebGL and
     return its state in the texture layout of load_state."""
-    session = SpiralSession(drug, spiral_ms=100, dt=dt, prepace_ms=prepace_ms, headless=headless, size=16, ds=0.4, snap=16)
+    session = SpiralSession(drug, spiral_ms=100, dt=dt, prepace_ms=prepace_ms, headless=headless, size=16, ds=0.4, snap=16,
+                            bcl=bcl)
     try:
         command(session.chrome, {'action': 'get_state'})
         wait_status(session.chrome, 'state', session.t0)
@@ -204,18 +210,27 @@ class SpiralSession:
     """One Chrome page per drug: the initial state is set once, then any number of runs."""
 
     def __init__(self, drug, spiral_ms=8000, dt=0.02, prepace_ms=None, headless=True, size=512, ds=12.0, snap=256,
-                 extra=None, webgl_state=False):
+                 extra=None, webgl_state=False, bcl=1000):
         """extra: more URL options of the app (e.g. {'s1dur': 1, 's2dur': 1}); webgl_state: start from the
-        WebGL steady state even for the drugs that have a MATLAB state."""
+        WebGL steady state even for the drugs that have a MATLAB state; bcl: period of the prepacing and of the
+        perturbed beats before S1 (S1 comes one BCL after the last beat)."""
         self.drug, self.t0 = drug, time.time()
         with open(os.path.join(r.ROOT, 'drug_dict.pkl'), 'rb') as f:
             write_drug_data(pickle.load(f), drug)
         self.server = ThreadingHTTPServer(('127.0.0.1', r.free_port()), r.Handler)
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.chrome = r.Chrome(headless=headless)
+        try:
+            self._start(drug, spiral_ms, dt, prepace_ms, size, ds, snap, extra, webgl_state, bcl)
+        except BaseException:                       # a failed start must not leave the browser running on the GPU
+            self.close()
+            raise
+
+    def _start(self, drug, spiral_ms, dt, prepace_ms, size, ds, snap, extra, webgl_state, bcl):
         prepace = 0 if prepace_ms is None else int(round(prepace_ms))
         url = (f'http://127.0.0.1:{self.server.server_address[1]}/{SPIRAL_APP}/index.html?save=post'
                f'&prepace={prepace}&spiral={int(round(spiral_ms))}&dt={dt}&size={size}&ds={ds:g}&snap={snap}'
+               + ('' if bcl == 1000 else f'&bcl={bcl:g}')
                + ''.join(f'&{k}={v}' for k, v in (extra or {}).items()))
         self.chrome.call('Page.navigate', url=url)
         for _ in range(300):
@@ -229,12 +244,12 @@ class SpiralSession:
         print(f'protocol: {self.config}', flush=True)
         if (self.config['prepace_time'] != prepace or abs(self.config['dt'] - dt) > 1e-12
                 or self.config['width'] != size or abs(self.config['ds_x'] - ds) > 1e-9
-                or self.config['snapshot_size'] != snap):
+                or self.config['snapshot_size'] != snap or abs(self.config.get('pace_period', 1000) - bcl) > 1e-9):
             raise RuntimeError('app did not pick up the URL options')
         self.chrome.eval('document.env.running = true')
         wait_status(self.chrome, 'ready', self.t0, timeout=600 if prepace_ms is None else 7200)
         if prepace_ms is None:
-            command(self.chrome, {'action': 'load_state', 'textures': initial_textures(drug, webgl_state)})
+            command(self.chrome, {'action': 'load_state', 'textures': initial_textures(drug, webgl_state, bcl)})
             wait_status(self.chrome, 'ready loaded', self.t0)
 
     def run(self, label, multipliers, out, beats=20, s2=None, search_fallback=True):

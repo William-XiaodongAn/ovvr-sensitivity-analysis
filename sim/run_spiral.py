@@ -5,8 +5,10 @@ Same model, grid and numerics as run_tissue.py --geometry 2d; differences from s
                            --basis 0d: the 13 directions of the single cell (0D), the common basis of all levels
                            (results/tissue/1d_<drug>_bcl<bcl><tissue tag>.json, sets['0d']);
                            the 13th component scales the diffusion coefficient
-    initial state        : the WebGL 1000 s steady state of the single cell for every drug (also for the
-                           conditions with a MATLAB state), then 20 beats at 1 Hz with the perturbation
+    initial state        : the WebGL 1000 s steady state of the single cell paced at the BCL for every drug (also for
+                           the conditions with a MATLAB state), then 20 beats at the BCL with the perturbation;
+                           S1 one BCL after the last beat (--bcl, default 1000 ms; the directions are those of the
+                           paced 2D tissue at the same BCL)
     S1, S2               : 1 ms pulses like every other stimulus
     measure              : H_2D = |dT|/T + |dlambda|/lambda + |dD|/lambda (rotation period, wavelength, core
                            drift); H_2D = inf if the spiral breaks up, terminates or reaches the boundary
@@ -15,6 +17,7 @@ Same model, grid and numerics as run_tissue.py --geometry 2d; differences from s
 
     python run_spiral.py --drugs none,cisapride
     python run_spiral.py --drugs none --basis 0d        # along the 0D directions (tag _24cm_v0d)
+    python run_spiral.py --drugs none --bcl 600         # paced at 600 ms before S1, 2D directions at 600 ms (tag _24cm_v2d_bcl600)
 Runs already done (results/spiral_sens/<drug><tag>/<label>.json) are not repeated.
 """
 import argparse
@@ -36,14 +39,14 @@ X_SWEEP = (0.01, 0.02, 0.03, 0.05, 0.075, 0.10, 0.125, 0.15, 0.20)
 TERMS = ('H_T', 'H_lambda', 'H_D')
 
 
-def steady_state(drug, dt):
-    """The WebGL 1000 s steady state of the single cell (steady_states/spiral_<drug>.json), made if missing."""
-    path = os.path.join(r.ROOT, 'steady_states', f'spiral_{drug}.json')
+def steady_state(drug, dt, bcl=1000):
+    """The WebGL 1000 s steady state of the single cell at the BCL (spiral_common.state_path), made if missing."""
+    path = rsp.state_path(drug, bcl)
     if not os.path.exists(path):
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        print(f'  {drug}: 1000 s WebGL steady state', flush=True)
-        textures = rsp.webgl_steady_state(drug, dt=dt)
-        json.dump({'drug': drug, 'dict_name': r.DRUGS[drug], 'dose_x_cmax': r.DOSE[drug], 'dt': dt,
+        print(f'  {drug}: 1000 s WebGL steady state at BCL {bcl:g} ms', flush=True)
+        textures = rsp.webgl_steady_state(drug, dt=dt, bcl=bcl)
+        json.dump({'drug': drug, 'dict_name': r.DRUGS[drug], 'dose_x_cmax': r.DOSE[drug], 'dt': dt, 'bcl_ms': bcl,
                    'prepace_ms': 1e6, 'textures': textures}, open(path, 'w'), indent=1)
 
 
@@ -93,7 +96,7 @@ def simulate(drug, args, runs):
                 if session is None:
                     session = SpiralSession(drug, args.spiral, args.dt, headless=not args.headed, size=args.size,
                                             ds=args.ds, snap=args.snap, extra={'s1dur': args.s12, 's2dur': args.s12},
-                                            webgl_state=True)
+                                            webgl_state=True, bcl=args.bcl)
                     if abs(session.config['s1_duration'] - args.s12) > 1e-9 or abs(session.config['s2_duration'] - args.s12) > 1e-9:
                         raise RuntimeError('the app did not pick up the S1/S2 pulse width')
                 try:
@@ -134,7 +137,7 @@ def simulate(drug, args, runs):
 
 
 def run_drug(drug, args):
-    steady_state(drug, args.dt)
+    steady_state(drug, args.dt, args.bcl)
     V, H_2d = tissue_vectors(drug, args)
     runs = [('baseline', np.ones(13))] + [(f'v{i}_eps{e:+.1f}', 1.0 + e * V[i]) for i in range(len(V)) for e in EPSILONS]
     summaries = simulate(drug, args, runs)
@@ -193,7 +196,7 @@ def write_report(res, path):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--drugs', default='none,cisapride')
-    p.add_argument('--bcl', type=float, default=1000.0, help='BCL of the paced 2D tissue vectors (the app paces at 1 Hz)')
+    p.add_argument('--bcl', type=float, default=1000.0, help='BCL of the prepacing, of the perturbed beats and of the 2D directions')
     p.add_argument('--tissue-tag', default='_L24')
     p.add_argument('--spiral', type=float, default=8000, help='ms simulated after S1')
     p.add_argument('--dt', type=float, default=0.02)
@@ -205,9 +208,7 @@ def main():
     p.add_argument('--tag', default=None, help='default _24cm_v2d / _24cm_v0d')
     p.add_argument('--headed', action='store_true')
     args = p.parse_args()
-    args.tag = args.tag or f'_24cm_v{args.basis}'
-    if args.bcl != 1000:
-        raise SystemExit('the spiral app paces the 20 perturbed beats at 1 Hz; other BCLs need the app changed first')
+    args.tag = args.tag or f'_24cm_v{args.basis}' + ('' if args.bcl == 1000 else f'_bcl{args.bcl:g}')
     for d in args.drugs.split(','):
         run_drug(d, args)
 
