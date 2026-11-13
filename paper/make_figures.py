@@ -434,16 +434,30 @@ HEAT_CMAP = 'Reds'                                             # continuous, whi
 HEAT_LEVELS = {'0d': ('0d', 'single cell (0D)'), '1d': ('own', '1D tissue')}
 
 
-def fig_heat(cond, title, level, path):
+def weighted_index(vectors, delta=DELTA, n=2):
+    """Weighted index: iota_k = sqrt(1 - sum_i w_i v_ik^2) with w_i = 1 / (1 + (H_i/delta)^n), the share of the prior
+    variance left along v_i in a linear-Gaussian model (prior +-eps, tolerance delta, response H_i at eps); the hard
+    index of the paper is the limit n -> infinity (w_i = 1 if H_i < delta, else 0)."""
+    V = np.array([v['v'] for v in vectors])
+    w = 1.0 / (1.0 + (np.array([v['H'] for v in vectors]) / delta) ** n)
+    return np.sqrt(np.clip(1.0 - (w[:, None] * V ** 2).sum(axis=0), 0.0, 1.0))
+
+
+def fig_heat(cond, title, level, path, weighted=False):
     """Index of the 12 conductances and of D (rows) against the BCL (columns) at one level; each level with its own
-    singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank."""
+    singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank.
+    weighted: the weighted index (weighted_index) instead of the hard one."""
     from matplotlib.colors import Normalize
     cmap, norm = plt.get_cmap(HEAT_CMAP), Normalize(0, 1)
     space, lab = HEAT_LEVELS[level]
     M = []
     for b in BCLS_FINE:
         f = os.path.join(TISSUE, f'1d_{cond}_bcl{b}_L24.json')
-        M.append(json.load(open(f))['spaces'][space]['0.25']['index'] if os.path.exists(f) else [np.nan] * 13)
+        if not os.path.exists(f):
+            M.append([np.nan] * 13)
+            continue
+        res = json.load(open(f))
+        M.append(weighted_index(res['sets'][space]['vectors']) if weighted else res['spaces'][space]['0.25']['index'])
     M = np.array(M).T
     x = np.array(BCLS_FINE, float)
     edges = np.r_[x[0] - (x[1] - x[0]) / 2, (x[1:] + x[:-1]) / 2, x[-1] + (x[-1] - x[-2]) / 2]
@@ -455,7 +469,7 @@ def fig_heat(cond, title, level, path):
     ax.set_yticks(range(13)); ax.set_yticklabels(LATEX_NAMES + ['$D$'], fontsize=7)
     ax.set_xticks([400, 600, 800, 1000, 1200]); ax.tick_params(length=2, labelsize=7)
     ax.set_xlabel('BCL (ms)', fontsize=8)
-    ax.set_title(f'{title}, {lab}', fontsize=8, pad=3)
+    ax.set_title(f'{title}, {lab}' + (', weighted' if weighted else ''), fontsize=8, pad=3)
     for sp in ax.spines.values():
         sp.set_visible(False)
     cax = fig.add_axes([0.88, 0.17, 0.025, 0.73])
@@ -466,10 +480,11 @@ def fig_heat(cond, title, level, path):
 
 
 def figs_heat():
-    """figures/heat_<condition>_<0d|1d>.pdf for every condition."""
+    """figures/heat_<condition>_<0d|1d>.pdf (index) and heat_<condition>_<0d|1d>_w.pdf (weighted index)."""
     for c, title in CONDS:
         for level in HEAT_LEVELS:
             fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}.pdf'))
+            fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}_w.pdf'), weighted=True)
 
 
 def bcl_thresholds():

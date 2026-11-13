@@ -76,6 +76,9 @@ var stim_duration   = 1 ;       // ms
 var pace_intensity  = 40 ;
 var record_interval = 0.2 ;     // ms
 var time_step       = 2.0*dt ;  // comp1 + comp2
+// dV/dt_max: sampled after every half step (dvsub = 1: every dt = 0.02 ms) or after comp2 only (dvsub = 2:
+// every 0.04 ms, the runs before 2026-11-12); in tissue the coarser sampling jitters with the arrival time
+var dv_every        = Math.round( num('dvsub', 1) ) ;
 var period_steps    = Math.round( bcl           / time_step ) ;
 var stim_steps      = Math.round( stim_duration / time_step ) ;
 var prepace_steps   = Math.round( prepace_time  / time_step ) ;
@@ -168,12 +171,19 @@ var dvSolver = [ 0, 1 ].map( (k) => new ComputeGL.Solver( { fragmentShader : dvd
                  inMax : { type : 't', value : dvMax[1 - k] }, dt : { type : 'f', value : dt },
                  reset : { type : 'f', value : 0.0 } },
     renderTargets : { outMax : { location : 0, target : dvMax[k] } } } ) ) ;
+var dvSolverHalf = [ 0, 1 ].map( (k) => new ComputeGL.Solver( { fragmentShader : dvdtShader.value,   // comp1: f -> s
+    vertexShader : vertShader.value,
+    uniforms : { inNew : { type : 't', value : s.vrnk }, inOld : { type : 't', value : f.vrnk },
+                 inMax : { type : 't', value : dvMax[1 - k] }, dt : { type : 'f', value : dt },
+                 reset : { type : 'f', value : 0.0 } },
+    renderTargets : { outMax : { location : 0, target : dvMax[k] } } } ) ) ;
 var dv_last = 1 ;
-function updateDvMax( reset ){
+function updateDvMax( reset, sv ){
+    sv = sv || dvSolver ;                       // dvSolver: after comp2; dvSolverHalf: after comp1
     var k = 1 - dv_last ;
-    if ( reset ) dvSolver[k].setUniform( 'reset', 1.0 ) ;
-    dvSolver[k].render() ;
-    if ( reset ) dvSolver[k].setUniform( 'reset', 0.0 ) ;
+    if ( reset ) sv[k].setUniform( 'reset', 1.0 ) ;
+    sv[k].render() ;
+    if ( reset ) sv[k].setUniform( 'reset', 0.0 ) ;
     dv_last = k ;
 }
 
@@ -251,6 +261,7 @@ var tissue = {
                patch_cells : corner ? [ 0, 0, n0d ] : [ cx - h0, cy - h0, n0d ], n : N, dx_cm : dx, D : D0, zero_d_cells : n0d, bcl : bcl, prepace_time : prepace_time,
                beats : beats, record_pre : record_pre, record_post : record_post, dt : dt,
                time_step : time_step, record_every : record_every, record_interval : record_every*time_step,
+               dvdt_interval : dv_every*dt,
                n_samples : n_samples, probes : probes, n_current_probes : N_CURRENT_PROBES,
                drug_block : drug_block, drug_name : drugData['drug_name'], state_file : state_file || null },
     run : function( list ){ list.forEach( (r) => this.queue.push( r ) ) ; return this.queue.length ; },
@@ -359,6 +370,8 @@ function frame(){
                 }
                 setStimulus( (step % period_steps) < stim_steps ) ;
                 comp1.render() ;
+                if ( dv_every === 1 && phase === 'run' && step + 1 > record_start && step + 1 <= dv_end )
+                    updateDvMax( step + 1 === record_start + 1, dvSolverHalf ) ;
                 comp2.render() ;
                 step += 1 ;
                 if ( plot ) viewStep() ;
@@ -366,7 +379,7 @@ function frame(){
                     if ( step % (50*period_steps) === 0 ) tissue.status = 'prepace ' + (step*time_step/1000) + ' s' ;
                     continue ;
                 }
-                if ( step > record_start && step <= dv_end ) updateDvMax( step === record_start + 1 ) ;
+                if ( step > record_start && step <= dv_end ) updateDvMax( dv_every !== 1 && step === record_start + 1 ) ;
                 if ( step >= record_start ){
                     if ( Irec ) recordCurrents() ;
                     if ( (step - record_start) % record_every === 0 ) recordSample() ;

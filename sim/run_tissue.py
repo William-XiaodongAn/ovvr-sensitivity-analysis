@@ -92,7 +92,7 @@ class Session(c.TissueSession):
     def _start(self, port, args, state_url):
         opts = {'n': args.n, 'dx': args.dx, 'D': args.D, 'zero': args.zero, 'bcl': args.bcl,
                 'prepace': int(round(args.prepace)), 'beats': args.beats, 'pre': 100, 'post': args.post,
-                'dt': args.dt, 'spf': args.spf}
+                'dt': args.dt, 'spf': args.spf, 'dvsub': args.dvdt_sub}
         if args.geometry == '2d':
             opts['patch'] = 'corner'
         if state_url:
@@ -447,6 +447,8 @@ def main():
     p.add_argument('--view', action='store_true', help='show the simulation in a Chrome window (same results, slower)')
     p.add_argument('--analyse-only', action='store_true', help='only recompute H, spaces and indices from the saved runs')
     p.add_argument('--with-0d', action='store_true', help='2d: also perturb along the 0D directions (common basis)')
+    p.add_argument('--dvdt-sub', type=int, default=1, choices=(1, 2),
+                   help='dV/dt_max sampled every dt (1, default) or every 2 dt = 0.04 ms (2, the runs before 2026-11-12)')
     args = p.parse_args()
     args.zero = args.zero or (4 if args.geometry == '1d' else 2)
     c.set_window(args.bcl)
