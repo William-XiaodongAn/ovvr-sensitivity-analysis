@@ -306,6 +306,17 @@ def shade(v, base):
 
 
 TABLE_BCLS = [350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200]
+TABLE_FULL = 0.3                                               # change at which the shade is full (upc / dnc)
+
+
+def shade_cont(v, base, full=TABLE_FULL):
+    """Cell colour by the change from base, continuous: upc!p (higher) or dnc!p (lower), p = 100 |change| / full,
+    capped at 100; no colour if the two values agree to two decimals."""
+    d = round(v, 2) - round(base, 2)
+    if abs(d) < 0.005:
+        return f'{v:.2f}'
+    p = int(round(min(abs(d) / full, 1.0) * 100))
+    return '\\cellcolor{' + ('upc' if d > 0 else 'dnc') + f'!{p}}}{v:.2f}'
 
 
 def table_bcl():
@@ -331,14 +342,14 @@ def table_bcl():
                     elif b == jref:
                         cells.append(r'\cellcolor{gray!25}' + f'{v:.2f}')
                     else:
-                        cells.append(shade(v, M[r, jref]))
+                        cells.append(shade_cont(v, M[r, jref]))
                 rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
                    r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
                    r'tissue (1D), each with its own singular directions at that BCL. Values are shaded by their change '
-                   r'from BCL 1000~ms at the same level (grey column), red for higher and blue for lower, light to '
-                   r'dark for 0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in '
+                   r'from BCL 1000~ms at the same level (grey column), red for higher and blue for lower; the shade '
+                   r'grows linearly with the size of the change and is full from 0.3. The drugs are in '
                    r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
@@ -349,12 +360,11 @@ def table_bcl():
                  r'$\tilde\iota_k$ at BCL (ms) & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
         lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}']
         if c == 'none':                                       # colour key below the table
-            key = [('dn3', r'$\le -0.15$'), ('dn2', r'$[-0.14, -0.05]$'), ('dn1', r'$[-0.04, -0.01]$'),
-                   ('white', '0'), ('up1', r'$[0.01, 0.04]$'), ('up2', r'$[0.05, 0.14]$'),
-                   ('up3', r'$\ge 0.15$'), ('gray!25', 'reference')]
+            key = [('dnc', 'lower than at BCL 1000~ms'), ('upc', 'higher than at BCL 1000~ms'),
+                   ('gray!25', 'BCL 1000~ms (reference)')]
             lines += [r'\par\vspace{5pt}',
-                      r'\mbox{\footnotesize $\Delta\tilde\iota_k$ from BCL 1000~ms:\enspace '
-                      + r'\enspace '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key) + '}']
+                      r'\mbox{\footnotesize '
+                      + r'\qquad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key) + '}']
         lines += [r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
