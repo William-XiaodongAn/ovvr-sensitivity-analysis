@@ -329,7 +329,7 @@ def table_bcl():
                     if np.isnan(v):
                         cells.append('--')
                     elif b == jref:
-                        cells.append(r'\cellcolor{gray!60}' + f'{v:.2f}')
+                        cells.append(r'\cellcolor{gray!25}' + f'{v:.2f}')
                     else:
                         cells.append(shade(v, M[r, jref]))
                 rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
