@@ -314,7 +314,7 @@ def colour_key(than, ref):
     grows linearly with the change and is full at TABLE_FULL."""
     key = [('dnc', 'lower than ' + than), ('upc', 'higher than ' + than), ('gray!25', ref + ' (reference)')]
     return (r'\mbox{\footnotesize ' + r'\qquad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key)
-            + r'\qquad (full colour at a change of ' + f'{TABLE_FULL:g}' + ')}')
+            + r'\qquad (the darker the colour, the larger the change)}')
 
 
 def shade_cont(v, base, full=TABLE_FULL):
