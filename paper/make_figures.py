@@ -354,7 +354,8 @@ def table_bcl():
                 rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
-                   r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
+                   r'without drug at BCLs from 350 to 1200~ms (columns, BCL in ms), in the single cell (0D) and the '
+                   r'middle of the 24~cm 1D '
                    r'tissue (1D), each with its own singular directions at that BCL; the colour gives the change from '
                    r'BCL 1000~ms at the same level. The drugs are in '
                    r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
