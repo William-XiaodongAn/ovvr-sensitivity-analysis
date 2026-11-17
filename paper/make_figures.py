@@ -347,7 +347,15 @@ def table_bcl():
                  r'\label{tab:bcl_' + c + '}', r'\begin{adjustbox}{width=\textwidth}',
                  r'\begin{tabular}{' + spec + '}', r'\toprule',
                  r'$\tilde\iota_k$ at BCL (ms) & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
-        lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}', r'\end{table*}']
+        lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}']
+        if c == 'none':                                       # colour key below the table
+            key = [('dn3', r'$\le -0.15$'), ('dn2', r'$[-0.14, -0.05]$'), ('dn1', r'$[-0.04, -0.01]$'),
+                   ('white', '0'), ('up1', r'$[0.01, 0.04]$'), ('up2', r'$[0.05, 0.14]$'),
+                   ('up3', r'$\ge 0.15$'), ('gray!25', 'reference')]
+            lines += [r'\par\vspace{5pt}',
+                      r'\mbox{\footnotesize $\Delta\tilde\iota_k$ from BCL 1000~ms:\enspace '
+                      + r'\enspace '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key) + '}']
+        lines += [r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
 
