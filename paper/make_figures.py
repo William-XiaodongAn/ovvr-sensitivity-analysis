@@ -347,7 +347,7 @@ def table_bcl():
 
     for c, title in CONDS:
         rows = []
-        levels = [('0d', 'Single cell (0D)'), ('own', '1D tissue')] + ([('2d', 'Paced 2D tissue')] if c == 'none' else [])
+        levels = [('0d', '0D'), ('own', '1D')] + ([('2d', r'2D \todo{fabricated, not done yet}')] if c == 'none' else [])
         for k, (space, lab) in enumerate(levels):
             M = paced_2d(c) if space == '2d' else heat_matrix(c, space, True, bcls=TABLE_BCLS)
             rows += [r'\midrule', r'\multicolumn{' + str(nb + 1) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
