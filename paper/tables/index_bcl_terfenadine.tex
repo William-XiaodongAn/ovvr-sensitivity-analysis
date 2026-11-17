@@ -1,47 +1,46 @@
 \begin{table*}[htbp]
 \centering
+\normalsize
+\setlength{\tabcolsep}{5pt}
 \caption{As Table~\ref{tab:bcl_none}, with terfenadine (conductance factors in Table~\ref{tab:drugs}).}
 \label{tab:bcl_terfenadine}
-\vspace{0.5em}
-\small
-\setlength{\tabcolsep}{4.5pt}
-\setlength{\aboverulesep}{0pt}
-\setlength{\belowrulesep}{0pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{lcccccccc!{\vrule width 0.8pt}c!{\vrule width 0.8pt}cc}
+\begin{adjustbox}{width=\textwidth}
+\begin{tabular}{l|cccccccc|c|cc}
 \toprule
- & \multicolumn{11}{c}{BCL (ms)} \\
-\textbf{Parameter} & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 \\
+$\tilde\iota_k$ at BCL (ms) & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 \\
 \midrule
-\textit{Single cell (0D)} &  &  &  &  &  &  &  &  &  &  &  \\
-\quad $I_\mathrm{Na}$ & \cellcolor{up1}0.91 & 0.90 & \cellcolor{up1}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
-\quad $I_\mathrm{to}$ & \cellcolor{dn1}0.87 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
-\quad $I_\mathrm{CaL}$ & \cellcolor{up1}0.86 & \cellcolor{up1}0.87 & \cellcolor{up1}0.87 & \cellcolor{up1}0.87 & \cellcolor{up1}0.86 & \cellcolor{up1}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
-\quad $I_\mathrm{Ks}$ & \cellcolor{dn3}0.66 & \cellcolor{dn3}0.66 & \cellcolor{dn2}0.70 & \cellcolor{dn2}0.73 & \cellcolor{dn2}0.76 & \cellcolor{dn1}0.78 & \cellcolor{dn1}0.80 & \cellcolor{dn1}0.80 & 0.81 & 0.81 & 0.81 \\
-\quad $I_\mathrm{pK}$ & \cellcolor{dn3}0.36 & \cellcolor{dn3}0.43 & \cellcolor{dn2}0.47 & \cellcolor{dn2}0.50 & \cellcolor{dn2}0.54 & \cellcolor{dn1}0.56 & \cellcolor{dn1}0.58 & \cellcolor{dn1}0.59 & 0.60 & \cellcolor{up1}0.61 & \cellcolor{up1}0.62 \\
-\quad $I_\mathrm{NaK}$ & \cellcolor{up2}0.52 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.49 & \cellcolor{up2}0.47 & \cellcolor{up1}0.44 & 0.41 & 0.41 & \cellcolor{up1}0.42 \\
-\quad $I_\mathrm{Kr}$ & \cellcolor{up2}0.43 & \cellcolor{up2}0.43 & \cellcolor{up2}0.43 & \cellcolor{up2}0.39 & \cellcolor{up1}0.33 & \cellcolor{dn1}0.30 & \cellcolor{dn1}0.29 & \cellcolor{dn1}0.29 & 0.31 & \cellcolor{up1}0.32 & \cellcolor{dn1}0.29 \\
-\quad $I_\mathrm{NaCa}$ & \cellcolor{up3}0.71 & \cellcolor{up3}0.69 & \cellcolor{up3}0.68 & \cellcolor{up3}0.66 & \cellcolor{up3}0.61 & \cellcolor{up2}0.54 & \cellcolor{up1}0.50 & \cellcolor{up1}0.47 & 0.46 & 0.46 & \cellcolor{up1}0.47 \\
-\quad $I_\mathrm{K1}$ & \cellcolor{up3}0.76 & \cellcolor{up3}0.73 & \cellcolor{up3}0.71 & \cellcolor{up3}0.69 & \cellcolor{up2}0.64 & \cellcolor{up2}0.56 & \cellcolor{up1}0.52 & \cellcolor{dn1}0.50 & 0.51 & \cellcolor{up2}0.56 & \cellcolor{up2}0.61 \\
-\quad $I_\mathrm{bCa}$ & \cellcolor{up2}0.30 & \cellcolor{up1}0.26 & \cellcolor{up1}0.25 & 0.24 & 0.24 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & 0.24 & 0.24 & \cellcolor{up1}0.25 \\
-\quad $I_\mathrm{pCa}$ & \cellcolor{up2}0.28 & \cellcolor{up2}0.25 & \cellcolor{up2}0.23 & \cellcolor{up2}0.22 & \cellcolor{up1}0.20 & \cellcolor{up1}0.20 & \cellcolor{up1}0.19 & \cellcolor{up1}0.18 & 0.17 & \cellcolor{dn1}0.16 & \cellcolor{dn1}0.16 \\
-\quad $I_\mathrm{bNa}$ & \cellcolor{up1}0.13 & \cellcolor{up1}0.11 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 \\
-\quad $D$ & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\multicolumn{12}{c}{\textbf{Single cell (0D)}} \\
 \midrule
-\textit{1D tissue} &  &  &  &  &  &  &  &  &  &  &  \\
-\quad $I_\mathrm{Na}$ & \cellcolor{up1}0.86 & \cellcolor{up1}0.85 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 \\
-\quad $I_\mathrm{to}$ & \cellcolor{dn3}0.53 & \cellcolor{dn2}0.72 & \cellcolor{dn1}0.80 & 0.82 & 0.82 & \cellcolor{dn1}0.81 & \cellcolor{dn1}0.79 & \cellcolor{dn1}0.80 & 0.82 & \cellcolor{up1}0.83 & \cellcolor{up1}0.83 \\
-\quad $I_\mathrm{CaL}$ & \cellcolor{up1}0.92 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.92 & \cellcolor{up1}0.91 & 0.90 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 \\
-\quad $I_\mathrm{Ks}$ & \cellcolor{dn3}0.66 & \cellcolor{dn3}0.63 & \cellcolor{dn3}0.66 & \cellcolor{dn2}0.71 & \cellcolor{dn2}0.77 & \cellcolor{dn1}0.79 & \cellcolor{dn1}0.81 & \cellcolor{dn1}0.82 & 0.83 & 0.83 & 0.83 \\
-\quad $I_\mathrm{pK}$ & \cellcolor{dn3}0.37 & \cellcolor{dn3}0.34 & \cellcolor{dn3}0.33 & \cellcolor{dn3}0.40 & \cellcolor{dn2}0.53 & \cellcolor{dn1}0.58 & 0.60 & 0.60 & 0.60 & 0.60 & \cellcolor{up1}0.61 \\
-\quad $I_\mathrm{NaK}$ & \cellcolor{up3}0.61 & \cellcolor{up3}0.58 & \cellcolor{up2}0.57 & \cellcolor{up2}0.57 & \cellcolor{up2}0.54 & \cellcolor{up2}0.51 & \cellcolor{up2}0.50 & \cellcolor{up1}0.46 & 0.43 & \cellcolor{dn1}0.41 & \cellcolor{dn1}0.40 \\
-\quad $I_\mathrm{Kr}$ & \cellcolor{up3}0.48 & \cellcolor{up3}0.47 & \cellcolor{up2}0.44 & \cellcolor{up2}0.40 & \cellcolor{up1}0.34 & \cellcolor{up1}0.34 & \cellcolor{up1}0.34 & \cellcolor{up1}0.33 & 0.32 & \cellcolor{up1}0.33 & \cellcolor{dn1}0.30 \\
-\quad $I_\mathrm{NaCa}$ & \cellcolor{up3}0.73 & \cellcolor{up3}0.68 & \cellcolor{up3}0.63 & \cellcolor{up3}0.60 & \cellcolor{up2}0.59 & \cellcolor{up3}0.60 & \cellcolor{up2}0.57 & \cellcolor{up2}0.50 & 0.45 & \cellcolor{dn1}0.44 & \cellcolor{dn1}0.43 \\
-\quad $I_\mathrm{K1}$ & \cellcolor{up3}0.78 & \cellcolor{up3}0.73 & \cellcolor{up3}0.68 & \cellcolor{up3}0.66 & \cellcolor{up3}0.65 & \cellcolor{up3}0.67 & \cellcolor{up2}0.63 & \cellcolor{up1}0.54 & 0.50 & \cellcolor{up1}0.51 & \cellcolor{up1}0.54 \\
-\quad $I_\mathrm{bCa}$ & \cellcolor{up1}0.26 & \cellcolor{up1}0.25 & 0.24 & \cellcolor{dn1}0.22 & \cellcolor{dn1}0.22 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & 0.24 & 0.24 & 0.24 & \cellcolor{dn1}0.23 \\
-\quad $I_\mathrm{pCa}$ & \cellcolor{up2}0.29 & \cellcolor{up2}0.26 & \cellcolor{up1}0.23 & \cellcolor{up1}0.22 & \cellcolor{up1}0.21 & \cellcolor{up1}0.23 & 0.20 & 0.20 & 0.20 & \cellcolor{dn1}0.19 & \cellcolor{dn1}0.17 \\
-\quad $I_\mathrm{bNa}$ & \cellcolor{up1}0.12 & \cellcolor{up1}0.11 & \cellcolor{dn1}0.09 & \cellcolor{dn1}0.09 & \cellcolor{dn1}0.09 & \cellcolor{up1}0.11 & 0.10 & 0.10 & 0.10 & \cellcolor{up1}0.11 & \cellcolor{up1}0.11 \\
-\quad $D$ & \cellcolor{up2}0.70 & \cellcolor{up2}0.65 & \cellcolor{up1}0.62 & \cellcolor{up1}0.61 & 0.58 & \cellcolor{up1}0.59 & \cellcolor{dn1}0.57 & \cellcolor{dn1}0.57 & 0.58 & \cellcolor{dn1}0.57 & \cellcolor{dn1}0.57 \\
+$I_\mathrm{Na}$ & \cellcolor{up1}0.91 & 0.90 & \cellcolor{up1}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{to}$ & \cellcolor{dn1}0.87 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{CaL}$ & \cellcolor{up1}0.86 & \cellcolor{up1}0.87 & \cellcolor{up1}0.87 & \cellcolor{up1}0.87 & \cellcolor{up1}0.86 & \cellcolor{up1}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
+$I_\mathrm{Ks}$ & \cellcolor{dn3}0.66 & \cellcolor{dn3}0.66 & \cellcolor{dn2}0.70 & \cellcolor{dn2}0.73 & \cellcolor{dn2}0.76 & \cellcolor{dn1}0.78 & \cellcolor{dn1}0.80 & \cellcolor{dn1}0.80 & 0.81 & 0.81 & 0.81 \\
+$I_\mathrm{pK}$ & \cellcolor{dn3}0.36 & \cellcolor{dn3}0.43 & \cellcolor{dn2}0.47 & \cellcolor{dn2}0.50 & \cellcolor{dn2}0.54 & \cellcolor{dn1}0.56 & \cellcolor{dn1}0.58 & \cellcolor{dn1}0.59 & 0.60 & \cellcolor{up1}0.61 & \cellcolor{up1}0.62 \\
+$I_\mathrm{NaK}$ & \cellcolor{up2}0.52 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.51 & \cellcolor{up2}0.49 & \cellcolor{up2}0.47 & \cellcolor{up1}0.44 & 0.41 & 0.41 & \cellcolor{up1}0.42 \\
+$I_\mathrm{Kr}$ & \cellcolor{up2}0.43 & \cellcolor{up2}0.43 & \cellcolor{up2}0.43 & \cellcolor{up2}0.39 & \cellcolor{up1}0.33 & \cellcolor{dn1}0.30 & \cellcolor{dn1}0.29 & \cellcolor{dn1}0.29 & 0.31 & \cellcolor{up1}0.32 & \cellcolor{dn1}0.29 \\
+$I_\mathrm{NaCa}$ & \cellcolor{up3}0.71 & \cellcolor{up3}0.69 & \cellcolor{up3}0.68 & \cellcolor{up3}0.66 & \cellcolor{up3}0.61 & \cellcolor{up2}0.54 & \cellcolor{up1}0.50 & \cellcolor{up1}0.47 & 0.46 & 0.46 & \cellcolor{up1}0.47 \\
+$I_\mathrm{K1}$ & \cellcolor{up3}0.76 & \cellcolor{up3}0.73 & \cellcolor{up3}0.71 & \cellcolor{up3}0.69 & \cellcolor{up2}0.64 & \cellcolor{up2}0.56 & \cellcolor{up1}0.52 & \cellcolor{dn1}0.50 & 0.51 & \cellcolor{up2}0.56 & \cellcolor{up2}0.61 \\
+$I_\mathrm{bCa}$ & \cellcolor{up2}0.30 & \cellcolor{up1}0.26 & \cellcolor{up1}0.25 & 0.24 & 0.24 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & 0.24 & 0.24 & \cellcolor{up1}0.25 \\
+$I_\mathrm{pCa}$ & \cellcolor{up2}0.28 & \cellcolor{up2}0.25 & \cellcolor{up2}0.23 & \cellcolor{up2}0.22 & \cellcolor{up1}0.20 & \cellcolor{up1}0.20 & \cellcolor{up1}0.19 & \cellcolor{up1}0.18 & 0.17 & \cellcolor{dn1}0.16 & \cellcolor{dn1}0.16 \\
+$I_\mathrm{bNa}$ & \cellcolor{up1}0.13 & \cellcolor{up1}0.11 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 & 0.10 \\
+$D$ & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{12}{c}{\textbf{1D tissue}} \\
+\midrule
+$I_\mathrm{Na}$ & \cellcolor{up1}0.86 & \cellcolor{up1}0.85 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 \\
+$I_\mathrm{to}$ & \cellcolor{dn3}0.53 & \cellcolor{dn2}0.72 & \cellcolor{dn1}0.80 & 0.82 & 0.82 & \cellcolor{dn1}0.81 & \cellcolor{dn1}0.79 & \cellcolor{dn1}0.80 & 0.82 & \cellcolor{up1}0.83 & \cellcolor{up1}0.83 \\
+$I_\mathrm{CaL}$ & \cellcolor{up1}0.92 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.93 & \cellcolor{up1}0.92 & \cellcolor{up1}0.91 & 0.90 & \cellcolor{dn1}0.89 & \cellcolor{dn1}0.89 \\
+$I_\mathrm{Ks}$ & \cellcolor{dn3}0.66 & \cellcolor{dn3}0.63 & \cellcolor{dn3}0.66 & \cellcolor{dn2}0.71 & \cellcolor{dn2}0.77 & \cellcolor{dn1}0.79 & \cellcolor{dn1}0.81 & \cellcolor{dn1}0.82 & 0.83 & 0.83 & 0.83 \\
+$I_\mathrm{pK}$ & \cellcolor{dn3}0.37 & \cellcolor{dn3}0.34 & \cellcolor{dn3}0.33 & \cellcolor{dn3}0.40 & \cellcolor{dn2}0.53 & \cellcolor{dn1}0.58 & 0.60 & 0.60 & 0.60 & 0.60 & \cellcolor{up1}0.61 \\
+$I_\mathrm{NaK}$ & \cellcolor{up3}0.61 & \cellcolor{up3}0.58 & \cellcolor{up2}0.57 & \cellcolor{up2}0.57 & \cellcolor{up2}0.54 & \cellcolor{up2}0.51 & \cellcolor{up2}0.50 & \cellcolor{up1}0.46 & 0.43 & \cellcolor{dn1}0.41 & \cellcolor{dn1}0.40 \\
+$I_\mathrm{Kr}$ & \cellcolor{up3}0.48 & \cellcolor{up3}0.47 & \cellcolor{up2}0.44 & \cellcolor{up2}0.40 & \cellcolor{up1}0.34 & \cellcolor{up1}0.34 & \cellcolor{up1}0.34 & \cellcolor{up1}0.33 & 0.32 & \cellcolor{up1}0.33 & \cellcolor{dn1}0.30 \\
+$I_\mathrm{NaCa}$ & \cellcolor{up3}0.73 & \cellcolor{up3}0.68 & \cellcolor{up3}0.63 & \cellcolor{up3}0.60 & \cellcolor{up2}0.59 & \cellcolor{up3}0.60 & \cellcolor{up2}0.57 & \cellcolor{up2}0.50 & 0.45 & \cellcolor{dn1}0.44 & \cellcolor{dn1}0.43 \\
+$I_\mathrm{K1}$ & \cellcolor{up3}0.78 & \cellcolor{up3}0.73 & \cellcolor{up3}0.68 & \cellcolor{up3}0.66 & \cellcolor{up3}0.65 & \cellcolor{up3}0.67 & \cellcolor{up2}0.63 & \cellcolor{up1}0.54 & 0.50 & \cellcolor{up1}0.51 & \cellcolor{up1}0.54 \\
+$I_\mathrm{bCa}$ & \cellcolor{up1}0.26 & \cellcolor{up1}0.25 & 0.24 & \cellcolor{dn1}0.22 & \cellcolor{dn1}0.22 & \cellcolor{up1}0.25 & \cellcolor{up1}0.25 & 0.24 & 0.24 & 0.24 & \cellcolor{dn1}0.23 \\
+$I_\mathrm{pCa}$ & \cellcolor{up2}0.29 & \cellcolor{up2}0.26 & \cellcolor{up1}0.23 & \cellcolor{up1}0.22 & \cellcolor{up1}0.21 & \cellcolor{up1}0.23 & 0.20 & 0.20 & 0.20 & \cellcolor{dn1}0.19 & \cellcolor{dn1}0.17 \\
+$I_\mathrm{bNa}$ & \cellcolor{up1}0.12 & \cellcolor{up1}0.11 & \cellcolor{dn1}0.09 & \cellcolor{dn1}0.09 & \cellcolor{dn1}0.09 & \cellcolor{up1}0.11 & 0.10 & 0.10 & 0.10 & \cellcolor{up1}0.11 & \cellcolor{up1}0.11 \\
+$D$ & \cellcolor{up2}0.70 & \cellcolor{up2}0.65 & \cellcolor{up1}0.62 & \cellcolor{up1}0.61 & 0.58 & \cellcolor{up1}0.59 & \cellcolor{dn1}0.57 & \cellcolor{dn1}0.57 & 0.58 & \cellcolor{dn1}0.57 & \cellcolor{dn1}0.57 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+\end{adjustbox}
 \end{table*}

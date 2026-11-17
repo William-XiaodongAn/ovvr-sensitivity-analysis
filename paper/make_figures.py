@@ -316,15 +316,12 @@ def table_bcl():
     names = LATEX_NAMES + ['$D$']
     nb = len(TABLE_BCLS)
     jref = TABLE_BCLS.index(1000)
-    spec = 'l' + 'c' * jref + '!{\\vrule width 0.8pt}c!{\\vrule width 0.8pt}' + 'c' * (nb - jref - 1)
-    blank = ' & ' * nb
+    spec = 'l|' + 'c' * jref + '|c|' + 'c' * (nb - jref - 1)
     for c, title in CONDS:
         rows = []
         for k, (space, lab) in enumerate((('0d', 'Single cell (0D)'), ('own', '1D tissue'))):
             M = heat_matrix(c, space, True, bcls=TABLE_BCLS)
-            if k:
-                rows.append(r'\midrule')
-            rows.append(r'\textit{' + lab + '}' + blank + r' \\')
+            rows += [r'\midrule', r'\multicolumn{' + str(nb + 1) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
             for r, nm in enumerate(names):
                 cells = []
                 for b in range(nb):
@@ -335,7 +332,7 @@ def table_bcl():
                         cells.append(f'{v:.2f}')
                     else:
                         cells.append(shade(v, M[r, jref]))
-                rows.append(r'\quad ' + nm + ' & ' + ' & '.join(cells) + r' \\')
+                rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
                    r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
@@ -346,13 +343,11 @@ def table_bcl():
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
                    r'Table~\ref{tab:drugs}).}')
-        lines = [r'\begin{table*}[htbp]', r'\centering', cap, r'\label{tab:bcl_' + c + '}', r'\vspace{0.5em}',
-                 r'\small', r'\setlength{\tabcolsep}{4.5pt}', r'\setlength{\aboverulesep}{0pt}',
-                 r'\setlength{\belowrulesep}{0pt}', r'\renewcommand{\arraystretch}{1.12}',
+        lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
+                 r'\label{tab:bcl_' + c + '}', r'\begin{adjustbox}{width=\textwidth}',
                  r'\begin{tabular}{' + spec + '}', r'\toprule',
-                 r' & \multicolumn{' + str(nb) + r'}{c}{BCL (ms)} \\',
-                 r'\textbf{Parameter} & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\', r'\midrule']
-        lines += rows + [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
+                 r'$\tilde\iota_k$ at BCL (ms) & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
+        lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}', r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
 
