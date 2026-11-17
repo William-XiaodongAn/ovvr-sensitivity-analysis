@@ -364,7 +364,7 @@ def table_bcl():
         lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
                  r'\label{tab:bcl_' + c + '}', r'\begin{adjustbox}{width=\textwidth}',
                  r'\begin{tabular}{' + spec + '}', r'\toprule',
-                 r'BCL (ms) & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
+                 r'BCL & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
         lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}',
                          r'\par\vspace{5pt}', colour_key('at BCL 1000~ms', 'BCL 1000~ms'), r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
