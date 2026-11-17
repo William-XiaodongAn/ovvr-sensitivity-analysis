@@ -10,6 +10,18 @@ OL=${1:-$HERE/../overleaf-paper}
 
 cd "$OL"
 git pull -q
+# Stop if Overleaf has edits made since the last sync: they would be overwritten. Bring them into paper/ first,
+# or run with FORCE=1 to overwrite them on purpose.
+last=$(git log --format=%H --grep='^Sync from tnnp-tissue-identifiability' -n 1)
+if [ -n "$last" ] && [ "${FORCE:-0}" != 1 ]; then
+    edits=$(git log --format=%H "$last"..HEAD --invert-grep --grep='^Sync from tnnp-tissue-identifiability')
+    if [ -n "$edits" ]; then
+        echo "Overleaf has edits since the last sync (not overwritten; bring them into paper/ or rerun with FORCE=1):"
+        git log --format='  %h %an %ad %s' --date=format:'%m-%d %H:%M' --stat "$last"..HEAD \
+            --invert-grep --grep='^Sync from tnnp-tissue-identifiability'
+        exit 1
+    fi
+fi
 cp "$HERE/paper/main.tex" "$HERE/paper/refs.bib" "$HERE/paper/make_figures.py" .
 [ -f "$HERE/paper/main.pdf" ] && cp "$HERE/paper/main.pdf" .      # the local build, so no stale PDF is left
 mkdir -p figures tables
