@@ -2,12 +2,14 @@
 \centering
 \normalsize
 \setlength{\tabcolsep}{5pt}
-\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. Values are shaded by their change from BCL 1000~ms at the same level (grey column), red for higher and blue for lower; the shade grows linearly with the size of the change and is full from 0.3. The drugs are in Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}
+\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL; the colour gives the change from BCL 1000~ms at the same level. The drugs are in Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}
 \label{tab:bcl_none}
 \begin{adjustbox}{width=\textwidth}
 \begin{tabular}{l|cccccccc|c|cc}
 \toprule
-$\tilde\iota_k$ at BCL (ms) & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 \\
+ & \multicolumn{11}{c}{BCL (ms)} \\
+\cmidrule(lr){2-12}
+\textbf{Parameter} & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 \\
 \midrule
 \multicolumn{12}{c}{\textbf{Single cell (0D)}} \\
 \midrule
@@ -44,5 +46,5 @@ $D$ & \cellcolor{upc!33}0.68 & \cellcolor{upc!23}0.65 & \cellcolor{upc!17}0.63 &
 \end{tabular}%
 \end{adjustbox}
 \par\vspace{5pt}
-\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)}
+\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)\qquad (full colour at a change of 0.3)}
 \end{table*}

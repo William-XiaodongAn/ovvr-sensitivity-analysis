@@ -309,6 +309,14 @@ TABLE_BCLS = [350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200]
 TABLE_FULL = 0.3                                               # change at which the shade is full (upc / dnc)
 
 
+def colour_key(than, ref):
+    """Key line below a table: blue lower / red higher than the reference, grey the reference column; the shade
+    grows linearly with the change and is full at TABLE_FULL."""
+    key = [('dnc', 'lower than ' + than), ('upc', 'higher than ' + than), ('gray!25', ref + ' (reference)')]
+    return (r'\mbox{\footnotesize ' + r'\qquad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key)
+            + r'\qquad (full colour at a change of ' + f'{TABLE_FULL:g}' + ')}')
+
+
 def shade_cont(v, base, full=TABLE_FULL):
     """Cell colour by the change from base, continuous: upc!p (higher) or dnc!p (lower), p = 100 |change| / full,
     capped at 100; no colour if the two values agree to two decimals."""
@@ -347,9 +355,8 @@ def table_bcl():
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
                    r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
-                   r'tissue (1D), each with its own singular directions at that BCL. Values are shaded by their change '
-                   r'from BCL 1000~ms at the same level (grey column), red for higher and blue for lower; the shade '
-                   r'grows linearly with the size of the change and is full from 0.3. The drugs are in '
+                   r'tissue (1D), each with its own singular directions at that BCL; the colour gives the change from '
+                   r'BCL 1000~ms at the same level. The drugs are in '
                    r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
@@ -357,15 +364,11 @@ def table_bcl():
         lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
                  r'\label{tab:bcl_' + c + '}', r'\begin{adjustbox}{width=\textwidth}',
                  r'\begin{tabular}{' + spec + '}', r'\toprule',
-                 r'$\tilde\iota_k$ at BCL (ms) & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
-        lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}']
-        if c == 'none':                                       # colour key below the table
-            key = [('dnc', 'lower than at BCL 1000~ms'), ('upc', 'higher than at BCL 1000~ms'),
-                   ('gray!25', 'BCL 1000~ms (reference)')]
-            lines += [r'\par\vspace{5pt}',
-                      r'\mbox{\footnotesize '
-                      + r'\qquad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key) + '}']
-        lines += [r'\end{table*}']
+                 r' & \multicolumn{' + str(nb) + r'}{c}{BCL (ms)} \\',
+                 r'\cmidrule(lr){2-' + str(nb + 1) + '}',
+                 r'\textbf{Parameter} & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
+        lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}',
+                         r'\par\vspace{5pt}', colour_key('at BCL 1000~ms', 'BCL 1000~ms'), r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
 
@@ -556,10 +559,11 @@ def table_spiral():
         cells = []
         for c, _ in SPIRAL_CONDS:
             i2, isp = data[c]
-            cells.append('--' if i2 is None else f'{i2[k]:.2f}')
-            cells.append('--' if isp is None else shade(isp[k], i2[k]))
+            cells.append('--' if i2 is None else r'\cellcolor{gray!25}' + f'{i2[k]:.2f}')
+            cells.append('--' if isp is None else shade_cont(isp[k], i2[k]))
         rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
     open(os.path.join(TAB, 'index_spiral.tex'), 'w').write('\n'.join(rows) + '\n' + r'\bottomrule' + '\n')
+    open(os.path.join(TAB, 'key_spiral.tex'), 'w').write(colour_key('the paced 2D tissue', 'Paced 2D') + '\n')
 
 
 def max_2d_vs_1d():
