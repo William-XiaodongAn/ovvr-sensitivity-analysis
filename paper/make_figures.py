@@ -500,15 +500,12 @@ def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=No
 
 
 def figs_heat():
-    """figures/heat_<condition>_<0d|1d>.pdf (index), heat_<condition>_<0d|1d>_w.pdf (weighted index) and, without drug,
-    rel_none_<0d|1d>[_w].pdf (change from the single cell at BCL 1000 ms)."""
+    """figures/heat_<condition>_<0d|1d>_w.pdf (weighted index) and rel_<condition>_<0d|1d>_w.pdf (its change from the
+    single cell at BCL 1000 ms). The hard index is only described in the text."""
     for c, title in CONDS:
         for level in HEAT_LEVELS:
-            fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}.pdf'))
             fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}_w.pdf'), weighted=True)
-            if c == 'none':                                 # change from the single cell at BCL 1000 ms
-                fig_heat(c, title, level, os.path.join(FIG, f'rel_{c}_{level}.pdf'), relative=True)
-                fig_heat(c, title, level, os.path.join(FIG, f'rel_{c}_{level}_w.pdf'), weighted=True, relative=True)
+            fig_heat(c, title, level, os.path.join(FIG, f'rel_{c}_{level}_w.pdf'), weighted=True, relative=True)
 
 
 def bcl_thresholds():
@@ -573,7 +570,6 @@ if __name__ == '__main__':
     if os.path.isdir(os.path.join(raw, 'tissue')):     # Table I reads the factors from the runs
         table_drugs()
     table_bcl(); table_spiral()
-    figs_bcl()
     figs_heat()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
