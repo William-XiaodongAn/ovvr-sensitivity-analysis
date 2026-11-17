@@ -462,13 +462,13 @@ def heat_matrix(cond, space, weighted=False, tissue=None, bcls=None):
 def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=None):
     """Index of the 12 conductances and of D (rows) against the BCL (columns) at one level; each level with its own
     singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank.
-    weighted: the weighted index (weighted_index) instead of the hard one. relative: the change from the single cell
-    at BCL 1000 ms of the same condition (blue lower, red higher). tissue: another results/tissue folder."""
+    weighted: the weighted index (weighted_index) instead of the hard one. relative: the change from the same level
+    and condition at BCL 1000 ms (blue lower, red higher; the reference column framed). tissue: another results/tissue folder."""
     from matplotlib.colors import Normalize, TwoSlopeNorm
     space, lab = HEAT_LEVELS[level]
     M = heat_matrix(cond, space, weighted, tissue)
     if relative:
-        ref = heat_matrix(cond, '0d', weighted, tissue, [1000])[:, 0]
+        ref = heat_matrix(cond, space, weighted, tissue, [1000])[:, 0]     # the same level at BCL 1000 ms
         M = M - ref[:, None]
         cmap, norm = plt.get_cmap('RdBu_r'), TwoSlopeNorm(0, -HEAT_REL_LIMIT, HEAT_REL_LIMIT)
     else:
@@ -480,21 +480,21 @@ def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=No
     ax.pcolormesh(edges, np.arange(14) - 0.5, np.ma.masked_invalid(M), cmap=cmap, norm=norm, edgecolor='face', lw=0,
                   rasterized=True)                            # one 600 dpi image: no seams between the cells
     ax.set_ylim(12.5, -0.5); ax.set_xlim(edges[0], edges[-1])
-    if relative and level == '0d':                    # the reference: the single cell at BCL 1000 ms
+    if relative:                                      # the reference: this level at BCL 1000 ms
         j = BCLS_FINE.index(1000)
         ax.add_patch(Rectangle((edges[j], -0.5), edges[j + 1] - edges[j], 13, fill=False, edgecolor='k', lw=1.0,
                                clip_on=False, zorder=3))
     ax.set_yticks(range(13)); ax.set_yticklabels(LATEX_NAMES + ['$D$'], fontsize=7)
     ax.set_xticks([400, 600, 800, 1000, 1200]); ax.tick_params(length=2, labelsize=7)
     ax.set_xlabel('BCL (ms)', fontsize=8)
-    ax.set_title(f'{title}, {lab}' + (', weighted' if weighted else '') + (', vs 0D at 1000 ms' if relative else ''),
+    ax.set_title(f'{title}, {lab}' + (', weighted' if weighted else '') + (', vs BCL 1000 ms' if relative else ''),
                  fontsize=8, pad=3)
     for sp in ax.spines.values():
         sp.set_visible(False)
     cax = fig.add_axes([0.88, 0.17, 0.025, 0.73])
     if relative:
         cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[-0.6, -0.3, 0, 0.3, 0.6], extend='both')
-        cb.set_label('change from 0D at 1000 ms', fontsize=7, labelpad=2)
+        cb.set_label('change from BCL 1000 ms', fontsize=7, labelpad=2)
     else:
         cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[0, 0.25, 0.5, 0.75, 1])
         cb.set_label(r'index $\iota_k$', fontsize=7.5, labelpad=2)
@@ -505,7 +505,7 @@ def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=No
 
 def figs_heat():
     """figures/heat_<condition>_<0d|1d>_w.pdf (weighted index) and rel_<condition>_<0d|1d>_w.pdf (its change from the
-    single cell at BCL 1000 ms). The hard index is only described in the text."""
+    same level at BCL 1000 ms). The hard index is only described in the text."""
     for c, title in CONDS:
         for level in HEAT_LEVELS:
             fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}_w.pdf'), weighted=True)
