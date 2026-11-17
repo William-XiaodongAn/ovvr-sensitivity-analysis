@@ -1,6 +1,6 @@
 # 1D: test3(none) (BCL 350 ms, activation window, currents every 0.04 ms)
 
-1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 11000 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s (saved steady state steady_states/1d_none_bcl350_L24.npz), 20 beats, beat 21; A has 11000 rows.
 
 Measured cell: activation 221.0 ms after the stimulus, dV/dt_max 158 mV/ms, APD30/50/80/90 185.7, 207.1, 225.0, 231.5 ms. 0D cell: activation 1.0 ms, APD90 234.0 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 
@@ -13,13 +13,13 @@ Measured cell: activation 221.0 ms after the stimulus, dV/dt_max 158 mV/ms, APD3
 | v0 | 577 | C_Na +0.89, D -0.45 | 0.536 |
 | v1 | 247 | D +0.89, C_Na +0.45 | 0.195 |
 | v2 | 105 | C_CaL -0.88, C_NaK +0.33, C_Kr +0.16 | 1.525 |
-| v3 | 79 | C_NaCa +0.67, C_K1 -0.61, C_CaL -0.29 | 0.415 |
-| v4 | 30.2 | C_to -0.61, C_Ks +0.57, C_NaK +0.37 | 0.394 |
-| v5 | 20.8 | C_to +0.56, C_Kr +0.53, C_NaCa +0.41 | 0.194 |
+| v3 | 79 | C_NaCa +0.67, C_K1 -0.61, C_CaL -0.29 | 0.409 |
+| v4 | 30.2 | C_to -0.61, C_Ks +0.57, C_NaK +0.37 | 0.388 |
+| v5 | 20.8 | C_to +0.56, C_Kr +0.53, C_NaCa +0.41 | 0.184 |
 | v6 | 18.9 | C_to +0.53, C_K1 -0.49, C_NaK +0.48 | 0.098 |
-| v7 | 9.8 | C_pK -0.60, C_NaK -0.45, C_NaCa -0.42 | 0.112 |
-| v8 | 5.39 | C_Kr +0.65, C_Ks -0.42, C_pK +0.42 | 0.144 |
-| v9 | 2.33 | C_pK +0.60, C_Ks +0.51, C_NaK -0.43 | 0.069 |
+| v7 | 9.8 | C_pK -0.60, C_NaK -0.45, C_NaCa -0.42 | 0.105 |
+| v8 | 5.39 | C_Kr +0.65, C_Ks -0.42, C_pK +0.42 | 0.130 |
+| v9 | 2.33 | C_pK +0.60, C_Ks +0.51, C_NaK -0.43 | 0.071 |
 | v10 | 1.22 | C_bCa -0.81, C_pCa -0.35, C_pK +0.30 | 0.045 |
 | v11 | 0.0595 | C_pCa -0.92, C_bCa +0.29, C_NaK +0.21 | 0.067 |
 | v12 | 0.00661 | C_bNa -0.94, C_bCa +0.34 | 0.019 |
@@ -46,19 +46,19 @@ S (δ = 0.25) = [1, 5, 6, 7, 8, 9, 10, 11, 12] · S (δ = 0.375) = [1, 5, 6, 7, 
 
 | v | sigma | main components | H | H 1D tissue |
 |---|---|---|---|---|
-| v0 | 479 | C_Na +1.00 | 0.531 | 0.591 |
-| v1 | 111 | C_CaL -0.80, C_to +0.48, C_NaK +0.26 | 1.293 | 1.308 |
+| v0 | 479 | C_Na +1.00 | 0.530 | 0.591 |
+| v1 | 111 | C_CaL -0.80, C_to +0.48, C_NaK +0.26 | 1.308 | 1.343 |
 | v2 | 78.3 | C_NaCa -0.64, C_K1 +0.60, C_NaK +0.29 | 0.483 | 0.530 |
-| v3 | 50.1 | C_to -0.75, C_Ks +0.36, C_CaL -0.31 | 0.575 | 0.593 |
-| v4 | 21.7 | C_Kr -0.65, C_NaCa -0.45, C_Ks -0.42 | 0.224 | 0.244 |
+| v3 | 50.1 | C_to -0.75, C_Ks +0.36, C_CaL -0.31 | 0.576 | 0.615 |
+| v4 | 21.7 | C_Kr -0.65, C_NaCa -0.45, C_Ks -0.42 | 0.219 | 0.234 |
 | v5 | 14.9 | C_K1 +0.54, C_Ks -0.51, C_NaCa +0.40 | 0.116 | 0.137 |
 | v6 | 6.25 | C_Kr +0.62, C_pK +0.55, C_K1 -0.36 | 0.131 | 0.138 |
-| v7 | 5.11 | C_NaK -0.66, C_pK -0.44, C_NaCa -0.35 | 0.040 | 0.070 |
-| v8 | 3.24 | C_pK +0.63, C_Ks +0.53, C_NaK -0.45 | 0.046 | 0.071 |
-| v9 | 1.1 | C_bCa +0.85, C_pCa +0.35, C_bNa +0.30 | 0.068 | 0.074 |
+| v7 | 5.11 | C_NaK -0.66, C_pK -0.44, C_NaCa -0.35 | 0.040 | 0.054 |
+| v8 | 3.24 | C_pK +0.63, C_Ks +0.53, C_NaK -0.45 | 0.046 | 0.076 |
+| v9 | 1.1 | C_bCa +0.85, C_pCa +0.35, C_bNa +0.30 | 0.068 | 0.068 |
 | v10 | 0.0911 | C_pCa -0.93, C_bCa +0.27, C_NaK +0.20 | 0.065 | 0.065 |
 | v11 | 0.00673 | C_bNa -0.94, C_bCa +0.35 | 0.017 | 0.018 |
-| v12 | -0 | D +1.00 | 0.000 | 0.101 |
+| v12 | -0 | D +1.00 | 0.000 | 0.102 |
 
 0D cell: S (δ = 0.25) = [4, 5, 6, 7, 8, 9, 10, 11, 12] · S (δ = 0.375) = [4, 5, 6, 7, 8, 9, 10, 11, 12]
 

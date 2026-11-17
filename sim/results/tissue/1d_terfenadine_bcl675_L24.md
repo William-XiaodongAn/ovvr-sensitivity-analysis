@@ -1,6 +1,6 @@
 # 1D: Terfenadine I (BCL 675 ms, activation window, currents every 0.04 ms)
 
-1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s, 20 beats, beat 21; A has 12500 rows.
+1D tissue of 1024 cells, dx = 0.2344 mm (24 cm), D = 0.001 cm^2/ms, 4 isolated stimulated cells per side at the left end; prepace 1000 s (saved steady state steady_states/1d_terfenadine_bcl675_L24.npz), 20 beats, beat 21; A has 12500 rows.
 
 Measured cell: activation 186.3 ms after the stimulus, dV/dt_max 265 mV/ms, APD30/50/80/90 250.6, 278.7, 300.8, 308.1 ms. 0D cell: activation 0.9 ms, APD90 309.2 ms; max |Idiff| = 0.0e+00. H(control) = 0.0e+00.
 
@@ -12,17 +12,17 @@ Measured cell: activation 186.3 ms after the stimulus, dV/dt_max 265 mV/ms, APD3
 |---|---|---|---|
 | v0 | 723 | C_Na +0.92, D -0.39 | 0.491 |
 | v1 | 321 | D +0.92, C_Na +0.39 | 0.145 |
-| v2 | 145 | C_CaL -0.90, C_to +0.27, C_NaK +0.23 | 1.224 |
+| v2 | 145 | C_CaL -0.90, C_to +0.27, C_NaK +0.23 | 1.255 |
 | v3 | 67.6 | C_K1 +0.59, C_NaCa -0.54, C_NaK +0.36 | 0.400 |
 | v4 | 54.5 | C_to +0.76, C_K1 +0.40, C_Ks -0.35 | 0.345 |
 | v5 | 31.4 | C_Ks +0.78, C_pK -0.42, C_to +0.33 | 0.496 |
-| v6 | 21.5 | C_pK +0.62, C_NaK +0.49, C_K1 -0.36 | 0.160 |
-| v7 | 16.5 | C_NaCa +0.57, C_K1 +0.49, C_pK +0.47 | 0.123 |
-| v8 | 6.22 | C_NaK +0.54, C_NaCa +0.52, C_Kr -0.39 | 0.126 |
+| v6 | 21.5 | C_pK +0.62, C_NaK +0.49, C_K1 -0.36 | 0.158 |
+| v7 | 16.5 | C_NaCa +0.57, C_K1 +0.49, C_pK +0.47 | 0.109 |
+| v8 | 6.22 | C_NaK +0.54, C_NaCa +0.52, C_Kr -0.39 | 0.092 |
 | v9 | 4.14 | C_Kr +0.79, C_Ks -0.40, C_NaK +0.30 | 0.030 |
 | v10 | 1.88 | C_bCa -0.79, C_pCa -0.38, C_NaK -0.31 | 0.043 |
 | v11 | 0.0774 | C_pCa +0.92, C_bCa -0.31, C_NaK -0.22 | 0.059 |
-| v12 | 0.00882 | C_bNa -0.94, C_bCa +0.33 | 0.015 |
+| v12 | 0.00883 | C_bNa -0.94, C_bCa +0.33 | 0.015 |
 
 S (δ = 0.25) = [1, 6, 7, 8, 9, 10, 11, 12] · S (δ = 0.375) = [1, 4, 6, 7, 8, 9, 10, 11, 12]
 
@@ -48,15 +48,15 @@ S (δ = 0.25) = [1, 6, 7, 8, 9, 10, 11, 12] · S (δ = 0.375) = [1, 4, 6, 7, 8, 
 |---|---|---|---|---|
 | v0 | 633 | C_Na +1.00 | 0.523 | 0.517 |
 | v1 | 156 | C_CaL +0.79, C_to -0.54, C_NaK -0.18 | 1.111 | 1.062 |
-| v2 | 82.1 | C_to -0.72, C_NaK +0.36, C_Ks +0.33 | 0.715 | 0.679 |
-| v3 | 61.5 | C_K1 -0.70, C_NaCa +0.56, C_to -0.29 | 0.228 | 0.212 |
+| v2 | 82.1 | C_to -0.72, C_NaK +0.36, C_Ks +0.33 | 0.703 | 0.677 |
+| v3 | 61.5 | C_K1 -0.70, C_NaCa +0.56, C_to -0.29 | 0.219 | 0.212 |
 | v4 | 32 | C_Ks -0.78, C_pK +0.54, C_Kr -0.19 | 0.491 | 0.495 |
-| v5 | 17.2 | C_K1 -0.60, C_NaCa -0.58, C_NaK +0.34 | 0.139 | 0.163 |
-| v6 | 12.4 | C_pK -0.74, C_CaL -0.42, C_Ks -0.30 | 0.045 | 0.064 |
-| v7 | 6.3 | C_NaK +0.64, C_NaCa +0.54, C_bCa -0.37 | 0.114 | 0.104 |
-| v8 | 4.74 | C_Kr -0.81, C_Ks +0.38, C_NaK -0.28 | 0.024 | 0.062 |
-| v9 | 1.09 | C_bCa -0.78, C_NaK -0.37, C_pCa -0.35 | 0.042 | 0.071 |
-| v10 | 0.147 | C_pCa +0.93, C_bCa -0.26, C_NaK -0.20 | 0.048 | 0.072 |
+| v5 | 17.2 | C_K1 -0.60, C_NaCa -0.58, C_NaK +0.34 | 0.139 | 0.151 |
+| v6 | 12.4 | C_pK -0.74, C_CaL -0.42, C_Ks -0.30 | 0.045 | 0.050 |
+| v7 | 6.3 | C_NaK +0.64, C_NaCa +0.54, C_bCa -0.37 | 0.104 | 0.104 |
+| v8 | 4.74 | C_Kr -0.81, C_Ks +0.38, C_NaK -0.28 | 0.024 | 0.028 |
+| v9 | 1.09 | C_bCa -0.78, C_NaK -0.37, C_pCa -0.35 | 0.042 | 0.042 |
+| v10 | 0.147 | C_pCa +0.93, C_bCa -0.26, C_NaK -0.20 | 0.048 | 0.048 |
 | v11 | 0.00985 | C_bNa +0.94, C_bCa -0.34 | 0.014 | 0.014 |
 | v12 | -0 | D +1.00 | 0.000 | 0.080 |
 

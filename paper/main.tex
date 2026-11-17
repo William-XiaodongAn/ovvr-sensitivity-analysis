@@ -99,7 +99,7 @@ the threshold; we derive a weighted index from a linear-Gaussian model of the me
 and agrees with the original index elsewhere. At a basic cycle length (BCL) of 1000~ms
 coupling changes the indices only moderately, and the paced 2D tissue agrees with the 1D tissue within 0.02. Faster pacing
 makes a direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ identifiable in one step, in tissue already at
-BCLs of 775--850~ms but in the single cell only at 625--675~ms, so that over a window of 150--200~ms it is hidden in
+BCLs of 775--825~ms but in the single cell only at 625--675~ms, so that over a window of 125--175~ms it is hidden in
 the cell and revealed in tissue.
 Spiral waves reveal this direction and, through their wavelength, the diffusion coefficient. The five drugs, which
 block different channels, give the same picture.
@@ -447,26 +447,28 @@ We first describe the hard index $\iota_k$ of Eq.~\eqref{eq:index} from 350 to 1
 figures, and its values are in the data files.
 Most indices change smoothly with the BCL, with a nearly constant offset between the cell and the 1D tissue
 ($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and $\iota_\mathrm{Kr}$ fall with the BCL, and $\iota_D$ in the 1D
-tissue stays between 0.38 and 0.43). The indices of
+tissue stays between 0.38 and 0.45). The indices of
 $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ instead change in one step, between two BCLs 25~ms apart. At fast pacing the
 direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ lies outside the insensitive space and both indices are
-0.5--0.95; at slower pacing it lies inside, and they fall to 0.1--0.5. In the single cell the step lies between 675 and
-700~ms without drug and with chlorpromazine, between 650 and 675~ms with mexiletine and terfenadine, and between 625 and
-650~ms with cisapride and sotalol. In the 1D tissue it lies 150--200~ms later: between 850 and 875~ms without drug,
-between 825 and 850~ms with sotalol, mexiletine and chlorpromazine, between 800 and 825~ms with terfenadine and between
-775 and 800~ms with cisapride; there the index of $g_\mathrm{to}$ falls with them, by 0.13--0.28, because the 1D
+0.5--0.8; at slower pacing it lies inside, and they fall to 0.1--0.5. In the single cell the step lies between 675 and
+700~ms without drug and with chlorpromazine, between 650 and 675~ms with mexiletine, and between 625 and
+650~ms with cisapride, sotalol and terfenadine. In the 1D tissue it lies 125--175~ms later: between 825 and 850~ms
+without drug, between 800 and 825~ms with sotalol, mexiletine and chlorpromazine, and between 775 and 800~ms with
+cisapride and terfenadine; there the index of $g_\mathrm{to}$ falls with them, by 0.15--0.31, because the 1D
 direction also contains $g_\mathrm{to}$. Over this window the direction is hidden in the cell and revealed in tissue.
-The drugs move the step to faster pacing, by up to 50~ms in the cell and 25--75~ms in tissue, most with cisapride;
+The drugs move the step to faster pacing, by up to 50~ms in the cell and 25--50~ms in tissue, most with cisapride
+and terfenadine;
 chlorpromazine, which hardly blocks any channel at this concentration (Table~\ref{tab:drugs}), moves it only in tissue,
 by 25~ms. The opposite also occurs: in every condition $\iota_\mathrm{pK}$ is at least 0.5 in the cell but below 0.5
-in the 1D tissue over a range of BCLs (600--800~ms without drug), and with the five drugs $\iota_\mathrm{NaK}$ reaches
+in the 1D tissue over a range of BCLs (600--850~ms without drug), and with the five drugs $\iota_\mathrm{NaK}$ reaches
 0.5 in the 1D tissue but not in the cell at the fastest pacing (up to 450~ms without drug and up to 500--625~ms
 with the drugs).
 
 Below 500~ms a second direction, dominated by $g_\mathrm{Ks}$ and $g_\mathrm{Kr}$, enters the insensitive space. In
-the single cell its $H$ falls with the BCL (0.34 at 500~ms, 0.30 at 450~ms, 0.24 at 400~ms and 0.22 at 350~ms without
-drug); it is hidden from 400~ms without drug and with sotalol and chlorpromazine, from 350~ms with cisapride and
-terfenadine, and not at all with mexiletine. $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ of the cell
+the single cell its $H$ falls with the BCL (0.34 at 500~ms, 0.29 at 450~ms, 0.246 at 400~ms and 0.22 at 350~ms without
+drug); $\iota_\mathrm{Ks}$ of the cell falls below 0.5 from 400~ms without drug and with chlorpromazine, at 350~ms with
+sotalol, mexiletine and terfenadine, and not at all with cisapride. $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and
+$\iota_\mathrm{pK}$ of the cell
 then fall, without drug from 0.67, 0.66 and 0.34 at 450~ms to 0.35, 0.25 and 0.14 at 400~ms. In the 1D tissue the
 corresponding direction also contains $g_\mathrm{to}$ and is hidden from 400~ms in every condition, so that
 $\iota_\mathrm{to}$ falls from 0.95--0.98 at 450~ms to 0.70--0.89 at 400~ms and 0.48--0.70 at 350~ms. The
@@ -475,9 +477,9 @@ $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction stays outside the insensitive space
 These steps are produced by the threshold, not by the dynamics: $H$ of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
 direction falls smoothly with the BCL and crosses $\delta$ between two BCLs. The weighted index
 (Fig.~\ref{fig:heat}) removes them. In the single cell without drug $\tilde\iota_\mathrm{K1}$ falls from 0.69
-at 350~ms to 0.45 at 975~ms and rises again to 0.54 at 1200~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.70 to
-0.43; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms
-disappears as well ($\tilde\iota_\mathrm{Ks} = 0.51$--0.56 between 350 and 450~ms). Elsewhere the two indices agree:
+at 350~ms to 0.43 at 975~ms and rises again to 0.54 at 1200~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.70 to
+0.42; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms
+disappears as well ($\tilde\iota_\mathrm{Ks} = 0.52$--0.56 between 350 and 450~ms). Elsewhere the two indices agree:
 the largest differences lie next to the steps and at the weakly identifiable conductances ($g_\mathrm{bCa}$,
 $g_\mathrm{pCa}$), whose directions have $H_i$ of 0.05--0.1 rather than zero and therefore carry some information.
 
