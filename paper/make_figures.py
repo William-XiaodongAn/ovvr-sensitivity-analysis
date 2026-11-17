@@ -336,10 +336,21 @@ def table_bcl():
     nb = len(TABLE_BCLS)
     jref = TABLE_BCLS.index(1000)
     spec = 'l|' + 'c' * jref + '|c|' + 'c' * (nb - jref - 1)
+    def paced_2d(c):
+        """Weighted index of the paced 2D tissue at TABLE_BCLS. PLACEHOLDER: BCLs without a 2D run take the 1D value
+        (layout preview only, until the 2D runs at every BCL exist)."""
+        M = heat_matrix(c, 'own', True, bcls=TABLE_BCLS)
+        for j, b in enumerate(TABLE_BCLS):
+            f = os.path.join(TISSUE, f'2d_{c}_bcl{b}_L24.json')
+            if os.path.exists(f):
+                M[:, j] = weighted_index(json.load(open(f))['sets']['own']['vectors'])
+        return M
+
     for c, title in CONDS:
         rows = []
-        for k, (space, lab) in enumerate((('0d', 'Single cell (0D)'), ('own', '1D tissue'))):
-            M = heat_matrix(c, space, True, bcls=TABLE_BCLS)
+        levels = [('0d', 'Single cell (0D)'), ('own', '1D tissue')] + ([('2d', 'Paced 2D tissue')] if c == 'none' else [])
+        for k, (space, lab) in enumerate(levels):
+            M = paced_2d(c) if space == '2d' else heat_matrix(c, space, True, bcls=TABLE_BCLS)
             rows += [r'\midrule', r'\multicolumn{' + str(nb + 1) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
             for r, nm in enumerate(names):
                 cells = []
@@ -358,12 +369,15 @@ def table_bcl():
                    r'middle of the 24~cm 1D '
                    r'tissue (1D), each with its own singular directions at that BCL; the colour gives the change from '
                    r'BCL 1000~ms at the same level. The drugs are in '
-                   r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
+                   r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}). '
+                   r'\todo{Paced 2D: only BCL 600 and 1000~ms are 2D runs (old 0.04~ms d$V$/d$t$ sampling); '
+                   r'the other columns are placeholders copied from 1D.}}')
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
                    r'Table~\ref{tab:drugs}).}')
         lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
-                 r'\label{tab:bcl_' + c + '}', r'\begin{adjustbox}{width=\textwidth}',
+                 r'\label{tab:bcl_' + c + '}',
+                 r'\begin{adjustbox}{width=\textwidth, totalheight=0.78\textheight, keepaspectratio}',
                  r'\begin{tabular}{' + spec + '}', r'\toprule',
                  r'BCL & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
         lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}',

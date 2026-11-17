@@ -2,9 +2,9 @@
 \centering
 \normalsize
 \setlength{\tabcolsep}{5pt}
-\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] without drug at BCLs from 350 to 1200~ms (columns, BCL in ms), in the single cell (0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL; the colour gives the change from BCL 1000~ms at the same level. The drugs are in Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}
+\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] without drug at BCLs from 350 to 1200~ms (columns, BCL in ms), in the single cell (0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL; the colour gives the change from BCL 1000~ms at the same level. The drugs are in Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}). \todo{Paced 2D: only BCL 600 and 1000~ms are 2D runs (old 0.04~ms d$V$/d$t$ sampling); the other columns are placeholders copied from 1D.}}
 \label{tab:bcl_none}
-\begin{adjustbox}{width=\textwidth}
+\begin{adjustbox}{width=\textwidth, totalheight=0.78\textheight, keepaspectratio}
 \begin{tabular}{l|cccccccc|c|cc}
 \toprule
 BCL & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 \\
@@ -40,6 +40,22 @@ $I_\mathrm{bCa}$ & \cellcolor{dnc!3}0.23 & \cellcolor{dnc!7}0.22 & \cellcolor{dn
 $I_\mathrm{pCa}$ & \cellcolor{upc!20}0.26 & \cellcolor{upc!13}0.24 & \cellcolor{upc!10}0.23 & \cellcolor{upc!3}0.21 & \cellcolor{upc!7}0.22 & \cellcolor{upc!3}0.21 & \cellcolor{upc!3}0.21 & 0.20 & \cellcolor{gray!25}0.20 & \cellcolor{dnc!10}0.17 & \cellcolor{dnc!7}0.18 \\
 $I_\mathrm{bNa}$ & \cellcolor{dnc!3}0.11 & \cellcolor{dnc!7}0.10 & \cellcolor{dnc!10}0.09 & \cellcolor{dnc!3}0.11 & \cellcolor{dnc!3}0.11 & \cellcolor{dnc!3}0.11 & \cellcolor{dnc!7}0.10 & \cellcolor{dnc!3}0.11 & \cellcolor{gray!25}0.12 & \cellcolor{dnc!3}0.11 & 0.12 \\
 $D$ & \cellcolor{upc!33}0.68 & \cellcolor{upc!23}0.65 & \cellcolor{upc!17}0.63 & \cellcolor{upc!10}0.61 & \cellcolor{upc!7}0.60 & \cellcolor{upc!3}0.59 & \cellcolor{upc!3}0.59 & 0.58 & \cellcolor{gray!25}0.58 & \cellcolor{dnc!7}0.56 & \cellcolor{dnc!3}0.57 \\
+\midrule
+\multicolumn{12}{c}{\textbf{Paced 2D tissue}} \\
+\midrule
+$I_\mathrm{Na}$ & \cellcolor{upc!7}0.86 & \cellcolor{upc!3}0.85 & \cellcolor{upc!3}0.85 & 0.84 & 0.84 & 0.84 & 0.84 & 0.84 & \cellcolor{gray!25}0.84 & 0.84 & 0.84 \\
+$I_\mathrm{to}$ & \cellcolor{dnc!50}0.66 & \cellcolor{dnc!17}0.76 & 0.81 & \cellcolor{upc!3}0.82 & \cellcolor{upc!7}0.83 & 0.81 & \cellcolor{dnc!7}0.79 & \cellcolor{dnc!7}0.79 & \cellcolor{gray!25}0.81 & 0.81 & \cellcolor{upc!7}0.83 \\
+$I_\mathrm{CaL}$ & \cellcolor{upc!7}0.93 & \cellcolor{upc!7}0.93 & \cellcolor{upc!7}0.93 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!7}0.93 & \cellcolor{upc!3}0.92 & 0.91 & \cellcolor{gray!25}0.91 & \cellcolor{dnc!7}0.89 & \cellcolor{dnc!7}0.89 \\
+$I_\mathrm{Ks}$ & \cellcolor{dnc!63}0.60 & \cellcolor{dnc!73}0.57 & \cellcolor{dnc!67}0.59 & \cellcolor{dnc!57}0.62 & \cellcolor{dnc!30}0.70 & \cellcolor{dnc!17}0.74 & \cellcolor{dnc!10}0.76 & \cellcolor{dnc!3}0.78 & \cellcolor{gray!25}0.79 & 0.79 & \cellcolor{upc!3}0.80 \\
+$I_\mathrm{pK}$ & \cellcolor{dnc!70}0.36 & \cellcolor{dnc!80}0.33 & \cellcolor{dnc!80}0.33 & \cellcolor{dnc!80}0.33 & \cellcolor{dnc!47}0.43 & \cellcolor{dnc!17}0.52 & \cellcolor{dnc!10}0.54 & \cellcolor{dnc!7}0.55 & \cellcolor{gray!25}0.57 & \cellcolor{dnc!3}0.56 & 0.57 \\
+$I_\mathrm{NaK}$ & \cellcolor{upc!43}0.56 & \cellcolor{upc!33}0.53 & \cellcolor{upc!33}0.53 & \cellcolor{upc!33}0.53 & \cellcolor{upc!40}0.55 & \cellcolor{upc!27}0.51 & \cellcolor{upc!17}0.48 & \cellcolor{upc!3}0.44 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!10}0.40 & \cellcolor{dnc!10}0.40 \\
+$I_\mathrm{Kr}$ & \cellcolor{upc!37}0.56 & \cellcolor{upc!40}0.57 & \cellcolor{upc!43}0.58 & \cellcolor{upc!37}0.56 & \cellcolor{upc!27}0.53 & \cellcolor{upc!13}0.49 & \cellcolor{upc!13}0.49 & \cellcolor{upc!7}0.47 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!17}0.40 \\
+$I_\mathrm{NaCa}$ & \cellcolor{upc!77}0.68 & \cellcolor{upc!67}0.65 & \cellcolor{upc!63}0.64 & \cellcolor{upc!57}0.62 & \cellcolor{upc!53}0.61 & \cellcolor{upc!50}0.60 & \cellcolor{upc!43}0.58 & \cellcolor{upc!17}0.50 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!13}0.41 & \cellcolor{dnc!13}0.41 \\
+$I_\mathrm{K1}$ & \cellcolor{upc!53}0.65 & \cellcolor{upc!40}0.61 & \cellcolor{upc!40}0.61 & \cellcolor{upc!37}0.60 & \cellcolor{upc!43}0.62 & \cellcolor{upc!47}0.63 & \cellcolor{upc!43}0.62 & \cellcolor{upc!17}0.54 & \cellcolor{gray!25}0.49 & \cellcolor{dnc!17}0.44 & \cellcolor{dnc!7}0.47 \\
+$I_\mathrm{bCa}$ & \cellcolor{dnc!7}0.23 & \cellcolor{dnc!10}0.22 & \cellcolor{dnc!10}0.22 & \cellcolor{dnc!7}0.23 & \cellcolor{upc!7}0.27 & \cellcolor{dnc!7}0.23 & \cellcolor{dnc!3}0.24 & \cellcolor{dnc!7}0.23 & \cellcolor{gray!25}0.25 & \cellcolor{dnc!7}0.23 & 0.25 \\
+$I_\mathrm{pCa}$ & 0.26 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!17}0.21 & 0.26 & \cellcolor{dnc!17}0.21 & \cellcolor{dnc!17}0.21 & \cellcolor{dnc!20}0.20 & \cellcolor{gray!25}0.26 & \cellcolor{dnc!30}0.17 & \cellcolor{dnc!27}0.18 \\
+$I_\mathrm{bNa}$ & \cellcolor{dnc!10}0.11 & \cellcolor{dnc!13}0.10 & \cellcolor{dnc!17}0.09 & \cellcolor{dnc!10}0.11 & 0.14 & \cellcolor{dnc!10}0.11 & \cellcolor{dnc!13}0.10 & \cellcolor{dnc!10}0.11 & \cellcolor{gray!25}0.14 & \cellcolor{dnc!10}0.11 & \cellcolor{dnc!7}0.12 \\
+$D$ & \cellcolor{upc!23}0.68 & \cellcolor{upc!13}0.65 & \cellcolor{upc!7}0.63 & 0.61 & \cellcolor{upc!3}0.62 & \cellcolor{dnc!7}0.59 & \cellcolor{dnc!7}0.59 & \cellcolor{dnc!10}0.58 & \cellcolor{gray!25}0.61 & \cellcolor{dnc!17}0.56 & \cellcolor{dnc!13}0.57 \\
 \bottomrule
 \end{tabular}%
 \end{adjustbox}
