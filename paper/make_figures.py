@@ -443,22 +443,36 @@ def weighted_index(vectors, delta=DELTA, n=2):
     return np.sqrt(np.clip(1.0 - (w[:, None] * V ** 2).sum(axis=0), 0.0, 1.0))
 
 
-def fig_heat(cond, title, level, path, weighted=False):
-    """Index of the 12 conductances and of D (rows) against the BCL (columns) at one level; each level with its own
-    singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank.
-    weighted: the weighted index (weighted_index) instead of the hard one."""
-    from matplotlib.colors import Normalize
-    cmap, norm = plt.get_cmap(HEAT_CMAP), Normalize(0, 1)
-    space, lab = HEAT_LEVELS[level]
+HEAT_REL_LIMIT = 0.6                                           # colour range of the relative maps: +-0.6
+
+
+def heat_matrix(cond, space, weighted=False, tissue=None, bcls=None):
+    """Index (13 parameters x BCLs) of one condition and direction set; NaN where not run."""
     M = []
-    for b in BCLS_FINE:
-        f = os.path.join(TISSUE, f'1d_{cond}_bcl{b}_L24.json')
+    for b in bcls or BCLS_FINE:
+        f = os.path.join(tissue or TISSUE, f'1d_{cond}_bcl{b}_L24.json')
         if not os.path.exists(f):
             M.append([np.nan] * 13)
             continue
         res = json.load(open(f))
         M.append(weighted_index(res['sets'][space]['vectors']) if weighted else res['spaces'][space]['0.25']['index'])
-    M = np.array(M).T
+    return np.array(M).T
+
+
+def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=None):
+    """Index of the 12 conductances and of D (rows) against the BCL (columns) at one level; each level with its own
+    singular directions at every BCL. Columns span half-way to the neighbouring BCLs; BCLs not run are blank.
+    weighted: the weighted index (weighted_index) instead of the hard one. relative: the change from the single cell
+    at BCL 1000 ms of the same condition (blue lower, red higher). tissue: another results/tissue folder."""
+    from matplotlib.colors import Normalize, TwoSlopeNorm
+    space, lab = HEAT_LEVELS[level]
+    M = heat_matrix(cond, space, weighted, tissue)
+    if relative:
+        ref = heat_matrix(cond, '0d', weighted, tissue, [1000])[:, 0]
+        M = M - ref[:, None]
+        cmap, norm = plt.get_cmap('RdBu_r'), TwoSlopeNorm(0, -HEAT_REL_LIMIT, HEAT_REL_LIMIT)
+    else:
+        cmap, norm = plt.get_cmap(HEAT_CMAP), Normalize(0, 1)
     x = np.array(BCLS_FINE, float)
     edges = np.r_[x[0] - (x[1] - x[0]) / 2, (x[1:] + x[:-1]) / 2, x[-1] + (x[-1] - x[-2]) / 2]
     fig, ax = plt.subplots(figsize=(3.37, 2.45))
@@ -469,22 +483,32 @@ def fig_heat(cond, title, level, path, weighted=False):
     ax.set_yticks(range(13)); ax.set_yticklabels(LATEX_NAMES + ['$D$'], fontsize=7)
     ax.set_xticks([400, 600, 800, 1000, 1200]); ax.tick_params(length=2, labelsize=7)
     ax.set_xlabel('BCL (ms)', fontsize=8)
-    ax.set_title(f'{title}, {lab}' + (', weighted' if weighted else ''), fontsize=8, pad=3)
+    ax.set_title(f'{title}, {lab}' + (', weighted' if weighted else '') + (', vs 0D at 1000 ms' if relative else ''),
+                 fontsize=8, pad=3)
     for sp in ax.spines.values():
         sp.set_visible(False)
     cax = fig.add_axes([0.88, 0.17, 0.025, 0.73])
-    cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[0, 0.25, 0.5, 0.75, 1])
-    cb.ax.tick_params(labelsize=6.5); cb.set_label(r'index $\iota_k$', fontsize=7.5, labelpad=2)
+    if relative:
+        cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[-0.6, -0.3, 0, 0.3, 0.6], extend='both')
+        cb.set_label('change from 0D at 1000 ms', fontsize=7, labelpad=2)
+    else:
+        cb = fig.colorbar(plt.cm.ScalarMappable(norm, cmap), cax=cax, ticks=[0, 0.25, 0.5, 0.75, 1])
+        cb.set_label(r'index $\iota_k$', fontsize=7.5, labelpad=2)
+    cb.ax.tick_params(labelsize=6.5)
     fig.savefig(path, dpi=600)
     plt.close(fig)
 
 
 def figs_heat():
-    """figures/heat_<condition>_<0d|1d>.pdf (index) and heat_<condition>_<0d|1d>_w.pdf (weighted index)."""
+    """figures/heat_<condition>_<0d|1d>.pdf (index), heat_<condition>_<0d|1d>_w.pdf (weighted index) and, without drug,
+    rel_none_<0d|1d>[_w].pdf (change from the single cell at BCL 1000 ms)."""
     for c, title in CONDS:
         for level in HEAT_LEVELS:
             fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}.pdf'))
             fig_heat(c, title, level, os.path.join(FIG, f'heat_{c}_{level}_w.pdf'), weighted=True)
+            if c == 'none':                                 # change from the single cell at BCL 1000 ms
+                fig_heat(c, title, level, os.path.join(FIG, f'rel_{c}_{level}.pdf'), relative=True)
+                fig_heat(c, title, level, os.path.join(FIG, f'rel_{c}_{level}_w.pdf'), weighted=True, relative=True)
 
 
 def bcl_thresholds():

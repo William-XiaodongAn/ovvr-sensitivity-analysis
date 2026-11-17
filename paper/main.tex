@@ -404,7 +404,7 @@ Threshold & $\delta$ & 0.25 \\
 %==========================================================================
 \subsection{Single cell}
 Figure~\ref{fig:heat} shows the identifiability index of every parameter in the single cell and the 1D tissue
-without drug at every BCL, and Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}) the
+without drug at every BCL, and Fig.~\ref{fig:heat_rel} its change from the single cell at BCL 1000~ms, and Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}) the
 same for the five drugs. At BCL 1000~ms, without drug and with cisapride, our 0D indices are those of Table~IV of
 Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
 the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
@@ -421,6 +421,18 @@ Eq.~\eqref{eq:windex}] ($\delta = 0.25$) of the 12 conductances and of $D$ (rows
 each with its own singular directions at that BCL. White: index 0; dark red: index 1. Each column spans half-way to the neighbouring BCLs (steps of 50~ms below 500~ms and of 25~ms above). The drugs are in
 Figs.~\ref{fig:heat_drugs} and \ref{fig:heat_drugs2} (Appendix~\ref{app:bcl}).}
 \label{fig:heat}
+\end{figure*}
+
+\begin{figure*}
+\centering
+\includegraphics[width=0.49\textwidth]{figures/rel_none_0d.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/rel_none_1d.pdf}\\[4pt]
+\includegraphics[width=0.49\textwidth]{figures/rel_none_0d_w.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figures/rel_none_1d_w.pdf}
+\caption{The indices of Fig.~\ref{fig:heat} as their change from the single cell at BCL 1000~ms (index $\iota_k$ top,
+weighted index $\tilde\iota_k$ bottom; 0D left, 1D right; no drug). Red: higher than in the single cell at 1000~ms;
+blue: lower; the colour scale ends at $\pm 0.6$.}
+\label{fig:heat_rel}
 \end{figure*}
 
 
