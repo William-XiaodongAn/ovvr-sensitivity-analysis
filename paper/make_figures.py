@@ -313,8 +313,8 @@ def colour_key(than, ref):
     """Key line below a table: blue lower / red higher than the reference, grey the reference column; the shade
     grows linearly with the change and is full at TABLE_FULL."""
     key = [('dnc', 'lower than ' + than), ('upc', 'higher than ' + than), ('gray!25', ref + ' (reference)')]
-    return (r'\mbox{\footnotesize ' + r'\qquad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key)
-            + r'\qquad (the darker the colour, the larger the change)}')
+    return (r'\mbox{\footnotesize ' + r'\quad '.join(r'\swatch{' + col + r'}\,' + txt for col, txt in key)
+            + r'\quad (the darker the colour, the larger the change)}')
 
 
 def shade_cont(v, base, full=TABLE_FULL):
