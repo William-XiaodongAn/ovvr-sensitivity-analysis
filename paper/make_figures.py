@@ -329,7 +329,7 @@ def table_bcl():
                     if np.isnan(v):
                         cells.append('--')
                     elif b == jref:
-                        cells.append(f'{v:.2f}')
+                        cells.append(r'\cellcolor{gray!60}' + f'{v:.2f}')
                     else:
                         cells.append(shade(v, M[r, jref]))
                 rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
@@ -337,7 +337,7 @@ def table_bcl():
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
                    r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
                    r'tissue (1D), each with its own singular directions at that BCL. Values are shaded by their change '
-                   r'from BCL 1000~ms at the same level (framed column), red for higher and blue for lower, light to '
+                   r'from BCL 1000~ms at the same level (grey column), red for higher and blue for lower, light to '
                    r'dark for 0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in '
                    r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
         else:
