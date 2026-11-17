@@ -480,6 +480,10 @@ def fig_heat(cond, title, level, path, weighted=False, relative=False, tissue=No
     ax.pcolormesh(edges, np.arange(14) - 0.5, np.ma.masked_invalid(M), cmap=cmap, norm=norm, edgecolor='face', lw=0,
                   rasterized=True)                            # one 600 dpi image: no seams between the cells
     ax.set_ylim(12.5, -0.5); ax.set_xlim(edges[0], edges[-1])
+    if relative and level == '0d':                    # the reference: the single cell at BCL 1000 ms
+        j = BCLS_FINE.index(1000)
+        ax.add_patch(Rectangle((edges[j], -0.5), edges[j + 1] - edges[j], 13, fill=False, edgecolor='k', lw=1.0,
+                               clip_on=False, zorder=3))
     ax.set_yticks(range(13)); ax.set_yticklabels(LATEX_NAMES + ['$D$'], fontsize=7)
     ax.set_xticks([400, 600, 800, 1000, 1200]); ax.tick_params(length=2, labelsize=7)
     ax.set_xlabel('BCL (ms)', fontsize=8)
