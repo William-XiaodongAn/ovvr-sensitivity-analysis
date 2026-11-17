@@ -305,50 +305,53 @@ def shade(v, base):
     return '\\cellcolor{' + ('up' if d > 0 else 'dn') + f'{level}}}{v:.2f}'
 
 
+TABLE_BCLS = [350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200]
+
+
 def table_bcl():
-    """One table per condition: identifiability index of the single cell (0D) and the 1D tissue (1D) at every BCL
-    ('--' if not run), 1D shaded by its change from 0D. tables/index_bcl_<condition>.tex holds the whole table
-    (no drug in the Results, the drugs in the appendix)."""
-    def spaces(c, b):
-        f = os.path.join(TISSUE, f'1d_{c}_bcl{b}_L24.json')
-        if not os.path.exists(f):
-            return None, None
-        sp = json.load(open(f))['spaces']
-        return sp['0d']['0.25']['index'], sp['own']['0.25']['index']
+    """One table per condition: weighted index of the 13 parameters at the BCLs of TABLE_BCLS (columns), single cell
+    (0D) above and 1D tissue (1D) below, each value shaded by its change from the same level at BCL 1000 ms (the
+    framed column). tables/index_bcl_<condition>.tex holds the whole table (no drug in the Results, the drugs in the
+    appendix)."""
     names = LATEX_NAMES + ['$D$']
-    nb = len(BCLS)
-    head = [r'\begin{table*}[htbp]', r'\centering', None, None, r'\vspace{0.5em}', r'\small', r'\setlength{\tabcolsep}{2.6pt}',
-            r'\begin{tabular}{l' + 'cc' * nb + '}', r'\toprule',
-            r' & \multicolumn{' + str(2 * nb) + r'}{c}{BCL (ms)} \\',
-            ' & ' + ' & '.join(r'\multicolumn{2}{c}{' + str(b) + '}' for b in BCLS) + r' \\',
-            ''.join(r'\cmidrule(lr){' + f'{2 + 2 * i}-{3 + 2 * i}' + '}' for i in range(nb)),
-            r'\textbf{Parameter} & ' + ' & '.join(['0D & 1D'] * nb) + r' \\', r'\midrule']
+    nb = len(TABLE_BCLS)
+    jref = TABLE_BCLS.index(1000)
+    spec = 'l' + 'c' * jref + '!{\\vrule width 0.8pt}c!{\\vrule width 0.8pt}' + 'c' * (nb - jref - 1)
+    blank = ' & ' * nb
     for c, title in CONDS:
-        data = [spaces(c, b) for b in BCLS]
         rows = []
-        for k, nm in enumerate(names):
-            cells = []
-            ref = data[BCLS.index(1000)][0]                     # the single cell at BCL 1000 ms: the reference
-            for b, (i0, i1) in zip(BCLS, data):
-                if b == 1000:
-                    cells.append('--' if i0 is None else r'\cellcolor{refcol}' + f'{i0[k]:.2f}')
-                else:
-                    cells.append('--' if i0 is None or ref is None else shade(i0[k], ref[k]))
-                cells.append('--' if i1 is None or ref is None else shade(i1[k], ref[k]))
-            rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+        for k, (space, lab) in enumerate((('0d', 'Single cell (0D)'), ('own', '1D tissue'))):
+            M = heat_matrix(c, space, True, bcls=TABLE_BCLS)
+            if k:
+                rows.append(r'\midrule')
+            rows.append(r'\textit{' + lab + '}' + blank + r' \\')
+            for r, nm in enumerate(names):
+                cells = []
+                for b in range(nb):
+                    v = M[r, b]
+                    if np.isnan(v):
+                        cells.append('--')
+                    elif b == jref:
+                        cells.append(f'{v:.2f}')
+                    else:
+                        cells.append(shade(v, M[r, jref]))
+                rows.append(r'\quad ' + nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
-            cap = (r'\caption{Identifiability index $\iota_k$ ($\delta = 0.25$) without drug at BCLs from 400 to 1200~ms in '
-                   r'steps of 100~ms (350--1200~ms in Fig.~\ref{fig:bcl}), in the single cell '
-                   r'(0D) and the middle of the 24~cm 1D tissue (1D), each with its own singular directions at that BCL. Every '
-                   r'value is shaded by its change from the single cell at BCL 1000~ms (grey column), red for higher and '
-                   r'blue for lower, light to dark for '
-                   r'0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in Tables~\ref{tab:bcl_cisapride}--'
-                   r'\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
+            cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
+                   r'without drug at BCLs from 350 to 1200~ms, in the single cell (0D) and the middle of the 24~cm 1D '
+                   r'tissue (1D), each with its own singular directions at that BCL. Values are shaded by their change '
+                   r'from BCL 1000~ms at the same level (framed column), red for higher and blue for lower, light to '
+                   r'dark for 0.01--0.04, 0.05--0.14 and 0.15 or more. The drugs are in '
+                   r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).}')
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
                    r'Table~\ref{tab:drugs}).}')
-        lines = list(head)
-        lines[2], lines[3] = cap, r'\label{tab:bcl_' + c + '}'
+        lines = [r'\begin{table*}[htbp]', r'\centering', cap, r'\label{tab:bcl_' + c + '}', r'\vspace{0.5em}',
+                 r'\small', r'\setlength{\tabcolsep}{4.5pt}', r'\setlength{\aboverulesep}{0pt}',
+                 r'\setlength{\belowrulesep}{0pt}', r'\renewcommand{\arraystretch}{1.12}',
+                 r'\begin{tabular}{' + spec + '}', r'\toprule',
+                 r' & \multicolumn{' + str(nb) + r'}{c}{BCL (ms)} \\',
+                 r'\textbf{Parameter} & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\', r'\midrule']
         lines += rows + [r'\bottomrule', r'\end{tabular}', r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
 
@@ -574,7 +577,6 @@ if __name__ == '__main__':
     if os.path.isdir(os.path.join(raw, 'tissue')):     # Table I reads the factors from the runs
         table_drugs()
     table_bcl(); table_spiral()
-    figs_heat()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
     macros(unified, spiral_run)
