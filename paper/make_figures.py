@@ -327,17 +327,19 @@ def shade_cont(v, base, full=TABLE_FULL):
 
 
 BLOCK_KEYS = ['C_Na', 'C_to', 'C_CaL', 'C_Ks', 'C_pK', 'C_NaK', 'C_Kr', 'C_NaCa', 'C_K1', 'C_bCa', 'C_pCa', 'C_bNa']
-FACTOR_BAR_EM = 3.0                                            # length of the bar of an unblocked channel (c_k = 1)
+BLOCK_BAR_EM = 4.0                                             # bar length of a full (100 %) block
 
 
 def factor_cell(c_k):
-    """Left-column cell of a drug table: a dark bar of length c_k on a light track of length 1 (the missing part is
-    the block), then c_k; empty for a channel the drug does not block."""
-    if c_k >= 1:
+    """Left-column cell of a drug table: a grey bar of length proportional to the block 1 - c_k, then the block in %
+    ('<1%' below 0.5 %, without a bar); empty for a channel the drug does not block."""
+    b = 1.0 - c_k
+    if b <= 0:
         return ''
-    on, off = c_k * FACTOR_BAR_EM, (1 - c_k) * FACTOR_BAR_EM
-    return (r'{\color{black!50}\rule{' + f'{on:.2f}' + r'em}{1.1ex}}{\color{black!12}\rule{' + f'{off:.2f}'
-            + r'em}{1.1ex}}\,\footnotesize ' + f'{c_k:.2f}')
+    if b < 0.005:
+        return r'\footnotesize $<$1\%'
+    return (r'{\color{black!45}\rule{' + f'{b * BLOCK_BAR_EM:.2f}' + r'em}{1.1ex}}\,\footnotesize '
+            + f'{round(b * 100):d}' + r'\%')
 
 
 def table_bcl():
@@ -391,13 +393,13 @@ def table_bcl():
                    r'\todo{Paced 2D: only BCL 600 and 1000~ms are 2D runs (old 0.04~ms d$V$/d$t$ sampling); '
                    r'the other columns are placeholders copied from 1D.}}')
         else:
-            cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r'; the bars give the conductance '
-                   r'factors $c_k$ of the blocked channels (Table~\ref{tab:drugs}).}')
+            cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r'; the bars give the block '
+                   r'$1 - c_k$ of each channel (Table~\ref{tab:drugs}).}')
         lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
                  r'\label{tab:bcl_' + c + '}',
                  r'\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}',
                  r'\begin{tabular}{' + ('l|l|' + spec[2:] if drug else spec) + '}', r'\toprule',
-                 r'BCL & ' + (r'$c_k$ & ' if drug else '') + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
+                 r'BCL & ' + ('block & ' if drug else '') + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
         lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}',
                          r'\par\vspace{5pt}', colour_key('at BCL 1000~ms', 'BCL 1000~ms'), r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
