@@ -305,7 +305,7 @@ def shade(v, base):
     return '\\cellcolor{' + ('up' if d > 0 else 'dn') + f'{level}}}{v:.2f}'
 
 
-TABLE_BCLS = [350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200]
+TABLE_BCLS = [300, 350, 400, 450, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400]
 TABLE_FULL = 0.3                                               # change at which the shade is full (upc / dnc)
 
 
@@ -364,7 +364,7 @@ def table_bcl():
                 rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
-                   r'without drug at BCLs from 350 to 1200~ms (columns, BCL in ms), in the single cell (0D) and the '
+                   r'without drug at BCLs from 300 to 1400~ms (columns, BCL in ms), in the single cell (0D) and the '
                    r'middle of the 24~cm 1D '
                    r'tissue (1D), each with its own singular directions at that BCL; the colour gives the change from '
                    r'BCL 1000~ms at the same level. The drugs are in '
