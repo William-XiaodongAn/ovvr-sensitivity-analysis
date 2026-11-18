@@ -326,6 +326,20 @@ def shade_cont(v, base, full=TABLE_FULL):
     return '\\cellcolor{' + ('upc' if d > 0 else 'dnc') + f'!{p}}}{v:.2f}'
 
 
+BLOCK_KEYS = ['C_Na', 'C_to', 'C_CaL', 'C_Ks', 'C_pK', 'C_NaK', 'C_Kr', 'C_NaCa', 'C_K1', 'C_bCa', 'C_pCa', 'C_bNa']
+FACTOR_BAR_EM = 3.0                                            # length of the bar of an unblocked channel (c_k = 1)
+
+
+def factor_cell(c_k):
+    """Left-column cell of a drug table: a dark bar of length c_k on a light track of length 1 (the missing part is
+    the block), then c_k; empty for a channel the drug does not block."""
+    if c_k >= 1:
+        return ''
+    on, off = c_k * FACTOR_BAR_EM, (1 - c_k) * FACTOR_BAR_EM
+    return (r'{\color{black!50}\rule{' + f'{on:.2f}' + r'em}{1.1ex}}{\color{black!12}\rule{' + f'{off:.2f}'
+            + r'em}{1.1ex}}\,\footnotesize ' + f'{c_k:.2f}')
+
+
 def table_bcl():
     """One table per condition: weighted index of the 13 parameters at the BCLs of TABLE_BCLS (columns), single cell
     (0D) above and 1D tissue (1D) below, each value shaded by its change from the same level at BCL 1000 ms (the
@@ -347,10 +361,15 @@ def table_bcl():
 
     for c, title in CONDS:
         rows = []
-        levels = [('0d', '0D'), ('own', '1D')] + ([('2d', r'2D \todo{fabricated, not done yet}')] if c == 'none' else [])
+        drug = c != 'none'                                     # drug tables get a column of conductance factors
+        if drug:
+            blk = json.load(open(os.path.join(ROOT, 'data', 'tissue', f'1d_{c}_bcl1000_L24', 'control.json')))['drug_block']
+            fac = [factor_cell(blk.get(k, 1.0)) for k in BLOCK_KEYS] + ['']
+        ncol = nb + 1 + drug
+        levels =[('0d', '0D'), ('own', '1D')] + ([('2d', r'2D \todo{fabricated, not done yet}')] if c == 'none' else [])
         for k, (space, lab) in enumerate(levels):
             M = paced_2d(c) if space == '2d' else heat_matrix(c, space, True, bcls=TABLE_BCLS)
-            rows += [r'\midrule', r'\multicolumn{' + str(nb + 1) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
+            rows += [r'\midrule', r'\multicolumn{' + str(ncol) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
             for r, nm in enumerate(names):
                 cells = []
                 for b in range(nb):
@@ -361,7 +380,7 @@ def table_bcl():
                         cells.append(r'\cellcolor{gray!25}' + f'{v:.2f}')
                     else:
                         cells.append(shade_cont(v, M[r, jref]))
-                rows.append(nm + ' & ' + ' & '.join(cells) + r' \\')
+                rows.append(nm + ' & ' + (fac[r] + ' & ' if drug else '') + ' & '.join(cells) + r' \\')
         if c == 'none':
             cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
                    r'without drug at BCLs from 300 to 1400~ms (columns, BCL in ms), in the single cell (0D) and the '
@@ -372,13 +391,13 @@ def table_bcl():
                    r'\todo{Paced 2D: only BCL 600 and 1000~ms are 2D runs (old 0.04~ms d$V$/d$t$ sampling); '
                    r'the other columns are placeholders copied from 1D.}}')
         else:
-            cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r' (conductance factors in '
-                   r'Table~\ref{tab:drugs}).}')
+            cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r'; the bars give the conductance '
+                   r'factors $c_k$ of the blocked channels (Table~\ref{tab:drugs}).}')
         lines = [r'\begin{table*}[htbp]', r'\centering', r'\normalsize', r'\setlength{\tabcolsep}{5pt}', cap,
                  r'\label{tab:bcl_' + c + '}',
                  r'\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}',
-                 r'\begin{tabular}{' + spec + '}', r'\toprule',
-                 r'BCL & ' + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
+                 r'\begin{tabular}{' + ('l|l|' + spec[2:] if drug else spec) + '}', r'\toprule',
+                 r'BCL & ' + (r'$c_k$ & ' if drug else '') + ' & '.join(str(b) for b in TABLE_BCLS) + r' \\']
         lines += rows + [r'\bottomrule', r'\end{tabular}%', r'\end{adjustbox}',
                          r'\par\vspace{5pt}', colour_key('at BCL 1000~ms', 'BCL 1000~ms'), r'\end{table*}']
         open(os.path.join(TAB, f'index_bcl_{c}.tex'), 'w').write('\n'.join(lines) + '\n')
