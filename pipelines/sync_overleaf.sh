@@ -14,7 +14,7 @@ git pull -q
 # or run with FORCE=1 to overwrite them on purpose.
 last=$(git log --format=%H --grep='^Sync from tnnp-tissue-identifiability' -n 1)
 if [ -n "$last" ] && [ "${FORCE:-0}" != 1 ]; then
-    edits=$(git log --format=%H "$last"..HEAD --invert-grep --grep='^Sync from tnnp-tissue-identifiability')
+    edits=$(git log --format=%H "$last"..HEAD --invert-grep --grep='^Sync from tnnp-tissue-identifiability' -- .)   # commits that change files
     if [ -n "$edits" ]; then
         echo "Overleaf has edits since the last sync (not overwritten; bring them into paper/ or rerun with FORCE=1):"
         git log --format='  %h %an %ad %s' --date=format:'%m-%d %H:%M' --stat "$last"..HEAD \
