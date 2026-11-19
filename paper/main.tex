@@ -388,40 +388,30 @@ less than 0.1~ms). The currents are recorded every
 the sampling of the upstroke does not depend on the arrival time of the wave). Spirals are simulated for 8~s and
 measured after 2~s; the tip is located every 0.4~ms. The spiral threshold is $\delta_{2D} = 0.15$ ($x = 5\%$).
 
-\begin{table*}[htbp]
+\begin{table}[htbp]
 \centering
-\caption{Simulation and analysis parameters of the four levels. The single cell (0D) and the 1D tissue are one
-simulation (the 0D cells are the first 4 cells of the 1D tissue, Sec.~\ref{sec:tissue}), so they share every value
-in the merged cells; the spiral is simulated in the grid of the paced 2D tissue.}
+\caption{Simulation configuration details, including temporal and spatial discretizations, texture size, domain size
+and the parameters of the identifiability analysis.}
 \label{tab:config}
 \vspace{0.5em}
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{lcccc}
+\begin{tabular}{lcc}
 \hline\hline
-\textbf{Parameter} & \textbf{0D} & \textbf{1D} & \textbf{Paced 2D} & \textbf{Spiral} \\
+\textbf{Parameter} & \textbf{Symbol} & \textbf{Value} \\
 \hline
-Time step $dt$ & \multicolumn{4}{c}{0.02 ms} \\
-Grid & 4 cells with $D = 0$ & $1024\times1$ & \multicolumn{2}{c}{$1024\times1024$} \\
-Space step $dx$, $dy$ & -- & \multicolumn{3}{c}{0.0234 cm} \\
-Domain size & -- & 24 cm & \multicolumn{2}{c}{$24\times24$ cm} \\
-Diffusion coefficient $D$ & 0 & \multicolumn{3}{c}{0.001 cm$^2$/ms} \\
-Stimulus & \multicolumn{4}{c}{$-40$ A/F, 1 ms} \\
-Stimulated cells & \multicolumn{2}{c}{the 4 0D cells} & $2\times2$ corner cells & S1 strip, S2 quadrant \\
-Measured cell & first cell & middle cell & center & tip, far-field cells \\
-Prepacing & \multicolumn{3}{c}{1000 s, whole tissue} & 1000 s, single cell \\
-Perturbed beats & \multicolumn{3}{c}{20, the 21st recorded} & 20, then S1--S2 \\
-Window $W$ & \multicolumn{3}{c}{$[t_\mathrm{act} - 100, t_\mathrm{act} + 400]$ ms} & 2--8 s after S1 \\
-Recording step, $V$ & \multicolumn{3}{c}{0.2 ms} & -- \\
-Recording step, currents & \multicolumn{3}{c}{0.04 ms} & -- \\
-Recording step, $\dot V_\mathrm{max}$ & \multicolumn{2}{c}{0.02 ms} & 0.04 ms\todo{0.02 after rerun} & -- \\
-Recording step, tip & -- & -- & -- & 0.4 ms \\
-Parameters & 12 (+ $D$) & 13 & 13 & 13 \\
-Directions & own & own & own & of the paced 2D \\
-Perturbation $\epsilon$ & \multicolumn{4}{c}{$\pm 0.5$} \\
-Threshold & \multicolumn{3}{c}{$\delta = 0.25$} & $\delta_{2D} = 0.15$ \\
+Simulation time step & $dt$ & 0.02 ms \\
+Recording step (voltage) & -- & 0.2 ms \\
+Recording step (currents) & -- & 0.04 ms \\
+Recording step ($\dot V_\mathrm{max}$) & -- & 0.02 ms \\
+Space step & $dx$, $dy$ & 0.0234 cm \\
+Diffusion coefficient & $D$ & 0.001 cm$^2$/ms \\
+Texture size (per side) & -- & 1024 \\
+Domain size (per side) & -- & 24 cm \\
+Basic cycle length & BCL & 1000 ms \\
+Perturbation & $\epsilon$ & $\pm 0.5$ \\
+Threshold & $\delta$ & 0.25 \\
 \hline\hline
 \end{tabular}
-\end{table*}
+\end{table}
 
 %==========================================================================
 \section{Results}
