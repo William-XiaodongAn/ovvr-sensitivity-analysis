@@ -146,7 +146,19 @@ We find that the step from the cell to paced tissue changes identifiability less
 pacing reveals a direction of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$, and coupling moves this onset to slower rates.
 Spiral waves reveal the same direction and, in addition, the diffusion coefficient. Along the way we find that the
 index of Ref.~\onlinecite{jaeger2019detecting} changes in steps with the pacing rate because of its hard threshold,
-and we replace it by a weighted index that changes smoothly.
+and we replace it by a weighted index that changes smoothly (Fig.~\ref{fig:weight}).
+
+\begin{figure}
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_weight.pdf}
+\caption{Identifiability of the twelve conductances of the single cell without drug against the BCL. (a) Index
+$\iota_k$ with the hard threshold [Eq.~\eqref{eq:index}]. (b) Weighted index $\tilde\iota_k$
+[Eq.~\eqref{eq:windex}]. (c) Response $H$ of the two singular directions that cross $\delta$ between 300 and
+1400~ms, each followed over the BCL by its overlap with the direction at the neighboring BCL. $H$ changes
+smoothly, but where it crosses $\delta$ (between the two simulated BCLs of each shaded interval) $\iota_k$ steps
+(dotted lines); $\tilde\iota_k$ does not.}
+\label{fig:weight}
+\end{figure}
 
 %==========================================================================
 \section{Methods}
@@ -236,7 +248,7 @@ along insensitive directions without a visible change of the AP.
 
 \textit{Weighted index.} Eq.~\eqref{eq:index} counts a direction as fully hidden if $H_i < \delta$ and as fully detected
 otherwise, so that $\iota_k$ jumps when $H_i$ of one direction crosses $\delta$, although $H_i$ itself changes
-smoothly with the conditions (Sec.~\ref{sec:rate}). We therefore use the weighted index
+smoothly with the conditions [Sec.~\ref{sec:rate}, Fig.~\ref{fig:weight}(a,c)]. We therefore use the weighted index
 \begin{equation}
 \tilde\iota_k = \Big(1 - \sum_{i} w_i\, v_{ik}^2\Big)^{1/2}, \qquad w_i = \frac{1}{1 + (H_i/\delta)^2},
 \label{eq:windex}
@@ -478,7 +490,9 @@ $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction stays outside the insensitive space
 
 These steps are produced by the threshold, not by the dynamics: $H$ of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
 direction changes smoothly with the BCL and crosses $\delta$ between two BCLs; in the cell without drug it falls
-from 0.49 at 500~ms to 0.14 at 950--975~ms and rises again to 0.28 at 1400~ms. The weighted index
+from 0.49 at 500~ms to 0.14 at 950--975~ms and rises again to 0.28 at 1400~ms [Fig.~\ref{fig:weight}(c)]. The
+steps of $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ below 450~ms come in the same way from a
+$g_\mathrm{Kr}$--$g_\mathrm{Ks}$ direction whose $H$ lies close to $\delta$ there. The weighted index
 (Table~\ref{tab:bcl_none}) removes them. In the single cell without drug $\tilde\iota_\mathrm{K1}$ falls from 0.74
 at 300~ms to 0.44 at 900--1000~ms and rises again to 0.62 at 1400~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.72 to
 0.42; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms

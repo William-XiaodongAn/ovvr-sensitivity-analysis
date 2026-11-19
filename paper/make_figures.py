@@ -611,6 +611,89 @@ def max_2d_vs_1d():
     return worst
 
 
+WEIGHT_CMAP = ['#ffffff', '#9cc0e8', '#3a76c4', '#1b3a66']    # Fig. 1: white (index 0) to dark blue (1)
+STEP_COLOR = '#c4553a'
+
+
+def fig_weight():
+    """Fig. 1: hard index against weighted index of the single cell without drug over the BCL, and H of the
+    singular directions that cross delta (the cause of the steps of the hard index)."""
+    import re
+    from matplotlib.colors import LinearSegmentedColormap
+    bcls = sorted(int(m.group(1)) for f in os.listdir(TISSUE)
+                  if (m := re.fullmatch(r'1d_none_bcl(\d+)_L24\.json', f)) and 300 <= int(m.group(1)) <= 1400)
+    runs = [json.load(open(os.path.join(TISSUE, f'1d_none_bcl{b}_L24.json'))) for b in bcls]
+    hard = np.array([run['spaces']['0d'][f'{DELTA}']['index'][:12] for run in runs]).T
+    vecs = [run['sets']['0d']['vectors'] for run in runs]
+    wtd = np.array([weighted_index(vs)[:12] for vs in vecs]).T
+
+    def track(b0, first):
+        """H of one singular direction, followed over the BCL by its overlap with the direction at the
+        neighbouring BCL; it starts at BCL b0 with the direction chosen by first(vectors)."""
+        i0 = bcls.index(b0)
+        out = {}
+        for rng in (range(i0, len(bcls)), range(i0, -1, -1)):
+            ref = np.array(vecs[i0][first(vecs[i0])]['v'])
+            for i in rng:
+                V = np.array([v['v'] for v in vecs[i]])
+                j = int(np.argmax(abs(V @ ref)))
+                out[bcls[i]] = vecs[i][j]['H']
+                ref = V[j]
+        return np.array([out[b] for b in bcls])
+
+    k1 = 8
+    h_k1 = track(1000, lambda vs: max(range(len(vs)), key=lambda j: abs(vs[j]['v'][k1]) * (vs[j]['sigma'] > 20)))
+    h_kr = track(400, lambda vs: min(range(len(vs)), key=lambda j: abs(vs[j]['H'] - DELTA)))
+
+    x = np.array(bcls, dtype=float)
+    edges = np.concatenate([[x[0] - (x[1] - x[0]) / 2], (x[1:] + x[:-1]) / 2, [x[-1] + (x[-1] - x[-2]) / 2]])
+    cmap = LinearSegmentedColormap.from_list('w2b', WEIGHT_CMAP)
+    fig = plt.figure(figsize=(3.4, 4.7))
+    gs = fig.add_gridspec(3, 2, width_ratios=[1, 0.035], height_ratios=[1, 1, 0.75], hspace=0.32, wspace=0.04,
+                          left=0.15, right=0.9, bottom=0.085, top=0.955)
+    axs = [fig.add_subplot(gs[0, 0])]
+    axs += [fig.add_subplot(gs[1, 0], sharex=axs[0]), fig.add_subplot(gs[2, 0], sharex=axs[0])]
+    for ax, M, title in ((axs[0], hard, r'(a) index $\iota_k$ (threshold $H_i < \delta$)'),
+                         (axs[1], wtd, r'(b) weighted index $\tilde\iota_k$')):
+        im = ax.pcolormesh(edges, np.arange(13), M, cmap=cmap, vmin=0, vmax=1, shading='flat', rasterized=True)
+        ax.set_yticks(np.arange(12) + 0.5)
+        ax.set_yticklabels(LATEX_NAMES, fontsize=6.5)
+        ax.set_ylim(12, 0)
+        ax.tick_params(axis='y', length=0)
+        ax.tick_params(labelbottom=False)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(title, loc='left', fontsize=7.5, pad=3)
+    cb = fig.colorbar(im, cax=fig.add_subplot(gs[0:2, 1]))
+    cb.outline.set_visible(False)
+    cb.ax.tick_params(labelsize=6, length=2)
+    ax = axs[2]
+    ax.axhspan(0, DELTA, color='0.92', zorder=0)
+    ax.axhline(DELTA, color='k', lw=0.6, ls='--')
+    ax.text(edges[-1] + 5, DELTA, r'$\delta$', fontsize=7, va='center')
+    ax.plot(x, h_k1, color='k', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
+    ax.plot(x, h_kr, color='0.55', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
+    ax.text(950, 0.04, '$g_\\mathrm{K1}$–$g_\\mathrm{NaCa}$', fontsize=6.5, ha='center')
+    ax.text(950, 0.625, '$g_\\mathrm{Kr}$–$g_\\mathrm{Ks}$', fontsize=6.5, ha='center', color='0.45')
+    for h in (h_k1, h_kr):                # H crosses delta between two simulated BCLs: the map steps at the cell edge
+        for i in range(len(bcls) - 1):
+            if (h[i] - DELTA) * (h[i + 1] - DELTA) < 0:
+                ax.axvspan(x[i], x[i + 1], color=STEP_COLOR, alpha=0.18, lw=0, zorder=0)
+                for a in axs:
+                    a.axvline((x[i] + x[i + 1]) / 2, color=STEP_COLOR, lw=0.7, ls=':', zorder=3)
+    ax.set_ylim(0, 0.7)
+    ax.set_yticks([0, 0.25, 0.5])
+    ax.set_ylabel('$H$')
+    ax.set_title(r'(c) $H$ of the directions that cross $\delta$', loc='left', fontsize=7.5, pad=3)
+    ax.set_xlabel('BCL (ms)')
+    ax.set_xlim(edges[0], edges[-1])
+    ax.set_xticks([300, 500, 700, 900, 1100, 1300])
+    ax.tick_params(labelsize=7)
+    fig.savefig(os.path.join(FIG, 'fig_weight.pdf'), dpi=600)
+    plt.close(fig)
+    return bcls
+
+
 def macros(unified, spiral_run):
     spiral = 'new spiral protocol' if spiral_run.endswith('v2d') else r'earlier spiral protocol \todo{replace}'
     open(os.path.join(TAB, 'macros.tex'), 'w').write('\\newcommand{\\spiralexample}{' + spiral + '}\n')
@@ -626,6 +709,7 @@ if __name__ == '__main__':
         unified, spiral_run = True, 'none_24cm_v2d'
     if os.path.isdir(os.path.join(raw, 'tissue')):     # Table I reads the factors from the runs
         table_drugs()
+    print('Fig. 1 BCLs:', fig_weight())
     table_bcl(); table_spiral()
     print('I_K1 index >= 0.5 up to BCL (cell, tissue):', bcl_thresholds())
     print('largest |2D - 1D| at BCL 1000:', max_2d_vs_1d())
