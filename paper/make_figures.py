@@ -615,8 +615,8 @@ def max_2d_vs_1d():
     return worst
 
 
-WEIGHT_CMAP = ['#ffffff', '#9cc0e8', '#3a76c4', '#1b3a66']    # Fig. 1: white (index 0) to dark blue (1)
-STEP_COLOR = '#c4553a'
+WEIGHT_CMAP = ['#ffffff', '#f0b4a4', '#d65640', '#7a2414']    # Fig. 1: white (index 0) to dark red (1), red = upc of the tables
+STEP_COLOR = '#1d2430'                                          # steps of the hard index: near black, not a table colour
 
 
 def fig_weight():
