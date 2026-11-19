@@ -43,8 +43,9 @@ CONDS = [('none', 'No drug'), ('cisapride', 'Cisapride'), ('sotalol', 'Sotalol')
 DRUGS = CONDS[1:]
 
 
-def write_table(name, lines):
-    open(os.path.join(TAB, name), 'w').write('\n'.join(lines + [END]) + '\n')
+def write_table(name, lines, after=()):
+    """lines, the closing rule END, then rows below it (a table note)."""
+    open(os.path.join(TAB, name), 'w').write('\n'.join(lines + [END] + list(after)) + '\n')
 
 
 # ---------------------------------------------------------------------------
@@ -294,7 +295,8 @@ def table_drugs():
                  for ch, _ in FACTOR_CHANNELS]
         rows.append(f'{name} & ' + ' & '.join(cells) + r' \\')
     head = r'\textbf{Drug} & ' + ' & '.join(h for _, h in FACTOR_CHANNELS) + r' \\'
-    write_table('drugs.tex', [head, r'\hline'] + rows)
+    note = r'\multicolumn{7}{l}{\rule{0pt}{9pt}\footnotesize $^\mathrm{a}$Block $1 - c_k$ below 1\%.}'
+    write_table('drugs.tex', [head, r'\hline'] + rows, after=[note])
 
 
 def shade(v, base):
