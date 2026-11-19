@@ -289,7 +289,9 @@ def table_drugs():
     for key, name in DRUGS:
         m = json.load(open(os.path.join(ROOT, 'data', 'tissue', f'1d_{key}_bcl1000_L24', 'control.json')))
         blk = m['drug_block']
-        cells = ['--' if blk[ch] == 1 else f'{blk[ch]:.2f}' for ch, _ in FACTOR_CHANNELS]
+        # block below 1% (c_k > 0.99): footnote a, so that 1.00 is not read as "not blocked"
+        cells = ['--' if blk[ch] == 1 else f'{blk[ch]:.2f}' + (r'$^\mathrm{a}$' if blk[ch] > 0.99 else '')
+                 for ch, _ in FACTOR_CHANNELS]
         rows.append(f'{name} & ' + ' & '.join(cells) + r' \\')
     head = r'\textbf{Drug} & ' + ' & '.join(h for _, h in FACTOR_CHANNELS) + r' \\'
     write_table('drugs.tex', [head, r'\hline'] + rows)
