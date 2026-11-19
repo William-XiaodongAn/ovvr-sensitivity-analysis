@@ -668,9 +668,9 @@ def fig_weight():
     ax.axhline(DELTA, color='k', lw=0.6, ls='--')
     ax.text(edges[-1] + 5, DELTA, r'$\delta$', fontsize=7, va='center')
     ax.plot(x, h_k1, color='k', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
-    ax.plot(x, h_kr, color='0.55', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
+    ax.plot(x, h_kr, color='k', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
     ax.text(950, 0.06, r'$\boldsymbol{v}_3$', fontsize=7.5, ha='center')
-    ax.text(950, 0.615, r'$\boldsymbol{v}_4$', fontsize=7.5, ha='center', color='0.45')
+    ax.text(950, 0.615, r'$\boldsymbol{v}_4$', fontsize=7.5, ha='center')
     for h in (h_k1, h_kr):                # H crosses delta between two simulated BCLs: the map steps at the cell edge
         for i in range(len(bcls) - 1):
             if (h[i] - DELTA) * (h[i + 1] - DELTA) < 0:
