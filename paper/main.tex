@@ -379,7 +379,8 @@ for the 1D and the paced 2D tissue, and the single cell for the spiral, whose ti
 perturbation starts from this state and is paced for 20 beats; the 21st beat is recorded. All stimuli, including S1 and
 S2, are $-40$~A/F for 1~ms. The 1D tissue is stimulated through its first 4 cells and the 2D tissue through $2\times2$ cells in a
 corner; the measured cell is the middle of the 1D tissue and the center of the 2D tissue. The 1D tissue is also paced at BCLs
-from 300 to 1400~ms, in steps of 25~ms from 500 to 1200~ms, of 50~ms below and of 100~ms above; at each BCL the prepacing, the 20 perturbed
+from 300 to 1400~ms, in steps of 25~ms from 500 to 1200~ms, of 50~ms below and of 100~ms above, and without drug
+in steps of 25~ms over the whole range (Fig.~\ref{fig:weight}); at each BCL the prepacing, the 20 perturbed
 beats and the recorded beat use that BCL, and the singular directions are computed at that BCL. At every BCL and in
 every condition each stimulus is followed by one AP, without alternans (the APD$_{90}$ of consecutive beats differ by
 less than 0.1~ms). The currents are recorded every
@@ -409,8 +410,8 @@ Domain size & -- & 24 cm \\
 Basic cycle length & BCL & 1000 ms \\
 BCL range (1D) & -- & 300--1400 ms \\
 BCL step (1D) & -- & 25 ms \\
-\quad below 500 ms & -- & 50 ms \\
-\quad above 1200 ms & -- & 100 ms \\
+\quad below 500 ms (drugs) & -- & 50 ms \\
+\quad above 1200 ms (drugs) & -- & 100 ms \\
 Perturbation & $\epsilon$ & $\pm 0.5$ \\
 Threshold & $\delta$ & 0.25 \\
 \hline\hline
@@ -473,7 +474,7 @@ with the drugs; at 300~ms the cell reaches 0.5 as well).
 
 At slow pacing the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction leaves the insensitive space again. In the single cell
 $\iota_\mathrm{K1}$ jumps from 0.2 to 0.8 between 1200 and 1300~ms with cisapride, mexiletine and terfenadine, and
-between 1300 and 1400~ms without drug and with chlorpromazine; with sotalol it stays below 0.25 up to 1400~ms. In the
+between 1300 and 1400~ms with chlorpromazine and between 1300 and 1325~ms without drug; with sotalol it stays below 0.25 up to 1400~ms. In the
 1D tissue this happens only with cisapride, between 1300 and 1400~ms. Between the two steps, from 625--700~ms to
 1200--1400~ms, the direction lies in the insensitive space of the cell.
 
@@ -492,7 +493,8 @@ These steps are produced by the threshold, not by the dynamics: $H$ of the $g_\m
 direction changes smoothly with the BCL and crosses $\delta$ between two BCLs; in the cell without drug it falls
 from 0.49 at 500~ms to 0.14 at 950--975~ms and rises again to 0.28 at 1400~ms [Fig.~\ref{fig:weight}(c)]. The
 steps of $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ below 450~ms come in the same way from a
-$g_\mathrm{Kr}$--$g_\mathrm{Ks}$ direction whose $H$ lies close to $\delta$ there. The weighted index
+$g_\mathrm{Kr}$--$g_\mathrm{Ks}$ direction whose $H$ lies close to $\delta$ there and falls below it from 400 to
+325~ms. The weighted index
 (Table~\ref{tab:bcl_none}) removes them. In the single cell without drug $\tilde\iota_\mathrm{K1}$ falls from 0.74
 at 300~ms to 0.44 at 900--1000~ms and rises again to 0.62 at 1400~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.72 to
 0.42; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms
