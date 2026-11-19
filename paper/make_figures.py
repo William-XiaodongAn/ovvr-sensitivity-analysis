@@ -631,23 +631,15 @@ def fig_weight():
     vecs = [run['sets']['0d']['vectors'] for run in runs]
     wtd = np.array([weighted_index(vs)[:12] for vs in vecs]).T
 
-    def track(b0, first):
-        """H of one singular direction, followed over the BCL by its overlap with the direction at the
-        neighbouring BCL; it starts at BCL b0 with the direction chosen by first(vectors)."""
-        i0 = bcls.index(b0)
-        out = {}
-        for rng in (range(i0, len(bcls)), range(i0, -1, -1)):
-            ref = np.array(vecs[i0][first(vecs[i0])]['v'])
-            for i in rng:
-                V = np.array([v['v'] for v in vecs[i]])
-                j = int(np.argmax(abs(V @ ref)))
-                out[bcls[i]] = vecs[i][j]['H']
-                ref = V[j]
-        return np.array([out[b] for b in bcls])
-
-    k1 = 8
-    h_k1 = track(1000, lambda vs: max(range(len(vs)), key=lambda j: abs(vs[j]['v'][k1]) * (vs[j]['sigma'] > 20)))
-    h_kr = track(400, lambda vs: min(range(len(vs)), key=lambda j: abs(vs[j]['H'] - DELTA)))
+    # v_3 and v_4 (numbered by decreasing sigma from 0, as in Fig. 2) are the only directions whose H crosses delta
+    # from 300 to 1400 ms. They keep their number at every BCL: following each by its overlap with the direction at
+    # the neighbouring BCL (|overlap| 0.94-1.00) gives v_3 and v_4 throughout. Their composition changes with the BCL.
+    for j in (3, 4):
+        for i in range(len(bcls) - 1):
+            V = np.array([v['v'] for v in vecs[i + 1]])
+            assert int(np.argmax(abs(V @ np.array(vecs[i][j]['v'])))) == j, (bcls[i], j)
+    h_k1 = np.array([vs[3]['H'] for vs in vecs])
+    h_kr = np.array([vs[4]['H'] for vs in vecs])
 
     x = np.array(bcls, dtype=float)
     edges = np.concatenate([[x[0] - (x[1] - x[0]) / 2], (x[1:] + x[:-1]) / 2, [x[-1] + (x[-1] - x[-2]) / 2]])
@@ -677,8 +669,8 @@ def fig_weight():
     ax.text(edges[-1] + 5, DELTA, r'$\delta$', fontsize=7, va='center')
     ax.plot(x, h_k1, color='k', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
     ax.plot(x, h_kr, color='0.55', lw=1.0, marker='o', ms=2.2, mfc='white', mew=0.7)
-    ax.text(950, 0.04, '$g_\\mathrm{K1}$–$g_\\mathrm{NaCa}$', fontsize=6.5, ha='center')
-    ax.text(950, 0.625, '$g_\\mathrm{Kr}$–$g_\\mathrm{Ks}$', fontsize=6.5, ha='center', color='0.45')
+    ax.text(950, 0.06, r'$\boldsymbol{v}_3$', fontsize=7.5, ha='center')
+    ax.text(950, 0.615, r'$\boldsymbol{v}_4$', fontsize=7.5, ha='center', color='0.45')
     for h in (h_k1, h_kr):                # H crosses delta between two simulated BCLs: the map steps at the cell edge
         for i in range(len(bcls) - 1):
             if (h[i] - DELTA) * (h[i + 1] - DELTA) < 0:

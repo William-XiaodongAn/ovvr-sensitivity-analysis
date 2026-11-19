@@ -153,8 +153,11 @@ and we replace it by a weighted index that changes smoothly (Fig.~\ref{fig:weigh
 \includegraphics[width=\columnwidth]{figures/fig_weight.pdf}
 \caption{Identifiability of the twelve conductances of the single cell without drug against the BCL. (a) Index
 $\iota_k$ with the hard threshold [Eq.~\eqref{eq:index}]. (b) Weighted index $\tilde\iota_k$
-[Eq.~\eqref{eq:windex}]. (c) Response $H$ of the two singular directions that cross $\delta$ between 300 and
-1400~ms, each followed over the BCL by its overlap with the direction at the neighboring BCL. $H$ changes
+[Eq.~\eqref{eq:windex}]. (c) Response $H$ of $\bm{v}_3$ and $\bm{v}_4$, the two singular directions that cross
+$\delta$ between 300 and 1400~ms (numbered by decreasing $\sigma$, as in Fig.~\ref{fig:method0d}; each keeps its
+number at every BCL). Their composition changes with the BCL: $\bm{v}_3$ is dominated by $g_\mathrm{to}$ below
+550~ms and by $g_\mathrm{K1}$ against $g_\mathrm{NaCa}$ above; $\bm{v}_4$ by $g_\mathrm{Kr}$, $g_\mathrm{Ks}$ and
+$g_\mathrm{NaCa}$ below 475~ms and by $g_\mathrm{Ks}$ against $g_\mathrm{pK}$ above. $H$ changes
 smoothly, but where it crosses $\delta$ (between the two simulated BCLs of each shaded interval, the same in all
 panels) $\iota_k$ steps; $\tilde\iota_k$ does not.}
 \label{fig:weight}
@@ -473,7 +476,7 @@ between 1300 and 1400~ms with chlorpromazine and between 1300 and 1325~ms withou
 1D tissue this happens only with cisapride, between 1300 and 1400~ms. Between the two steps, from 625--700~ms to
 1200--1400~ms, the direction lies in the insensitive space of the cell.
 
-Below 500~ms a second direction, dominated by $g_\mathrm{Ks}$ and $g_\mathrm{Kr}$, enters the insensitive space. In
+Below 500~ms a second direction ($\bm{v}_4$ of the cell), dominated by $g_\mathrm{Ks}$ and $g_\mathrm{Kr}$, enters the insensitive space. In
 the single cell its $H$ falls with the BCL (0.34 at 500~ms, 0.29 at 450~ms, 0.246 at 400~ms and 0.22 at 350~ms without
 drug); $\iota_\mathrm{Ks}$ of the cell falls below 0.5 from 400~ms without drug and with chlorpromazine, at 350~ms with
 sotalol, mexiletine and terfenadine, and not at all with cisapride; at 300~ms, where the directions change again,
@@ -485,11 +488,11 @@ $\iota_\mathrm{to}$ falls from 0.95--0.98 at 450~ms to 0.70--0.89 at 400~ms, 0.4
 $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction stays outside the insensitive space down to 300~ms.
 
 These steps are produced by the threshold, not by the dynamics: $H$ of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
-direction changes smoothly with the BCL and crosses $\delta$ between two BCLs; in the cell without drug it falls
+direction ($\bm{v}_3$ of the cell) changes smoothly with the BCL and crosses $\delta$ between two BCLs; in the cell without drug it falls
 from 0.49 at 500~ms to 0.14 at 950--975~ms and rises again to 0.28 at 1400~ms [Fig.~\ref{fig:weight}(c)]. The
-steps of $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ below 450~ms come in the same way from a
-$g_\mathrm{Kr}$--$g_\mathrm{Ks}$ direction whose $H$ lies close to $\delta$ there and falls below it from 400 to
-325~ms. The weighted index
+steps of $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ below 450~ms come in the same way from
+$\bm{v}_4$, which there is dominated by $g_\mathrm{Kr}$, $g_\mathrm{Ks}$ and $g_\mathrm{NaCa}$ and whose $H$ lies
+close to $\delta$ and falls below it from 400 to 325~ms. The weighted index
 (Table~\ref{tab:bcl_none}) removes them. In the single cell without drug $\tilde\iota_\mathrm{K1}$ falls from 0.74
 at 300~ms to 0.44 at 900--1000~ms and rises again to 0.62 at 1400~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.72 to
 0.42; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms
