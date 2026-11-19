@@ -683,8 +683,8 @@ def fig_weight():
         for i in range(len(bcls) - 1):
             if (h[i] - DELTA) * (h[i + 1] - DELTA) < 0:
                 ax.axvspan(x[i], x[i + 1], color=STEP_COLOR, alpha=0.18, lw=0, zorder=0)
-                for a in axs:
-                    a.axvline((x[i] + x[i + 1]) / 2, color=STEP_COLOR, lw=0.7, ls=':', zorder=3)
+                for a in axs[:2]:         # same band over the maps, above the cells
+                    a.axvspan(x[i], x[i + 1], color=STEP_COLOR, alpha=0.22, lw=0, zorder=3)
     ax.set_ylim(0, 0.7)
     ax.set_yticks([0, 0.25, 0.5])
     ax.set_ylabel('$H$')
