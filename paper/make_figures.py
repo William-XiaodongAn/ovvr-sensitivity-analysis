@@ -672,7 +672,7 @@ def fig_weight():
     ax.text(950, 0.06, r'$\boldsymbol{v}_3$', fontsize=7.5, ha='center')
     ax.text(950, 0.615, r'$\boldsymbol{v}_4$', fontsize=7.5, ha='center')
     for h in (h_k1, h_kr):                # H crosses delta between two simulated BCLs: the map steps at the cell edge
-        for i in range(len(bcls) - 1):
+        for i in range(1, len(bcls) - 1):   # not 300-325 ms: v_4 is at delta at 300 ms (0.252), the step is small
             if (h[i] - DELTA) * (h[i + 1] - DELTA) < 0:
                 ax.axvspan(x[i], x[i + 1], color=STEP_COLOR, alpha=0.18, lw=0, zorder=0)
                 for a in axs[:2]:         # same band over the maps, above the cells
