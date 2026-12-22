@@ -32,6 +32,7 @@ LATEX_NAMES = [r'$I_\mathrm{Na}$', r'$I_\mathrm{to}$', r'$I_\mathrm{CaL}$', r'$I
                r'$I_\mathrm{NaK}$', r'$I_\mathrm{Kr}$', r'$I_\mathrm{NaCa}$', r'$I_\mathrm{K1}$', r'$I_\mathrm{bCa}$',
                r'$I_\mathrm{pCa}$', r'$I_\mathrm{bNa}$']
 DELTA = 0.25
+DELTA_2D = 0.15                                               # spiral tolerance, 3x with x = 5% (delta = 5x)
 END = r'\hline\hline'
 TISSUE = os.path.join(ROOT, 'results', 'tissue')
 UNIFIED = os.path.join(TISSUE, '1d_none_bcl1000_L24.json')
@@ -355,14 +356,13 @@ def table_bcl():
     nb = len(TABLE_BCLS)
     jref = TABLE_BCLS.index(1000)
     spec = 'l|' + 'c' * jref + '|c|' + 'c' * (nb - jref - 1)
-    def paced_2d(c):
-        """Weighted index of the paced 2D tissue at TABLE_BCLS. PLACEHOLDER: BCLs without a 2D run take the 1D value
-        (layout preview only, until the 2D runs at every BCL exist)."""
-        M = heat_matrix(c, 'own', True, bcls=TABLE_BCLS)
+    def spiral(c):
+        """Weighted index of the spiral wave (H_2D, delta_2D) along the paced 2D directions of each BCL; NaN ('--') at the
+        BCLs without a spiral run."""
+        M = np.full((len(names), nb), np.nan)
         for j, b in enumerate(TABLE_BCLS):
-            f = os.path.join(TISSUE, f'2d_{c}_bcl{b}_L24.json')
-            if os.path.exists(f):
-                M[:, j] = weighted_index(json.load(open(f))['sets']['own']['vectors'])
+            if spiral_done(c, b):
+                M[:, j] = weighted_index(json.load(open(spiral_file(c, b)))['vectors'], delta=DELTA_2D)
         return M
 
     for c, title in CONDS:
@@ -372,9 +372,9 @@ def table_bcl():
             blk = json.load(open(os.path.join(ROOT, 'data', 'tissue', f'1d_{c}_bcl1000_L24', 'control.json')))['drug_block']
             fac = [factor_cell(blk.get(k, 1.0)) for k in BLOCK_KEYS] + ['']
         ncol = nb + 1 + drug
-        levels =[('0d', '0D'), ('own', '1D')] + ([('2d', r'2D \todo{fabricated, not done yet}')] if c == 'none' else [])
+        levels =[('0d', '0D'), ('own', '1D')] + ([('spiral', 'Spiral wave')] if c == 'none' else [])
         for k, (space, lab) in enumerate(levels):
-            M = paced_2d(c) if space == '2d' else heat_matrix(c, space, True, bcls=TABLE_BCLS)
+            M = spiral(c) if space == 'spiral' else heat_matrix(c, space, True, bcls=TABLE_BCLS)
             rows += [r'\midrule', r'\multicolumn{' + str(ncol) + r'}{c}{\textbf{' + lab + r'}} \\', r'\midrule']
             for r, nm in enumerate(names):
                 cells = []
@@ -388,14 +388,16 @@ def table_bcl():
                         cells.append(shade_cont(v, M[r, jref]))
                 rows.append(nm + ' & ' + (fac[r] + ' & ' if drug else '') + ' & '.join(cells) + r' \\')
         if c == 'none':
-            cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}, $\delta = 0.25$] '
-                   r'without drug at BCLs from 300 to 1400~ms (columns, BCL in ms), in the single cell (0D) and the '
-                   r'middle of the 24~cm 1D '
-                   r'tissue (1D), each with its own singular directions at that BCL; the colour gives the change from '
+            missing = [b for b in TABLE_BCLS if not spiral_done('none', b)]
+            cap = (r'\caption{Weighted identifiability index $\tilde\iota_k$ [Eq.~\eqref{eq:windex}] without drug at '
+                   r'BCLs from 300 to 1400~ms (columns, BCL in ms): the AP of the single cell (0D) and of the middle '
+                   r'of the 24~cm 1D tissue (1D), each along its own singular directions at that BCL ($H$, '
+                   r'$\delta = 0.25$), and the spiral wave along the directions of the paced 2D tissue at that BCL '
+                   r'($H_{2D}$, $\delta_{2D} = 0.15$; Sec.~\ref{sec:spiral}); the colour gives the change from '
                    r'BCL 1000~ms at the same level. The drugs are in '
-                   r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}). '
-                   r'\todo{Paced 2D: only BCL 600 and 1000~ms are 2D runs (old 0.04~ms d$V$/d$t$ sampling); '
-                   r'the other columns are placeholders copied from 1D.}}')
+                   r'Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}).'
+                   + (r' \todo{Spiral at BCL ' + ', '.join(str(b) for b in missing) + r'~ms still running.}'
+                      if missing else '') + '}')
         else:
             cap = (r'\caption{As Table~\ref{tab:bcl_none}, with ' + title.lower() + r'; the bars give the block '
                    r'$1 - c_k$ of each channel (Table~\ref{tab:drugs}).}')
@@ -584,13 +586,34 @@ def bcl_thresholds():
 SPIRAL_CONDS = CONDS
 
 
+def spiral_file(c, bcl=1000):
+    """Spiral run of condition c along the paced 2D directions of BCL bcl (prepaced at that BCL)."""
+    return os.path.join(ROOT, 'results', f'spiral_2d_{c}_24cm_v2d' + ('' if bcl == 1000 else f'_bcl{bcl}') + '.json')
+
+
+def spiral_done(c, bcl=1000):
+    """The spiral run exists and every perturbed spiral could be initiated. 'no spiral' is a failure of the S1-S2
+    initiation of that run (to be rerun), not a property of the spiral, and would count as H_2D = inf."""
+    f = spiral_file(c, bcl)
+    return os.path.exists(f) and not any(t.get('event') == 'no spiral'
+                                         for v in json.load(open(f))['vectors'] for t in v['terms'].values())
+
+
 def table_spiral():
+    """Weighted index of the paced 2D tissue (H, delta) and of the spiral (H_2D, delta_2D) along the paced 2D
+    directions at BCL 1000 ms, every condition."""
     names = LATEX_NAMES + ['$D$']
     data = {}
     for c, _ in SPIRAL_CONDS:
-        f = os.path.join(ROOT, 'results', f'spiral_2d_{c}_24cm_v2d.json')
-        sp = json.load(open(f))['spaces']['0.05'] if os.path.exists(f) else None
-        data[c] = (sp['index_2d'], sp['index']) if sp else (None, None)
+        f, fp = spiral_file(c), os.path.join(TISSUE, f'2d_{c}_bcl1000_L24.json')
+        if not (os.path.exists(f) and os.path.exists(fp)):
+            data[c] = (None, None)
+            continue
+        vs = json.load(open(f))['vectors']
+        paced = json.load(open(fp))['sets']['own']['vectors']   # the current paced 2D H ('H_2d' in the spiral file is
+        assert max(abs(a - b) for v, p in zip(vs, paced)       # the copy made when the spiral was run)
+                   for a, b in zip(v['v'], p['v'])) < 1e-4, c
+        data[c] = (weighted_index(paced), weighted_index(vs, delta=DELTA_2D))
     rows = []
     for k, nm in enumerate(names):
         cells = []
@@ -604,14 +627,15 @@ def table_spiral():
 
 
 def max_2d_vs_1d():
-    """Largest |2D - 1D| index difference over all conditions at BCL 1000 (for the text)."""
+    """Largest |2D - 1D| weighted index difference over all conditions and BCLs with a paced 2D run (for the text)."""
     worst = 0.0
     for c, _ in CONDS:
-        f1, f2 = (os.path.join(TISSUE, f'{g}_{c}_bcl1000_L24.json') for g in ('1d', '2d'))
-        if os.path.exists(f1) and os.path.exists(f2):
-            i1 = json.load(open(f1))['spaces']['own']['0.25']['index']
-            i2 = json.load(open(f2))['spaces']['own']['0.25']['index']
-            worst = max(worst, max(abs(round(a, 2) - round(b, 2)) for a, b in zip(i1, i2)))
+        for b in TABLE_BCLS:
+            f1, f2 = (os.path.join(TISSUE, f'{g}_{c}_bcl{b}_L24.json') for g in ('1d', '2d'))
+            if os.path.exists(f1) and os.path.exists(f2):
+                i1 = weighted_index(json.load(open(f1))['sets']['own']['vectors'])
+                i2 = weighted_index(json.load(open(f2))['sets']['own']['vectors'])
+                worst = max(worst, max(abs(round(a, 2) - round(b, 2)) for a, b in zip(i1, i2)))
     return worst
 
 

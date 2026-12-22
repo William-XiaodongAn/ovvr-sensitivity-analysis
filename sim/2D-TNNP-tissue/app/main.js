@@ -82,6 +82,10 @@ var dv_every        = Math.round( num('dvsub', 1) ) ;
 var period_steps    = Math.round( bcl           / time_step ) ;
 var stim_steps      = Math.round( stim_duration / time_step ) ;
 var prepace_steps   = Math.round( prepace_time  / time_step ) ;
+// ?clean: only the V map and a pause button, for screenshots; paces at BCL until closed (no runs, no recording)
+var clean           = url.has('clean') ;
+if ( clean ) prepace_steps = Infinity ;
+var paused          = false ;
 var record_start    = Math.round( (beats*bcl - record_pre ) / time_step ) ;
 var record_end      = Math.round( (beats*bcl + record_post) / time_step ) ;
 var record_every    = Math.max( 1, Math.round( record_interval / time_step ) ) ;
@@ -360,7 +364,7 @@ async function finishJob(){
 function frame(){
     try {
         if ( phase === 'idle' && tissue.queue.length > 0 ) startJob( tissue.queue.shift() ) ;
-        if ( phase === 'prepace' || phase === 'run' ){
+        if ( ( phase === 'prepace' || phase === 'run' ) && !paused ){
             for ( var i = 0 ; i < steps_per_frame ; i++ ){
                 if ( phase === 'prepace' && step >= prepace_steps ){
                     store.forEach( (c) => c.render() ) ;
@@ -416,7 +420,26 @@ function el( tag, css, parent ){
     ( parent || document.body ).appendChild( e ) ;
     return e ;
 }
-if ( view ){
+var cleanTime = null ;
+if ( clean ){                                       // the V map alone; the controls sit below it
+    var size = Math.round( num('cw', 768) ) ;
+    document.body.style.margin = '10px' ;
+    document.body.style.fontFamily = 'sans-serif' ;
+    var c1 = document.createElement('canvas') ;
+    c1.width = size ; c1.height = size ; c1.style.display = 'block' ;
+    document.body.appendChild( c1 ) ;
+    var bar = el( 'div', { display : 'flex', alignItems : 'center', gap : '14px', marginTop : '8px', fontSize : '14px' } ) ;
+    var btn = el( 'button', { fontSize : '14px', padding : '4px 14px', minWidth : '90px' }, bar ) ;
+    cleanTime = el( 'span', { fontVariantNumeric : 'tabular-nums' }, bar ) ;
+    var toggle = function(){ paused = !paused ; btn.textContent = paused ? '▶ Run' : '⏸ Pause' ; } ;
+    btn.textContent = '⏸ Pause' ;
+    btn.onclick = toggle ;
+    document.addEventListener( 'keydown', (e) => { if ( e.code === 'Space' ){ e.preventDefault() ; toggle() ; } } ) ;
+    disp = new ComputeGL.Plot2D( { target : f.vrnk, prevTarget : s.vrnk, colormap : 'rainbowHotSpring', canvas : c1,
+                                   minValue : -90, maxValue : 10, tipt : false, probeVisible : false, unit : 'mv' } ) ;
+    disp.initialize() ;
+}
+if ( view && !clean ){
     document.body.style.margin = '10px' ;
     document.body.style.fontFamily = 'sans-serif' ;
     el( 'div', { fontSize : '17px', fontWeight : 'bold', marginBottom : '6px' } ).textContent =
@@ -489,6 +512,12 @@ function runMeaning( name ){                        // what a run name means
 }
 function viewRender(){                              // once per frame
     disp.render() ;
+    if ( clean ){
+        var t = step*time_step ;
+        cleanTime.textContent = 't = ' + t.toFixed(0) + ' ms   (beat ' + ( Math.floor( t/bcl ) + 1 ) + ', '
+            + ( t % bcl ).toFixed(0) + ' ms after the stimulus)   BCL ' + bcl + ' ms   space: pause' ;
+        return ;
+    }
     plot.render() ;
     var now = stepNow() ;
     viewSteps.textContent = STEPS.map( (s, i) => {

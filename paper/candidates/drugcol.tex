@@ -1,0 +1,272 @@
+% Draft: identifiability of TNNP conductances from single cells to tissue (0D, 1D, 2D, spiral waves).
+% Build: latexmk -pdf main.tex      Figures and tables: python make_figures.py
+% Format of the earlier paper (aipsamp.tex). That paper uses revtex4-1, which MiKTeX no longer ships; revtex4-2
+% with the same options gives the same layout. On Overleaf, revtex4-1 can be used instead.
+\documentclass[%
+ aip,
+ amsmath,amssymb,
+ reprint,%
+]{revtex4-2}
+
+\usepackage{graphicx}% Include figure files
+\usepackage{dcolumn}% Align table columns on decimal point
+\usepackage{bm}% bold math
+\usepackage{float}
+\makeatletter
+\let\newfloat\newfloat@ltx
+\makeatother
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{etoolbox}
+\usepackage[english]{babel}
+
+% Set page size and margins
+\usepackage[letterpaper,top=2cm,bottom=2cm,left=3cm,right=3cm,marginparwidth=1.75cm]{geometry}
+
+% Useful packages
+\usepackage{amsmath}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{amssymb}
+\usepackage{subfigure}
+\usepackage{mathtools,bm}
+\usepackage{booktabs}
+\usepackage{amsthm}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage{fullpage}
+\usepackage{tabularx}
+\usepackage[normalem]{ulem}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{adjustbox}
+\definecolor{up1}{RGB}{252,236,230}\definecolor{up2}{RGB}{236,160,138}\definecolor{up3}{RGB}{218,104,82}
+\definecolor{dn1}{RGB}{233,240,250}\definecolor{dn2}{RGB}{160,193,232}\definecolor{dn3}{RGB}{100,146,210}
+\definecolor{refcol}{RGB}{232,232,232}\definecolor{upc}{RGB}{214,86,64}\definecolor{dnc}{RGB}{58,118,196}
+\newcommand{\swatch}[1]{{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.3pt}\fcolorbox{black!40}{#1}{\rule{0pt}{1.6ex}\rule{1.3em}{0pt}}}}
+\providecommand{\mathbold}[1]{\bm{#1}}
+\newcommand{\mtx}[1]{\mathbold{#1}}
+\renewcommand{\thesubfigure}{\Alph{subfigure}}
+\newcommand{\rev}[1]{#1}
+% placeholders for results that are still running
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+% captions that follow the data (written by make_figures.py)
+\input{tables/macros.tex}
+%% Apr 2021: AIP requests that the corresponding
+%% email to be moved after the affiliations
+\makeatletter
+\def\@email#1#2{%
+ \endgroup
+ \patchcmd{\titleblock@produce}
+  {\frontmatter@RRAPformat}
+  {\frontmatter@RRAPformat{\produce@RRAP{*#1\href{mailto:#2}{#2}}}\frontmatter@RRAPformat}
+  {}{}
+}%
+\makeatother
+\begin{document}
+\begin{table*}[p]
+\centering
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\caption{(1) Factor column $c_k$}
+
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}
+\begin{tabular}{l|r|ccccccccc|c|cccc}
+\toprule
+BCL & $c_k$ & 300 & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 & 1300 & 1400 \\
+\midrule
+\multicolumn{16}{c}{\textbf{0D}} \\
+\midrule
+$I_\mathrm{Na}$ & 0.82 & \cellcolor{upc!3}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{to}$ & 0.96 & \cellcolor{dnc!37}0.79 & \cellcolor{dnc!17}0.85 & \cellcolor{dnc!7}0.88 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{CaL}$ & 0.91 & \cellcolor{dnc!10}0.83 & \cellcolor{dnc!3}0.85 & 0.86 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & 0.86 & 0.86 & 0.86 & \cellcolor{gray!25}0.86 & 0.86 & 0.86 & 0.86 & 0.86 \\
+$I_\mathrm{Ks}$ & 0.75 & \cellcolor{dnc!70}0.54 & \cellcolor{dnc!77}0.52 & \cellcolor{dnc!87}0.49 & \cellcolor{dnc!73}0.53 & \cellcolor{dnc!53}0.59 & \cellcolor{dnc!27}0.67 & \cellcolor{dnc!13}0.71 & \cellcolor{dnc!7}0.73 & 0.75 & \cellcolor{gray!25}0.75 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 \\
+$I_\mathrm{pK}$ &  & \cellcolor{dnc!100}0.30 & \cellcolor{dnc!100}0.32 & \cellcolor{dnc!70}0.41 & \cellcolor{dnc!60}0.44 & \cellcolor{dnc!43}0.49 & \cellcolor{dnc!20}0.56 & \cellcolor{dnc!10}0.59 & \cellcolor{dnc!3}0.61 & 0.62 & \cellcolor{gray!25}0.62 & \cellcolor{upc!3}0.63 & \cellcolor{upc!3}0.63 & \cellcolor{upc!7}0.64 & \cellcolor{upc!7}0.64 \\
+$I_\mathrm{NaK}$ &  & \cellcolor{upc!43}0.56 & \cellcolor{upc!20}0.49 & \cellcolor{upc!23}0.50 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!17}0.48 & \cellcolor{upc!10}0.46 & \cellcolor{upc!3}0.44 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{Kr}$ & 0.90 & \cellcolor{upc!43}0.56 & \cellcolor{upc!50}0.58 & \cellcolor{upc!50}0.58 & \cellcolor{upc!53}0.59 & \cellcolor{upc!53}0.59 & \cellcolor{upc!33}0.53 & \cellcolor{upc!23}0.50 & \cellcolor{upc!17}0.48 & \cellcolor{upc!7}0.45 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{NaCa}$ &  & \cellcolor{upc!93}0.72 & \cellcolor{upc!83}0.69 & \cellcolor{upc!80}0.68 & \cellcolor{upc!77}0.67 & \cellcolor{upc!70}0.65 & \cellcolor{upc!53}0.60 & \cellcolor{upc!33}0.54 & \cellcolor{upc!13}0.48 & \cellcolor{upc!3}0.45 & \cellcolor{gray!25}0.44 & 0.44 & \cellcolor{dnc!3}0.43 & 0.44 & 0.44 \\
+$I_\mathrm{K1}$ &  & \cellcolor{upc!100}0.79 & \cellcolor{upc!77}0.72 & \cellcolor{upc!70}0.70 & \cellcolor{upc!67}0.69 & \cellcolor{upc!60}0.67 & \cellcolor{upc!50}0.64 & \cellcolor{upc!27}0.57 & \cellcolor{upc!3}0.50 & \cellcolor{dnc!3}0.48 & \cellcolor{gray!25}0.49 & \cellcolor{upc!17}0.54 & \cellcolor{upc!30}0.58 & \cellcolor{upc!47}0.63 & \cellcolor{upc!53}0.65 \\
+$I_\mathrm{bCa}$ &  & \cellcolor{upc!27}0.34 & \cellcolor{upc!13}0.30 & \cellcolor{upc!3}0.27 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ &  & \cellcolor{upc!37}0.31 & \cellcolor{upc!23}0.27 & \cellcolor{upc!17}0.25 & \cellcolor{upc!13}0.24 & \cellcolor{upc!10}0.23 & \cellcolor{upc!7}0.22 & \cellcolor{upc!7}0.22 & \cellcolor{upc!3}0.21 & \cellcolor{upc!3}0.21 & \cellcolor{gray!25}0.20 & \cellcolor{dnc!3}0.19 & \cellcolor{dnc!7}0.18 & \cellcolor{dnc!10}0.17 & \cellcolor{dnc!17}0.15 \\
+$I_\mathrm{bNa}$ &  & \cellcolor{upc!13}0.15 & \cellcolor{upc!7}0.13 & \cellcolor{upc!3}0.12 & 0.11 & 0.11 & \cellcolor{dnc!3}0.10 & 0.11 & 0.11 & 0.11 & \cellcolor{gray!25}0.11 & 0.11 & 0.11 & 0.11 & 0.11 \\
+$D$ & & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & \cellcolor{gray!25}0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{16}{c}{\textbf{1D}} \\
+\midrule
+$I_\mathrm{Na}$ & 0.82 & \cellcolor{upc!23}0.92 & \cellcolor{upc!3}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & \cellcolor{gray!25}0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
+$I_\mathrm{to}$ & 0.96 & \cellcolor{dnc!100}0.23 & \cellcolor{dnc!100}0.44 & \cellcolor{dnc!27}0.69 & \cellcolor{upc!3}0.78 & \cellcolor{upc!13}0.81 & \cellcolor{upc!13}0.81 & \cellcolor{upc!10}0.80 & 0.77 & \cellcolor{dnc!7}0.75 & \cellcolor{gray!25}0.77 & \cellcolor{upc!7}0.79 & \cellcolor{upc!13}0.81 & \cellcolor{upc!17}0.82 & \cellcolor{upc!17}0.82 \\
+$I_\mathrm{CaL}$ & 0.91 & \cellcolor{upc!13}0.95 & \cellcolor{upc!3}0.92 & \cellcolor{upc!3}0.92 & \cellcolor{upc!7}0.93 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!7}0.93 & \cellcolor{upc!3}0.92 & \cellcolor{gray!25}0.91 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!7}0.89 & \cellcolor{dnc!7}0.89 \\
+$I_\mathrm{Ks}$ & 0.75 & \cellcolor{dnc!40}0.65 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!73}0.55 & \cellcolor{dnc!67}0.57 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!33}0.67 & \cellcolor{dnc!17}0.72 & \cellcolor{dnc!7}0.75 & \cellcolor{dnc!3}0.76 & \cellcolor{gray!25}0.77 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 \\
+$I_\mathrm{pK}$ &  & \cellcolor{dnc!60}0.39 & \cellcolor{dnc!77}0.34 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!73}0.35 & \cellcolor{dnc!37}0.46 & \cellcolor{dnc!7}0.55 & \cellcolor{upc!3}0.58 & 0.57 & \cellcolor{gray!25}0.57 & 0.57 & \cellcolor{upc!3}0.58 & \cellcolor{upc!7}0.59 & \cellcolor{upc!10}0.60 \\
+$I_\mathrm{NaK}$ &  & \cellcolor{upc!70}0.66 & \cellcolor{upc!47}0.59 & \cellcolor{upc!27}0.53 & \cellcolor{upc!30}0.54 & \cellcolor{upc!37}0.56 & \cellcolor{upc!37}0.56 & \cellcolor{upc!30}0.54 & \cellcolor{upc!17}0.50 & \cellcolor{upc!7}0.47 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 \\
+$I_\mathrm{Kr}$ & 0.90 & \cellcolor{upc!50}0.62 & \cellcolor{upc!40}0.59 & \cellcolor{upc!43}0.60 & \cellcolor{upc!40}0.59 & \cellcolor{upc!37}0.58 & \cellcolor{upc!23}0.54 & \cellcolor{upc!17}0.52 & \cellcolor{upc!13}0.51 & \cellcolor{upc!7}0.49 & \cellcolor{gray!25}0.47 & \cellcolor{dnc!10}0.44 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!17}0.42 \\
+$I_\mathrm{NaCa}$ &  & \cellcolor{upc!100}0.80 & \cellcolor{upc!80}0.69 & \cellcolor{upc!67}0.65 & \cellcolor{upc!57}0.62 & \cellcolor{upc!53}0.61 & \cellcolor{upc!47}0.59 & \cellcolor{upc!43}0.58 & \cellcolor{upc!37}0.56 & \cellcolor{upc!20}0.51 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!3}0.44 & \cellcolor{dnc!3}0.44 & 0.45 & 0.45 \\
+$I_\mathrm{K1}$ &  & \cellcolor{upc!100}0.83 & \cellcolor{upc!70}0.72 & \cellcolor{upc!43}0.64 & \cellcolor{upc!40}0.63 & \cellcolor{upc!43}0.64 & \cellcolor{upc!47}0.65 & \cellcolor{upc!50}0.66 & \cellcolor{upc!47}0.65 & \cellcolor{upc!27}0.59 & \cellcolor{gray!25}0.51 & \cellcolor{dnc!3}0.50 & \cellcolor{upc!7}0.53 & \cellcolor{upc!27}0.59 & \cellcolor{upc!33}0.61 \\
+$I_\mathrm{bCa}$ &  & \cellcolor{upc!13}0.30 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ &  & \cellcolor{upc!37}0.33 & \cellcolor{upc!20}0.28 & \cellcolor{upc!10}0.25 & \cellcolor{upc!7}0.24 & \cellcolor{upc!3}0.23 & \cellcolor{upc!3}0.23 & \cellcolor{upc!10}0.25 & \cellcolor{upc!3}0.23 & 0.22 & \cellcolor{gray!25}0.22 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!13}0.18 & \cellcolor{dnc!13}0.18 \\
+$I_\mathrm{bNa}$ &  & \cellcolor{upc!13}0.15 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{gray!25}0.11 & 0.11 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & 0.11 \\
+$D$ & & \cellcolor{upc!83}0.87 & \cellcolor{upc!37}0.73 & \cellcolor{upc!20}0.68 & \cellcolor{upc!13}0.66 & \cellcolor{upc!7}0.64 & \cellcolor{upc!3}0.63 & 0.62 & 0.62 & \cellcolor{dnc!7}0.60 & \cellcolor{gray!25}0.62 & \cellcolor{dnc!3}0.61 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 \\
+\bottomrule
+\end{tabular}%
+\end{adjustbox}
+\par\vspace{5pt}
+\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)}
+\end{table*}
+
+\clearpage
+\begin{table*}[p]
+\centering
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\caption{(2) Inline factor}
+
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}
+\begin{tabular}{l|ccccccccc|c|cccc}
+\toprule
+BCL & 300 & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 & 1300 & 1400 \\
+\midrule
+\multicolumn{15}{c}{\textbf{0D}} \\
+\midrule
+$I_\mathrm{Na}$\,{\color{black!55}\footnotesize$\times$0.82} & \cellcolor{upc!3}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{to}$\,{\color{black!55}\footnotesize$\times$0.96} & \cellcolor{dnc!37}0.79 & \cellcolor{dnc!17}0.85 & \cellcolor{dnc!7}0.88 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{CaL}$\,{\color{black!55}\footnotesize$\times$0.91} & \cellcolor{dnc!10}0.83 & \cellcolor{dnc!3}0.85 & 0.86 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & 0.86 & 0.86 & 0.86 & \cellcolor{gray!25}0.86 & 0.86 & 0.86 & 0.86 & 0.86 \\
+$I_\mathrm{Ks}$\,{\color{black!55}\footnotesize$\times$0.75} & \cellcolor{dnc!70}0.54 & \cellcolor{dnc!77}0.52 & \cellcolor{dnc!87}0.49 & \cellcolor{dnc!73}0.53 & \cellcolor{dnc!53}0.59 & \cellcolor{dnc!27}0.67 & \cellcolor{dnc!13}0.71 & \cellcolor{dnc!7}0.73 & 0.75 & \cellcolor{gray!25}0.75 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 \\
+$I_\mathrm{pK}$ & \cellcolor{dnc!100}0.30 & \cellcolor{dnc!100}0.32 & \cellcolor{dnc!70}0.41 & \cellcolor{dnc!60}0.44 & \cellcolor{dnc!43}0.49 & \cellcolor{dnc!20}0.56 & \cellcolor{dnc!10}0.59 & \cellcolor{dnc!3}0.61 & 0.62 & \cellcolor{gray!25}0.62 & \cellcolor{upc!3}0.63 & \cellcolor{upc!3}0.63 & \cellcolor{upc!7}0.64 & \cellcolor{upc!7}0.64 \\
+$I_\mathrm{NaK}$ & \cellcolor{upc!43}0.56 & \cellcolor{upc!20}0.49 & \cellcolor{upc!23}0.50 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!17}0.48 & \cellcolor{upc!10}0.46 & \cellcolor{upc!3}0.44 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{Kr}$\,{\color{black!55}\footnotesize$\times$0.90} & \cellcolor{upc!43}0.56 & \cellcolor{upc!50}0.58 & \cellcolor{upc!50}0.58 & \cellcolor{upc!53}0.59 & \cellcolor{upc!53}0.59 & \cellcolor{upc!33}0.53 & \cellcolor{upc!23}0.50 & \cellcolor{upc!17}0.48 & \cellcolor{upc!7}0.45 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{NaCa}$ & \cellcolor{upc!93}0.72 & \cellcolor{upc!83}0.69 & \cellcolor{upc!80}0.68 & \cellcolor{upc!77}0.67 & \cellcolor{upc!70}0.65 & \cellcolor{upc!53}0.60 & \cellcolor{upc!33}0.54 & \cellcolor{upc!13}0.48 & \cellcolor{upc!3}0.45 & \cellcolor{gray!25}0.44 & 0.44 & \cellcolor{dnc!3}0.43 & 0.44 & 0.44 \\
+$I_\mathrm{K1}$ & \cellcolor{upc!100}0.79 & \cellcolor{upc!77}0.72 & \cellcolor{upc!70}0.70 & \cellcolor{upc!67}0.69 & \cellcolor{upc!60}0.67 & \cellcolor{upc!50}0.64 & \cellcolor{upc!27}0.57 & \cellcolor{upc!3}0.50 & \cellcolor{dnc!3}0.48 & \cellcolor{gray!25}0.49 & \cellcolor{upc!17}0.54 & \cellcolor{upc!30}0.58 & \cellcolor{upc!47}0.63 & \cellcolor{upc!53}0.65 \\
+$I_\mathrm{bCa}$ & \cellcolor{upc!27}0.34 & \cellcolor{upc!13}0.30 & \cellcolor{upc!3}0.27 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ & \cellcolor{upc!37}0.31 & \cellcolor{upc!23}0.27 & \cellcolor{upc!17}0.25 & \cellcolor{upc!13}0.24 & \cellcolor{upc!10}0.23 & \cellcolor{upc!7}0.22 & \cellcolor{upc!7}0.22 & \cellcolor{upc!3}0.21 & \cellcolor{upc!3}0.21 & \cellcolor{gray!25}0.20 & \cellcolor{dnc!3}0.19 & \cellcolor{dnc!7}0.18 & \cellcolor{dnc!10}0.17 & \cellcolor{dnc!17}0.15 \\
+$I_\mathrm{bNa}$ & \cellcolor{upc!13}0.15 & \cellcolor{upc!7}0.13 & \cellcolor{upc!3}0.12 & 0.11 & 0.11 & \cellcolor{dnc!3}0.10 & 0.11 & 0.11 & 0.11 & \cellcolor{gray!25}0.11 & 0.11 & 0.11 & 0.11 & 0.11 \\
+$D$ & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & \cellcolor{gray!25}0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{15}{c}{\textbf{1D}} \\
+\midrule
+$I_\mathrm{Na}$\,{\color{black!55}\footnotesize$\times$0.82} & \cellcolor{upc!23}0.92 & \cellcolor{upc!3}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & \cellcolor{gray!25}0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
+$I_\mathrm{to}$\,{\color{black!55}\footnotesize$\times$0.96} & \cellcolor{dnc!100}0.23 & \cellcolor{dnc!100}0.44 & \cellcolor{dnc!27}0.69 & \cellcolor{upc!3}0.78 & \cellcolor{upc!13}0.81 & \cellcolor{upc!13}0.81 & \cellcolor{upc!10}0.80 & 0.77 & \cellcolor{dnc!7}0.75 & \cellcolor{gray!25}0.77 & \cellcolor{upc!7}0.79 & \cellcolor{upc!13}0.81 & \cellcolor{upc!17}0.82 & \cellcolor{upc!17}0.82 \\
+$I_\mathrm{CaL}$\,{\color{black!55}\footnotesize$\times$0.91} & \cellcolor{upc!13}0.95 & \cellcolor{upc!3}0.92 & \cellcolor{upc!3}0.92 & \cellcolor{upc!7}0.93 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!7}0.93 & \cellcolor{upc!3}0.92 & \cellcolor{gray!25}0.91 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!7}0.89 & \cellcolor{dnc!7}0.89 \\
+$I_\mathrm{Ks}$\,{\color{black!55}\footnotesize$\times$0.75} & \cellcolor{dnc!40}0.65 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!73}0.55 & \cellcolor{dnc!67}0.57 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!33}0.67 & \cellcolor{dnc!17}0.72 & \cellcolor{dnc!7}0.75 & \cellcolor{dnc!3}0.76 & \cellcolor{gray!25}0.77 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 \\
+$I_\mathrm{pK}$ & \cellcolor{dnc!60}0.39 & \cellcolor{dnc!77}0.34 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!73}0.35 & \cellcolor{dnc!37}0.46 & \cellcolor{dnc!7}0.55 & \cellcolor{upc!3}0.58 & 0.57 & \cellcolor{gray!25}0.57 & 0.57 & \cellcolor{upc!3}0.58 & \cellcolor{upc!7}0.59 & \cellcolor{upc!10}0.60 \\
+$I_\mathrm{NaK}$ & \cellcolor{upc!70}0.66 & \cellcolor{upc!47}0.59 & \cellcolor{upc!27}0.53 & \cellcolor{upc!30}0.54 & \cellcolor{upc!37}0.56 & \cellcolor{upc!37}0.56 & \cellcolor{upc!30}0.54 & \cellcolor{upc!17}0.50 & \cellcolor{upc!7}0.47 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 \\
+$I_\mathrm{Kr}$\,{\color{black!55}\footnotesize$\times$0.90} & \cellcolor{upc!50}0.62 & \cellcolor{upc!40}0.59 & \cellcolor{upc!43}0.60 & \cellcolor{upc!40}0.59 & \cellcolor{upc!37}0.58 & \cellcolor{upc!23}0.54 & \cellcolor{upc!17}0.52 & \cellcolor{upc!13}0.51 & \cellcolor{upc!7}0.49 & \cellcolor{gray!25}0.47 & \cellcolor{dnc!10}0.44 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!17}0.42 \\
+$I_\mathrm{NaCa}$ & \cellcolor{upc!100}0.80 & \cellcolor{upc!80}0.69 & \cellcolor{upc!67}0.65 & \cellcolor{upc!57}0.62 & \cellcolor{upc!53}0.61 & \cellcolor{upc!47}0.59 & \cellcolor{upc!43}0.58 & \cellcolor{upc!37}0.56 & \cellcolor{upc!20}0.51 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!3}0.44 & \cellcolor{dnc!3}0.44 & 0.45 & 0.45 \\
+$I_\mathrm{K1}$ & \cellcolor{upc!100}0.83 & \cellcolor{upc!70}0.72 & \cellcolor{upc!43}0.64 & \cellcolor{upc!40}0.63 & \cellcolor{upc!43}0.64 & \cellcolor{upc!47}0.65 & \cellcolor{upc!50}0.66 & \cellcolor{upc!47}0.65 & \cellcolor{upc!27}0.59 & \cellcolor{gray!25}0.51 & \cellcolor{dnc!3}0.50 & \cellcolor{upc!7}0.53 & \cellcolor{upc!27}0.59 & \cellcolor{upc!33}0.61 \\
+$I_\mathrm{bCa}$ & \cellcolor{upc!13}0.30 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ & \cellcolor{upc!37}0.33 & \cellcolor{upc!20}0.28 & \cellcolor{upc!10}0.25 & \cellcolor{upc!7}0.24 & \cellcolor{upc!3}0.23 & \cellcolor{upc!3}0.23 & \cellcolor{upc!10}0.25 & \cellcolor{upc!3}0.23 & 0.22 & \cellcolor{gray!25}0.22 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!13}0.18 & \cellcolor{dnc!13}0.18 \\
+$I_\mathrm{bNa}$ & \cellcolor{upc!13}0.15 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{gray!25}0.11 & 0.11 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & 0.11 \\
+$D$ & \cellcolor{upc!83}0.87 & \cellcolor{upc!37}0.73 & \cellcolor{upc!20}0.68 & \cellcolor{upc!13}0.66 & \cellcolor{upc!7}0.64 & \cellcolor{upc!3}0.63 & 0.62 & 0.62 & \cellcolor{dnc!7}0.60 & \cellcolor{gray!25}0.62 & \cellcolor{dnc!3}0.61 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 \\
+\bottomrule
+\end{tabular}%
+\end{adjustbox}
+\par\vspace{5pt}
+\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)}
+\end{table*}
+
+\clearpage
+\begin{table*}[p]
+\centering
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\caption{(3) Block bar (length = block)}
+
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}
+\begin{tabular}{l|l|ccccccccc|c|cccc}
+\toprule
+BCL & block & 300 & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 & 1300 & 1400 \\
+\midrule
+\multicolumn{16}{c}{\textbf{0D}} \\
+\midrule
+$I_\mathrm{Na}$ & {\color{black!45}\rule{0.72em}{1.1ex}}\,\footnotesize 18\% & \cellcolor{upc!3}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{to}$ & {\color{black!45}\rule{0.16em}{1.1ex}}\,\footnotesize 4\% & \cellcolor{dnc!37}0.79 & \cellcolor{dnc!17}0.85 & \cellcolor{dnc!7}0.88 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$I_\mathrm{CaL}$ & {\color{black!45}\rule{0.36em}{1.1ex}}\,\footnotesize 9\% & \cellcolor{dnc!10}0.83 & \cellcolor{dnc!3}0.85 & 0.86 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & 0.86 & 0.86 & 0.86 & \cellcolor{gray!25}0.86 & 0.86 & 0.86 & 0.86 & 0.86 \\
+$I_\mathrm{Ks}$ & {\color{black!45}\rule{1.00em}{1.1ex}}\,\footnotesize 25\% & \cellcolor{dnc!70}0.54 & \cellcolor{dnc!77}0.52 & \cellcolor{dnc!87}0.49 & \cellcolor{dnc!73}0.53 & \cellcolor{dnc!53}0.59 & \cellcolor{dnc!27}0.67 & \cellcolor{dnc!13}0.71 & \cellcolor{dnc!7}0.73 & 0.75 & \cellcolor{gray!25}0.75 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 \\
+$I_\mathrm{pK}$ &  & \cellcolor{dnc!100}0.30 & \cellcolor{dnc!100}0.32 & \cellcolor{dnc!70}0.41 & \cellcolor{dnc!60}0.44 & \cellcolor{dnc!43}0.49 & \cellcolor{dnc!20}0.56 & \cellcolor{dnc!10}0.59 & \cellcolor{dnc!3}0.61 & 0.62 & \cellcolor{gray!25}0.62 & \cellcolor{upc!3}0.63 & \cellcolor{upc!3}0.63 & \cellcolor{upc!7}0.64 & \cellcolor{upc!7}0.64 \\
+$I_\mathrm{NaK}$ &  & \cellcolor{upc!43}0.56 & \cellcolor{upc!20}0.49 & \cellcolor{upc!23}0.50 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!17}0.48 & \cellcolor{upc!10}0.46 & \cellcolor{upc!3}0.44 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{Kr}$ & {\color{black!45}\rule{0.40em}{1.1ex}}\,\footnotesize 10\% & \cellcolor{upc!43}0.56 & \cellcolor{upc!50}0.58 & \cellcolor{upc!50}0.58 & \cellcolor{upc!53}0.59 & \cellcolor{upc!53}0.59 & \cellcolor{upc!33}0.53 & \cellcolor{upc!23}0.50 & \cellcolor{upc!17}0.48 & \cellcolor{upc!7}0.45 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$I_\mathrm{NaCa}$ &  & \cellcolor{upc!93}0.72 & \cellcolor{upc!83}0.69 & \cellcolor{upc!80}0.68 & \cellcolor{upc!77}0.67 & \cellcolor{upc!70}0.65 & \cellcolor{upc!53}0.60 & \cellcolor{upc!33}0.54 & \cellcolor{upc!13}0.48 & \cellcolor{upc!3}0.45 & \cellcolor{gray!25}0.44 & 0.44 & \cellcolor{dnc!3}0.43 & 0.44 & 0.44 \\
+$I_\mathrm{K1}$ &  & \cellcolor{upc!100}0.79 & \cellcolor{upc!77}0.72 & \cellcolor{upc!70}0.70 & \cellcolor{upc!67}0.69 & \cellcolor{upc!60}0.67 & \cellcolor{upc!50}0.64 & \cellcolor{upc!27}0.57 & \cellcolor{upc!3}0.50 & \cellcolor{dnc!3}0.48 & \cellcolor{gray!25}0.49 & \cellcolor{upc!17}0.54 & \cellcolor{upc!30}0.58 & \cellcolor{upc!47}0.63 & \cellcolor{upc!53}0.65 \\
+$I_\mathrm{bCa}$ &  & \cellcolor{upc!27}0.34 & \cellcolor{upc!13}0.30 & \cellcolor{upc!3}0.27 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ &  & \cellcolor{upc!37}0.31 & \cellcolor{upc!23}0.27 & \cellcolor{upc!17}0.25 & \cellcolor{upc!13}0.24 & \cellcolor{upc!10}0.23 & \cellcolor{upc!7}0.22 & \cellcolor{upc!7}0.22 & \cellcolor{upc!3}0.21 & \cellcolor{upc!3}0.21 & \cellcolor{gray!25}0.20 & \cellcolor{dnc!3}0.19 & \cellcolor{dnc!7}0.18 & \cellcolor{dnc!10}0.17 & \cellcolor{dnc!17}0.15 \\
+$I_\mathrm{bNa}$ &  & \cellcolor{upc!13}0.15 & \cellcolor{upc!7}0.13 & \cellcolor{upc!3}0.12 & 0.11 & 0.11 & \cellcolor{dnc!3}0.10 & 0.11 & 0.11 & 0.11 & \cellcolor{gray!25}0.11 & 0.11 & 0.11 & 0.11 & 0.11 \\
+$D$ & & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & \cellcolor{gray!25}0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{16}{c}{\textbf{1D}} \\
+\midrule
+$I_\mathrm{Na}$ & {\color{black!45}\rule{0.72em}{1.1ex}}\,\footnotesize 18\% & \cellcolor{upc!23}0.92 & \cellcolor{upc!3}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & \cellcolor{gray!25}0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
+$I_\mathrm{to}$ & {\color{black!45}\rule{0.16em}{1.1ex}}\,\footnotesize 4\% & \cellcolor{dnc!100}0.23 & \cellcolor{dnc!100}0.44 & \cellcolor{dnc!27}0.69 & \cellcolor{upc!3}0.78 & \cellcolor{upc!13}0.81 & \cellcolor{upc!13}0.81 & \cellcolor{upc!10}0.80 & 0.77 & \cellcolor{dnc!7}0.75 & \cellcolor{gray!25}0.77 & \cellcolor{upc!7}0.79 & \cellcolor{upc!13}0.81 & \cellcolor{upc!17}0.82 & \cellcolor{upc!17}0.82 \\
+$I_\mathrm{CaL}$ & {\color{black!45}\rule{0.36em}{1.1ex}}\,\footnotesize 9\% & \cellcolor{upc!13}0.95 & \cellcolor{upc!3}0.92 & \cellcolor{upc!3}0.92 & \cellcolor{upc!7}0.93 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!7}0.93 & \cellcolor{upc!3}0.92 & \cellcolor{gray!25}0.91 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!7}0.89 & \cellcolor{dnc!7}0.89 \\
+$I_\mathrm{Ks}$ & {\color{black!45}\rule{1.00em}{1.1ex}}\,\footnotesize 25\% & \cellcolor{dnc!40}0.65 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!73}0.55 & \cellcolor{dnc!67}0.57 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!33}0.67 & \cellcolor{dnc!17}0.72 & \cellcolor{dnc!7}0.75 & \cellcolor{dnc!3}0.76 & \cellcolor{gray!25}0.77 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 \\
+$I_\mathrm{pK}$ &  & \cellcolor{dnc!60}0.39 & \cellcolor{dnc!77}0.34 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!73}0.35 & \cellcolor{dnc!37}0.46 & \cellcolor{dnc!7}0.55 & \cellcolor{upc!3}0.58 & 0.57 & \cellcolor{gray!25}0.57 & 0.57 & \cellcolor{upc!3}0.58 & \cellcolor{upc!7}0.59 & \cellcolor{upc!10}0.60 \\
+$I_\mathrm{NaK}$ &  & \cellcolor{upc!70}0.66 & \cellcolor{upc!47}0.59 & \cellcolor{upc!27}0.53 & \cellcolor{upc!30}0.54 & \cellcolor{upc!37}0.56 & \cellcolor{upc!37}0.56 & \cellcolor{upc!30}0.54 & \cellcolor{upc!17}0.50 & \cellcolor{upc!7}0.47 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 \\
+$I_\mathrm{Kr}$ & {\color{black!45}\rule{0.40em}{1.1ex}}\,\footnotesize 10\% & \cellcolor{upc!50}0.62 & \cellcolor{upc!40}0.59 & \cellcolor{upc!43}0.60 & \cellcolor{upc!40}0.59 & \cellcolor{upc!37}0.58 & \cellcolor{upc!23}0.54 & \cellcolor{upc!17}0.52 & \cellcolor{upc!13}0.51 & \cellcolor{upc!7}0.49 & \cellcolor{gray!25}0.47 & \cellcolor{dnc!10}0.44 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!17}0.42 \\
+$I_\mathrm{NaCa}$ &  & \cellcolor{upc!100}0.80 & \cellcolor{upc!80}0.69 & \cellcolor{upc!67}0.65 & \cellcolor{upc!57}0.62 & \cellcolor{upc!53}0.61 & \cellcolor{upc!47}0.59 & \cellcolor{upc!43}0.58 & \cellcolor{upc!37}0.56 & \cellcolor{upc!20}0.51 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!3}0.44 & \cellcolor{dnc!3}0.44 & 0.45 & 0.45 \\
+$I_\mathrm{K1}$ &  & \cellcolor{upc!100}0.83 & \cellcolor{upc!70}0.72 & \cellcolor{upc!43}0.64 & \cellcolor{upc!40}0.63 & \cellcolor{upc!43}0.64 & \cellcolor{upc!47}0.65 & \cellcolor{upc!50}0.66 & \cellcolor{upc!47}0.65 & \cellcolor{upc!27}0.59 & \cellcolor{gray!25}0.51 & \cellcolor{dnc!3}0.50 & \cellcolor{upc!7}0.53 & \cellcolor{upc!27}0.59 & \cellcolor{upc!33}0.61 \\
+$I_\mathrm{bCa}$ &  & \cellcolor{upc!13}0.30 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+$I_\mathrm{pCa}$ &  & \cellcolor{upc!37}0.33 & \cellcolor{upc!20}0.28 & \cellcolor{upc!10}0.25 & \cellcolor{upc!7}0.24 & \cellcolor{upc!3}0.23 & \cellcolor{upc!3}0.23 & \cellcolor{upc!10}0.25 & \cellcolor{upc!3}0.23 & 0.22 & \cellcolor{gray!25}0.22 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!13}0.18 & \cellcolor{dnc!13}0.18 \\
+$I_\mathrm{bNa}$ &  & \cellcolor{upc!13}0.15 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{gray!25}0.11 & 0.11 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & 0.11 \\
+$D$ & & \cellcolor{upc!83}0.87 & \cellcolor{upc!37}0.73 & \cellcolor{upc!20}0.68 & \cellcolor{upc!13}0.66 & \cellcolor{upc!7}0.64 & \cellcolor{upc!3}0.63 & 0.62 & 0.62 & \cellcolor{dnc!7}0.60 & \cellcolor{gray!25}0.62 & \cellcolor{dnc!3}0.61 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 \\
+\bottomrule
+\end{tabular}%
+\end{adjustbox}
+\par\vspace{5pt}
+\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)}
+\end{table*}
+
+\clearpage
+\begin{table*}[p]
+\centering
+\normalsize
+\setlength{\tabcolsep}{5pt}
+\caption{(4) Blocked channels marked; factors in the caption}
+
+\begin{adjustbox}{max width=\textwidth, max totalheight=0.9\textheight}
+\begin{tabular}{l|ccccccccc|c|cccc}
+\toprule
+BCL & 300 & 350 & 400 & 450 & 500 & 600 & 700 & 800 & 900 & 1000 & 1100 & 1200 & 1300 & 1400 \\
+\midrule
+\multicolumn{15}{c}{\textbf{0D}} \\
+\midrule
+$\blacktriangledown$\,$I_\mathrm{Na}$ & \cellcolor{upc!3}0.91 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$\blacktriangledown$\,$I_\mathrm{to}$ & \cellcolor{dnc!37}0.79 & \cellcolor{dnc!17}0.85 & \cellcolor{dnc!7}0.88 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & \cellcolor{dnc!3}0.89 & 0.90 & \cellcolor{gray!25}0.90 & 0.90 & 0.90 & 0.90 & 0.90 \\
+$\blacktriangledown$\,$I_\mathrm{CaL}$ & \cellcolor{dnc!10}0.83 & \cellcolor{dnc!3}0.85 & 0.86 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & \cellcolor{upc!3}0.87 & 0.86 & 0.86 & 0.86 & \cellcolor{gray!25}0.86 & 0.86 & 0.86 & 0.86 & 0.86 \\
+$\blacktriangledown$\,$I_\mathrm{Ks}$ & \cellcolor{dnc!70}0.54 & \cellcolor{dnc!77}0.52 & \cellcolor{dnc!87}0.49 & \cellcolor{dnc!73}0.53 & \cellcolor{dnc!53}0.59 & \cellcolor{dnc!27}0.67 & \cellcolor{dnc!13}0.71 & \cellcolor{dnc!7}0.73 & 0.75 & \cellcolor{gray!25}0.75 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 & \cellcolor{upc!3}0.76 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{pK}$ & \cellcolor{dnc!100}0.30 & \cellcolor{dnc!100}0.32 & \cellcolor{dnc!70}0.41 & \cellcolor{dnc!60}0.44 & \cellcolor{dnc!43}0.49 & \cellcolor{dnc!20}0.56 & \cellcolor{dnc!10}0.59 & \cellcolor{dnc!3}0.61 & 0.62 & \cellcolor{gray!25}0.62 & \cellcolor{upc!3}0.63 & \cellcolor{upc!3}0.63 & \cellcolor{upc!7}0.64 & \cellcolor{upc!7}0.64 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{NaK}$ & \cellcolor{upc!43}0.56 & \cellcolor{upc!20}0.49 & \cellcolor{upc!23}0.50 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!20}0.49 & \cellcolor{upc!17}0.48 & \cellcolor{upc!10}0.46 & \cellcolor{upc!3}0.44 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+$\blacktriangledown$\,$I_\mathrm{Kr}$ & \cellcolor{upc!43}0.56 & \cellcolor{upc!50}0.58 & \cellcolor{upc!50}0.58 & \cellcolor{upc!53}0.59 & \cellcolor{upc!53}0.59 & \cellcolor{upc!33}0.53 & \cellcolor{upc!23}0.50 & \cellcolor{upc!17}0.48 & \cellcolor{upc!7}0.45 & \cellcolor{gray!25}0.43 & \cellcolor{dnc!3}0.42 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 & \cellcolor{dnc!7}0.41 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{NaCa}$ & \cellcolor{upc!93}0.72 & \cellcolor{upc!83}0.69 & \cellcolor{upc!80}0.68 & \cellcolor{upc!77}0.67 & \cellcolor{upc!70}0.65 & \cellcolor{upc!53}0.60 & \cellcolor{upc!33}0.54 & \cellcolor{upc!13}0.48 & \cellcolor{upc!3}0.45 & \cellcolor{gray!25}0.44 & 0.44 & \cellcolor{dnc!3}0.43 & 0.44 & 0.44 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{K1}$ & \cellcolor{upc!100}0.79 & \cellcolor{upc!77}0.72 & \cellcolor{upc!70}0.70 & \cellcolor{upc!67}0.69 & \cellcolor{upc!60}0.67 & \cellcolor{upc!50}0.64 & \cellcolor{upc!27}0.57 & \cellcolor{upc!3}0.50 & \cellcolor{dnc!3}0.48 & \cellcolor{gray!25}0.49 & \cellcolor{upc!17}0.54 & \cellcolor{upc!30}0.58 & \cellcolor{upc!47}0.63 & \cellcolor{upc!53}0.65 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{bCa}$ & \cellcolor{upc!27}0.34 & \cellcolor{upc!13}0.30 & \cellcolor{upc!3}0.27 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{pCa}$ & \cellcolor{upc!37}0.31 & \cellcolor{upc!23}0.27 & \cellcolor{upc!17}0.25 & \cellcolor{upc!13}0.24 & \cellcolor{upc!10}0.23 & \cellcolor{upc!7}0.22 & \cellcolor{upc!7}0.22 & \cellcolor{upc!3}0.21 & \cellcolor{upc!3}0.21 & \cellcolor{gray!25}0.20 & \cellcolor{dnc!3}0.19 & \cellcolor{dnc!7}0.18 & \cellcolor{dnc!10}0.17 & \cellcolor{dnc!17}0.15 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{bNa}$ & \cellcolor{upc!13}0.15 & \cellcolor{upc!7}0.13 & \cellcolor{upc!3}0.12 & 0.11 & 0.11 & \cellcolor{dnc!3}0.10 & 0.11 & 0.11 & 0.11 & \cellcolor{gray!25}0.11 & 0.11 & 0.11 & 0.11 & 0.11 \\
+$D$ & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & \cellcolor{gray!25}0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+\midrule
+\multicolumn{15}{c}{\textbf{1D}} \\
+\midrule
+$\blacktriangledown$\,$I_\mathrm{Na}$ & \cellcolor{upc!23}0.92 & \cellcolor{upc!3}0.86 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & 0.85 & \cellcolor{gray!25}0.85 & 0.85 & 0.85 & 0.85 & 0.85 \\
+$\blacktriangledown$\,$I_\mathrm{to}$ & \cellcolor{dnc!100}0.23 & \cellcolor{dnc!100}0.44 & \cellcolor{dnc!27}0.69 & \cellcolor{upc!3}0.78 & \cellcolor{upc!13}0.81 & \cellcolor{upc!13}0.81 & \cellcolor{upc!10}0.80 & 0.77 & \cellcolor{dnc!7}0.75 & \cellcolor{gray!25}0.77 & \cellcolor{upc!7}0.79 & \cellcolor{upc!13}0.81 & \cellcolor{upc!17}0.82 & \cellcolor{upc!17}0.82 \\
+$\blacktriangledown$\,$I_\mathrm{CaL}$ & \cellcolor{upc!13}0.95 & \cellcolor{upc!3}0.92 & \cellcolor{upc!3}0.92 & \cellcolor{upc!7}0.93 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!10}0.94 & \cellcolor{upc!7}0.93 & \cellcolor{upc!3}0.92 & \cellcolor{gray!25}0.91 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!3}0.90 & \cellcolor{dnc!7}0.89 & \cellcolor{dnc!7}0.89 \\
+$\blacktriangledown$\,$I_\mathrm{Ks}$ & \cellcolor{dnc!40}0.65 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!73}0.55 & \cellcolor{dnc!67}0.57 & \cellcolor{dnc!57}0.60 & \cellcolor{dnc!33}0.67 & \cellcolor{dnc!17}0.72 & \cellcolor{dnc!7}0.75 & \cellcolor{dnc!3}0.76 & \cellcolor{gray!25}0.77 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 & \cellcolor{upc!3}0.78 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{pK}$ & \cellcolor{dnc!60}0.39 & \cellcolor{dnc!77}0.34 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!83}0.32 & \cellcolor{dnc!73}0.35 & \cellcolor{dnc!37}0.46 & \cellcolor{dnc!7}0.55 & \cellcolor{upc!3}0.58 & 0.57 & \cellcolor{gray!25}0.57 & 0.57 & \cellcolor{upc!3}0.58 & \cellcolor{upc!7}0.59 & \cellcolor{upc!10}0.60 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{NaK}$ & \cellcolor{upc!70}0.66 & \cellcolor{upc!47}0.59 & \cellcolor{upc!27}0.53 & \cellcolor{upc!30}0.54 & \cellcolor{upc!37}0.56 & \cellcolor{upc!37}0.56 & \cellcolor{upc!30}0.54 & \cellcolor{upc!17}0.50 & \cellcolor{upc!7}0.47 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 & \cellcolor{dnc!7}0.43 \\
+$\blacktriangledown$\,$I_\mathrm{Kr}$ & \cellcolor{upc!50}0.62 & \cellcolor{upc!40}0.59 & \cellcolor{upc!43}0.60 & \cellcolor{upc!40}0.59 & \cellcolor{upc!37}0.58 & \cellcolor{upc!23}0.54 & \cellcolor{upc!17}0.52 & \cellcolor{upc!13}0.51 & \cellcolor{upc!7}0.49 & \cellcolor{gray!25}0.47 & \cellcolor{dnc!10}0.44 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!13}0.43 & \cellcolor{dnc!17}0.42 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{NaCa}$ & \cellcolor{upc!100}0.80 & \cellcolor{upc!80}0.69 & \cellcolor{upc!67}0.65 & \cellcolor{upc!57}0.62 & \cellcolor{upc!53}0.61 & \cellcolor{upc!47}0.59 & \cellcolor{upc!43}0.58 & \cellcolor{upc!37}0.56 & \cellcolor{upc!20}0.51 & \cellcolor{gray!25}0.45 & \cellcolor{dnc!3}0.44 & \cellcolor{dnc!3}0.44 & 0.45 & 0.45 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{K1}$ & \cellcolor{upc!100}0.83 & \cellcolor{upc!70}0.72 & \cellcolor{upc!43}0.64 & \cellcolor{upc!40}0.63 & \cellcolor{upc!43}0.64 & \cellcolor{upc!47}0.65 & \cellcolor{upc!50}0.66 & \cellcolor{upc!47}0.65 & \cellcolor{upc!27}0.59 & \cellcolor{gray!25}0.51 & \cellcolor{dnc!3}0.50 & \cellcolor{upc!7}0.53 & \cellcolor{upc!27}0.59 & \cellcolor{upc!33}0.61 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{bCa}$ & \cellcolor{upc!13}0.30 & \cellcolor{dnc!3}0.25 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!10}0.23 & \cellcolor{dnc!7}0.24 & \cellcolor{dnc!3}0.25 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{gray!25}0.26 & 0.26 & \cellcolor{upc!3}0.27 & \cellcolor{upc!7}0.28 & \cellcolor{upc!10}0.29 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{pCa}$ & \cellcolor{upc!37}0.33 & \cellcolor{upc!20}0.28 & \cellcolor{upc!10}0.25 & \cellcolor{upc!7}0.24 & \cellcolor{upc!3}0.23 & \cellcolor{upc!3}0.23 & \cellcolor{upc!10}0.25 & \cellcolor{upc!3}0.23 & 0.22 & \cellcolor{gray!25}0.22 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!10}0.19 & \cellcolor{dnc!13}0.18 & \cellcolor{dnc!13}0.18 \\
+\phantom{$\blacktriangledown$\,}$I_\mathrm{bNa}$ & \cellcolor{upc!13}0.15 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{dnc!3}0.10 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & \cellcolor{gray!25}0.11 & 0.11 & \cellcolor{upc!3}0.12 & \cellcolor{upc!3}0.12 & 0.11 \\
+$D$ & \cellcolor{upc!83}0.87 & \cellcolor{upc!37}0.73 & \cellcolor{upc!20}0.68 & \cellcolor{upc!13}0.66 & \cellcolor{upc!7}0.64 & \cellcolor{upc!3}0.63 & 0.62 & 0.62 & \cellcolor{dnc!7}0.60 & \cellcolor{gray!25}0.62 & \cellcolor{dnc!3}0.61 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 & \cellcolor{dnc!7}0.60 \\
+\bottomrule
+\end{tabular}%
+\end{adjustbox}
+\par\vspace{5pt}
+\mbox{\footnotesize \swatch{dnc}\,lower than at BCL 1000~ms\qquad \swatch{upc}\,higher than at BCL 1000~ms\qquad \swatch{gray!25}\,BCL 1000~ms (reference)}
+\end{table*}
+
+\clearpage
+\end{document}

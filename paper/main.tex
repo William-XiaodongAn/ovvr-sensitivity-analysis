@@ -78,6 +78,9 @@
  \affiliation{%
  School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}%
 % TODO: co-authors
+\author{Benyuan Liu }
+ \affiliation{%
+ School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}%
 \author{Flavio H. Fenton$^{*}$}%
 \affiliation{%
  School of Physics, Georgia Institute of Technology, Atlanta, Georgia 30332, USA}%
@@ -97,14 +100,13 @@ enters the current matrix as an additional column, and the measure of the AP is 
 local activation. For spiral waves the measure is built from the rotation period, the wavelength and the drift of
 the spiral core. The single cell reproduces the published indices. Because the index of J{\ae}ger \textit{et al.}
 counts each direction as either fully hidden or fully detected, it jumps wherever the measure of one direction crosses
-the threshold; we derive a weighted index from a linear-Gaussian model of the measurement that removes these jumps
-and agrees with the original index elsewhere. At a basic cycle length (BCL) of 1000~ms
-coupling changes the indices only moderately, and the paced 2D tissue agrees with the 1D tissue within 0.02. Faster pacing
-makes a direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ identifiable in one step, in tissue already at
-BCLs of 775--825~ms but in the single cell only at 625--675~ms, so that over a window of 125--175~ms it is hidden in
-the cell and revealed in tissue.
-Spiral waves reveal this direction and, through their wavelength, the diffusion coefficient. The five drugs, which
-block different channels, give the same picture.
+a threshold; we derive a weighted index from a linear-Gaussian model of the measurement that changes smoothly, and use
+it throughout. At a basic cycle length (BCL) of 1000~ms coupling changes the conductance indices by at most 0.13, and
+the paced 2D tissue agrees with the 1D tissue within 0.04. Faster pacing raises the indices of $g_\mathrm{K1}$ and
+$g_\mathrm{NaCa}$ gradually, from 0.39--0.54 at 900--1000~ms to 0.69--0.83 at 300~ms; coupling moves this rise to
+slower rates, so that at 700--825~ms they are up to 0.17 higher in tissue than in the cell.
+Spiral waves raise them further, to 0.73--0.87, and make the diffusion coefficient identifiable through their
+wavelength (index 0.90--0.93). The five drugs, which block different channels, give the same picture.
 \end{abstract}
 
 \maketitle
@@ -143,8 +145,8 @@ the unperturbed model and five drugs: cisapride as defined in Ref.~\onlinecite{j
 mexiletine, chlorpromazine and terfenadine from the compounds of the Comprehensive in vitro Proarrhythmia Assay
 (CiPA)\cite{colatsky2016cipa,crumb2016evaluation,li2017improving}.
 We find that the step from the cell to paced tissue changes identifiability less than the pacing rate does: fast
-pacing reveals a direction of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$, and coupling moves this onset to slower rates.
-Spiral waves reveal the same direction and, in addition, the diffusion coefficient. Along the way we find that the
+pacing raises the identifiability of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$, and coupling moves this rise to slower
+rates. Spiral waves raise it further and, in addition, make the diffusion coefficient identifiable. Along the way we find that the
 index of Ref.~\onlinecite{jaeger2019detecting} changes in steps with the pacing rate because of its hard threshold,
 and we replace it by a weighted index that changes smoothly (Fig.~\ref{fig:weight}).
 
@@ -154,7 +156,7 @@ and we replace it by a weighted index that changes smoothly (Fig.~\ref{fig:weigh
 \caption{Identifiability of the twelve conductances of the single cell without drug against the BCL. (a) Index
 $\iota_k$ with the hard threshold [Eq.~\eqref{eq:index}]. (b) Weighted index $\tilde\iota_k$
 [Eq.~\eqref{eq:windex}]. (c) Response $H$ of $\bm{v}_3$ and $\bm{v}_4$, the two singular directions that cross
-$\delta$ between 300 and 1400~ms (numbered by decreasing $\sigma$, as in Fig.~\ref{fig:method0d}; each keeps its
+$\delta$ between 300 and 1400~ms (numbered by decreasing $\sigma$, as in DF of Fig.~\ref{fig:pipeline}; each keeps its
 number at every BCL). Their composition changes with the BCL: $\bm{v}_3$ consists mainly of $g_\mathrm{to}$ below
 550~ms and of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ above; $\bm{v}_4$ of $g_\mathrm{Kr}$, $g_\mathrm{Ks}$ and
 $g_\mathrm{NaCa}$ below 475~ms and of $g_\mathrm{Ks}$ and $g_\mathrm{pK}$ above. $H$ changes
@@ -221,7 +223,7 @@ A_{jk} = I_k(t_j), \qquad j = 1,\dots,N,\quad k = 1,\dots,12,
 \end{equation}
 with the singular value decomposition $A = U\Sigma V^{\mathsf T}$. The rows $\bm{v}_i$ of $V^{\mathsf T}$ are
 orthonormal directions in conductance space, ordered by decreasing singular value $\sigma_i$
-[Fig.~\ref{fig:method0d}(b)]. Each direction is tested by scaling all conductances along it,
+[DF in Fig.~\ref{fig:pipeline}]. Each direction is tested by scaling all conductances along it,
 \begin{equation}
 c_k \rightarrow c_k\,(1 + \epsilon\, v_{ik}), \qquad \epsilon = \pm 0.5,
 \label{eq:perturb}
@@ -239,7 +241,7 @@ insensitive space
 S = \{\, i : \max_{\epsilon} H_i < \delta \,\}
 \label{eq:S}
 \end{equation}
-[Fig.~\ref{fig:method0d}(c,d)]. With $\delta = 0.25$ each of the five terms of Eq.~\eqref{eq:H} may change by about
+[PT and APR in Fig.~\ref{fig:pipeline}]. With $\delta = 0.25$ each of the five terms of Eq.~\eqref{eq:H} may change by about
 5\%. The identifiability index of conductance $k$ is the length of the part of the unit vector $\bm{e}_k$ that lies
 outside $S$,
 \begin{equation}
@@ -251,7 +253,7 @@ along insensitive directions without a visible change of the AP.
 
 \textit{Weighted index.} Eq.~\eqref{eq:index} counts a direction as fully hidden if $H_i < \delta$ and as fully detected
 otherwise, so that $\iota_k$ jumps when $H_i$ of one direction crosses $\delta$, although $H_i$ itself changes
-smoothly with the conditions [Sec.~\ref{sec:rate}, Fig.~\ref{fig:weight}(a,c)]. We therefore use the weighted index
+smoothly with the conditions [Fig.~\ref{fig:weight}(a,c)]. We therefore use, for every result below, the weighted index
 \begin{equation}
 \tilde\iota_k = \Big(1 - \sum_{i} w_i\, v_{ik}^2\Big)^{1/2}, \qquad w_i = \frac{1}{1 + (H_i/\delta)^2},
 \label{eq:windex}
@@ -265,37 +267,28 @@ the fraction of the prior variance of $c_k$ that the measurement leaves; $\tilde
 A direction with $H_i = \delta$ removes half of the variance along it, one with $H_i = 2\delta$ four fifths. With the
 steeper weight $w_i = 1/[1 + (H_i/\delta)^n]$ the weighted index tends to Eq.~\eqref{eq:index} for $n \to \infty$.
 The model is an approximation: the response to $\epsilon = \pm 0.5$ is not exactly linear, and the singular
-directions of $A$ need not decouple the responses of the AP. Both indices use the same simulations.
+directions of $A$ need not decouple the responses of the AP. Both indices use the same simulations; $\delta$ enters
+the weighted index only as the scale of the measurement, not as a threshold, and Eq.~\eqref{eq:index} is used only to
+compare with Ref.~\onlinecite{jaeger2019detecting}.
 
 \begin{figure*}
 \centering
-\begin{tikzpicture}[node distance=4mm and 4.5mm, every node/.style={font=\footnotesize},
-  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, text width=22mm, inner sep=2pt, fill=blue!4},
-  arr/.style={-{Stealth[length=2mm]}, thick}]
-\node[box] (sim) {Steady state\\ (0D, 1D, 2D)\\ $c_k = 1$ or drug};
-\node[box, right=of sim] (A) {Current matrix\\ $A_{jk} = I_k(t_j)$,\\ $t_j \in W$};
-\node[box, right=of A] (svd) {SVD\\ $A = U\Sigma V^{\mathsf T}$\\ directions $\bm{v}_i$};
-\node[box, right=of svd] (pert) {Perturb\\ $c_k(1 + \epsilon v_{ik})$\\ $\epsilon = \pm 0.5$};
-\node[box, right=of pert] (H) {Measure\\ $H_i$ (AP) or\\ $H_{2D,i}$ (spiral)};
-\node[box, right=of H] (idx) {index $\iota_k$: $H_i < \delta$\\ weighted $\tilde\iota_k$:\\ $w_i(H_i/\delta)$};
-\draw[arr] (sim) -- (A); \draw[arr] (A) -- (svd); \draw[arr] (svd) -- (pert);
-\draw[arr] (pert) -- (H); \draw[arr] (H) -- (idx);
-\end{tikzpicture}
-\caption{The identifiability analysis of Ref.~\onlinecite{jaeger2019detecting} as used here. In tissue the current
-matrix has a 13th column, the diffusion current (Sec.~\ref{sec:tissue}), and the window $W$ is aligned to the
-local activation.}
+\includegraphics[width=\textwidth]{figures/fig_flowchart.pdf}
+\caption{The identifiability analysis, after Ref.~\onlinecite{jaeger2019detecting}; modules marked ``This work'' are
+added here. (a) Simulation: the single cell (0D; the isolated cells at the left end of the 1D tissue), the 1D and the
+paced 2D tissue and the spiral, with the drug factors $c_k$ and the BCL as inputs. Activation Aligner (AA): each
+recorded AP is aligned to its activation time $t_\mathrm{act}$ and cut to the window $W$. (b) Data of the measured
+cell: prepacing, 20 perturbed beats and the recorded 21st beat. (c) The steps of the analysis; the panels on the right
+show them for the single cell without drug at BCL 1000~ms. Current Matrix Builder (CMB): the current matrix $A$
+[Eq.~\eqref{eq:A}], in tissue with the diffusion current $I_D$ as a 13th column [Eq.~\eqref{eq:ID}]. Direction Finder
+(DF): singular values $\sigma_i$ and the direction $\bm{v}_3$. Perturbation Tester (PT): APs for $\epsilon = \pm 0.5$
+along $\bm{v}_3$ ($H_3 = 0.145$, weight $w_3 = 0.75$) and $\bm{v}_1$ ($H_1 = 1.09$, $w_1 = 0.05$). AP Response
+(APR): $H_i$ of every direction [Eq.~\eqref{eq:H}]. Hard Index (HI): $\iota_k$ of Ref.~\onlinecite{jaeger2019detecting}
+[Eq.~\eqref{eq:index}], only for the comparison with it; Weighted Index (WI): $\tilde\iota_k$
+[Eq.~\eqref{eq:windex}], used for all results. Spiral Response (SR): the directions of the paced 2D
+tissue tested in the spiral [Eq.~\eqref{eq:H2D}]; along $\bm{v}_4$ the paced 2D tissue gives $H = 0.118$ ($w = 0.82$),
+the spiral $H_{2D} = 0.37$ ($w = 0.14$).}
 \label{fig:pipeline}
-\end{figure*}
-
-\begin{figure*}
-\centering
-\includegraphics[width=\textwidth]{figures/fig_method_0d.pdf}
-\caption{The method for the isolated TNNP cell without drug. (a) Voltage and the main currents during the recorded
-beat, from the upstroke at $t_\mathrm{act}$; these are the columns of $A$. (b) Singular values of $A$. (c) Largest $H$ of each
-singular direction for $\epsilon = \pm 0.5$; directions below $\delta = 0.25$ (blue) form $S$. (d) AP for
-$\epsilon = -0.5$ (solid) and $+0.5$ (dotted) along an identifiable direction ($\bm{v}_0$, mainly $g_\mathrm{Na}$,
-which changes the upstroke) and an insensitive direction ($\bm{v}_9$).}
-\label{fig:method0d}
 \end{figure*}
 
 \subsection{Extension to 1D and paced 2D tissue}
@@ -363,9 +356,10 @@ H_{2D} = \frac{|\Delta T|}{T} + \frac{|\Delta\lambda|}{\lambda} + \frac{|\Delta 
 \label{eq:H2D}
 \end{equation}
 with $\Delta$ the change from the unperturbed spiral; a perturbation that breaks up or terminates the spiral has
-$H_{2D} = \infty$. Both thresholds use the same tolerance $x$ per feature: $\delta = 5x$ for the five terms of
-Eq.~\eqref{eq:H} and $\delta_{2D} = 3x$ for the three terms of Eq.~\eqref{eq:H2D}. We use $x = 5\%$, which gives the
-$\delta = 0.25$ of Ref.~\onlinecite{jaeger2019detecting}, and $x = 7.5\%$ as a check. A condition is analysed
+$H_{2D} = \infty$. The weighted index of the spiral is Eq.~\eqref{eq:windex} with $H_{2D}$ in place of $H$ and
+$\delta_{2D}$ in place of $\delta$. Both scales use the same tolerance $x$ per feature: $\delta = 5x$ for the five
+terms of Eq.~\eqref{eq:H} and $\delta_{2D} = 3x$ for the three terms of Eq.~\eqref{eq:H2D}. We use $x = 5\%$, which
+gives the $\delta = 0.25$ of Ref.~\onlinecite{jaeger2019detecting}, and $x = 7.5\%$ as a check. A condition is analysed
 only if its unperturbed spiral is a single stable spiral, with one phase singularity at least 95\% of the time and
 the tip away from the boundary.
 
@@ -389,12 +383,14 @@ every condition each stimulus is followed by one AP, without alternans (the APD$
 less than 0.1~ms). The currents are recorded every
 0.04~ms, the voltage every 0.2~ms, and $\dot V_\mathrm{max}$ every 0.02~ms (after each half step of the solver, so that
 the sampling of the upstroke does not depend on the arrival time of the wave). Spirals are simulated for 8~s and
-measured after 2~s; the tip is located every 0.4~ms. The spiral threshold is $\delta_{2D} = 0.15$ ($x = 5\%$).
+measured after 2~s; the tip is located every 0.4~ms. The spiral tolerance is $\delta_{2D} = 0.15$ ($x = 5\%$).
 
 \begin{table}[htbp]
 \centering
-\caption{Simulation configuration details, including temporal and spatial discretizations, texture size, domain size
-and the parameters of the identifiability analysis.}
+\caption{Simulation configuration details, including temporal and spatial discretizations, texture size, domain size,
+pacing and the parameters of the identifiability analysis. The values are the same for the single cell, the 1D and the
+paced 2D tissue; below BCL 410~ms the window ends 10~ms before the next activation. The last three rows are for the
+spiral only.}
 \label{tab:config}
 \vspace{0.5em}
 \begin{tabular}{lcc}
@@ -410,8 +406,16 @@ Diffusion coefficient & $D$ & 0.001 cm$^2$/ms \\
 Texture size (per side) & -- & 1024 \\
 Domain size (per side) & -- & 24 cm \\
 Basic cycle length & BCL & 1000 ms \\
+Stimulus & $I_\mathrm{stim}$ & $-40$ A/F, 1 ms \\
+Prepacing & -- & 1000 s \\
+Perturbed beats & -- & 20 (21st recorded) \\
+Window (from $t_\mathrm{act}$) & $W$ & $[-100, 400]$ ms \\
 Perturbation & $\epsilon$ & $\pm 0.5$ \\
-Threshold & $\delta$ & 0.25 \\
+Tolerance & $\delta$ & 0.25 \\
+\hline
+Spiral time (measured) & -- & 8 s (2--8 s) \\
+Recording step (tip) & -- & 0.4 ms \\
+Spiral tolerance & $\delta_{2D}$ & 0.15 \\
 \hline\hline
 \end{tabular}
 \end{table}
@@ -420,113 +424,109 @@ Threshold & $\delta$ & 0.25 \\
 \section{Results}
 %==========================================================================
 \subsection{Single cell}
-Table~\ref{tab:bcl_none} gives the weighted identifiability index of every parameter in the single cell and the 1D
-tissue without drug at BCLs from 300 to 1400~ms, shaded by its change from BCL 1000~ms at the same level, and
-Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}) the same for the five drugs. At BCL 1000~ms, without drug and with cisapride, our 0D indices are those of Table~IV of
-Ref.~\onlinecite{jaeger2019detecting} (all within 0.01). Without drug
-the insensitive space of the single cell contains $\bm{v}_3$ and $\bm{v}_5$--$\bm{v}_{11}$ [Fig.~\ref{fig:method0d}(c)].
+Table~\ref{tab:bcl_none} gives the weighted identifiability index of every parameter without drug at BCLs from 300
+to 1400~ms in the single cell, the 1D tissue and the spiral wave, shaded by its change from BCL 1000~ms at the same
+level, and Tables~\ref{tab:bcl_cisapride}--\ref{tab:bcl_terfenadine} (Appendix~\ref{app:bcl}) the same for the cell
+and the 1D tissue with the five drugs. At BCL 1000~ms, without drug and with cisapride, the original index
+[Eq.~\eqref{eq:index}] of our single cell is that of Table~IV of Ref.~\onlinecite{jaeger2019detecting} (all within
+0.01). Without drug four directions change the AP strongly ($\bm{v}_0$, $\bm{v}_1$, $\bm{v}_2$ and $\bm{v}_4$:
+$H_i = 0.52$--1.10, $w_i = 0.05$--0.19) and the others little ($\bm{v}_3$: $H_3 = 0.145$, $w_3 = 0.75$;
+$\bm{v}_5$--$\bm{v}_{11}$: $H_i \le 0.11$, $w_i \ge 0.85$) [APR in Fig.~\ref{fig:pipeline}].
 
 \input{tables/index_bcl_none.tex}
 
 
 
 \subsection{1D tissue}
-In the 1D tissue at BCL 1000~ms (Table~\ref{tab:bcl_none}) the conductances that are identifiable in the single cell remain identifiable,
-but the indices shift. Without drug $\iota_\mathrm{Na}$ drops from 1.00 to 0.92 and $\iota_\mathrm{to}$ from 0.95 to
-0.85, while $\iota_\mathrm{K1}$ and $\iota_\mathrm{NaCa}$ rise from 0.16 and 0.18 to 0.27 and 0.26. The diffusion
-coefficient has an index of about 0.4: the direction dominated by $D$ ($\bm{v}_1$, with components 0.92 for $D$ and
-0.38 for $g_\mathrm{Na}$) changes the arrival time of the wave but hardly the shape of the AP, which the
-activation-aligned window compares. The insensitive space contains $\bm{v}_1$, $\bm{v}_4$ and
-$\bm{v}_6$--$\bm{v}_{12}$. All five drugs give the same insensitive spaces as the unperturbed model, in the cell
-and in the 1D tissue, and the same changes from 0D to 1D.
+In the 1D tissue at BCL 1000~ms (Table~\ref{tab:bcl_none}) the indices of the conductances change by at most 0.13.
+Without drug $\tilde\iota_\mathrm{Na}$ drops from 0.90 to 0.84 and $\tilde\iota_\mathrm{to}$ from 0.90 to 0.81, while
+$\tilde\iota_\mathrm{K1}$ and $\tilde\iota_\mathrm{NaCa}$ stay at 0.44--0.46 and 0.42--0.43. The diffusion
+coefficient has an index of 0.58: the direction dominated by $D$ ($\bm{v}_1$, with components 0.92 for $D$ and
+0.38 for $g_\mathrm{Na}$, $H_1 = 0.14$) changes the arrival time of the wave but hardly the shape of the AP, which the
+activation-aligned window compares. The five drugs give the same changes from 0D to 1D: $\tilde\iota_\mathrm{Na}$
+falls by 0.05--0.07 and $\tilde\iota_\mathrm{to}$ by 0.08--0.13, and $\tilde\iota_D$ is 0.55--0.62.
 
 \subsection{Paced 2D tissue}
-The 2D tissue gives the same insensitive spaces as the 1D tissue in every condition, and no index differs from the 1D tissue
-by more than 0.02. At the center of the 2D tissue, 17~cm from the stimulated corner, the wave
-front is nearly planar, so the measured cell is loaded as in the 1D tissue.
+In every condition at BCL 1000~ms and at every BCL without drug the weighted index of the paced 2D tissue differs
+from that of the 1D tissue by at most 0.04. At the center of the 2D tissue, 17~cm from the stimulated corner, the
+wave front is nearly planar, so the measured cell is loaded as in the 1D tissue. The paced 2D tissue therefore adds
+no information to the AP of the 1D tissue; its role is to give the directions along which the spiral is tested
+(Sec.~\ref{sec:spiral}).
 
 \subsection{Pacing rate}
 \label{sec:rate}
-We first describe the hard index $\iota_k$ of Eq.~\eqref{eq:index} from 300 to 1400~ms; it is not shown in the
-figures, and its values are in the data files.
 Most indices change smoothly with the BCL, with a nearly constant offset between the cell and the 1D tissue
-($\iota_\mathrm{pK}$ rises, $\iota_\mathrm{NaK}$ and $\iota_\mathrm{Kr}$ fall with the BCL, and $\iota_D$ in the 1D
-tissue stays between 0.38 and 0.47 from 350 to 1400~ms). At 300~ms the direction dominated by $D$ leaves the
-insensitive space ($H$ rises from 0.18 at 400~ms to 0.20 at 350~ms and 0.30 at 300~ms without drug), and $\iota_D$
-becomes 1. The indices of
-$g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ instead change in one step, between two BCLs 25~ms apart. At fast pacing the
-direction dominated by $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ lies outside the insensitive space and both indices are
-0.5--0.8; at slower pacing it lies inside, and they fall to 0.1--0.5. In the single cell the step lies between 675 and
-700~ms without drug and with chlorpromazine, between 650 and 675~ms with mexiletine, and between 625 and
-650~ms with cisapride, sotalol and terfenadine. In the 1D tissue it lies 125--175~ms later: between 825 and 850~ms
-without drug, between 800 and 825~ms with sotalol, mexiletine and chlorpromazine, and between 775 and 800~ms with
-cisapride and terfenadine; there the index of $g_\mathrm{to}$ falls with them, by 0.15--0.31, because the 1D
-direction also contains $g_\mathrm{to}$. Over this window the direction is hidden in the cell and revealed in tissue.
-The drugs move the step to faster pacing, by up to 50~ms in the cell and 25--50~ms in tissue, most with cisapride
-and terfenadine;
-chlorpromazine, which hardly blocks any channel at this concentration (Table~\ref{tab:drugs}), moves it only in tissue,
-by 25~ms. The opposite also occurs: in every condition $\iota_\mathrm{pK}$ is at least 0.5 in the cell but below 0.5
-in the 1D tissue over a range of BCLs (600--850~ms without drug), and with the five drugs $\iota_\mathrm{NaK}$ reaches
-0.5 in the 1D tissue but not in the cell at the fastest pacing (350--450~ms without drug and 350 to 500--625~ms
-with the drugs; at 300~ms the cell reaches 0.5 as well).
+(Table~\ref{tab:bcl_none}). Without drug $\tilde\iota_\mathrm{pK}$ of the cell rises with the BCL, from 0.27 at
+300~ms to 0.62 at 1400~ms, while $\tilde\iota_\mathrm{NaK}$ and $\tilde\iota_\mathrm{Kr}$ fall, from 0.54 to 0.38 and
+from 0.55 to 0.41. $\tilde\iota_D$ in the 1D tissue rises with the pacing rate, from 0.58 at 1000~ms to 0.75 at
+300~ms (0.55--0.62 and 0.72--0.79 with the drugs), because $H$ of the direction dominated by $D$ rises (0.14 at
+1000~ms, 0.18 at 400~ms and 0.24 at 300~ms without drug).
 
-At slow pacing the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction leaves the insensitive space again. In the single cell
-$\iota_\mathrm{K1}$ jumps from 0.2 to 0.8 between 1200 and 1300~ms with cisapride, mexiletine and terfenadine, and
-between 1300 and 1400~ms with chlorpromazine and between 1300 and 1325~ms without drug; with sotalol it stays below 0.25 up to 1400~ms. In the
-1D tissue this happens only with cisapride, between 1300 and 1400~ms. Between the two steps, from 625--700~ms to
-1200--1400~ms, the direction lies in the insensitive space of the cell.
+The indices of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ change most. In the single cell without drug
+$\tilde\iota_\mathrm{K1}$ falls from 0.74 at 300~ms to 0.44 at 900--1000~ms and rises again to 0.62 at 1400~ms, and
+$\tilde\iota_\mathrm{NaCa}$ falls from 0.72 to 0.42 and stays there. Both follow $H$ of the
+$g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction ($\bm{v}_3$ of the cell), which falls from 0.49 at 500~ms to 0.14 at
+950--975~ms and rises again to 0.28 at 1400~ms [Fig.~\ref{fig:weight}(c)]. In the 1D tissue the fall comes at slower
+pacing: $\tilde\iota_\mathrm{K1}$ stays at 0.60--0.63 from 400 to 800~ms and reaches 0.44--0.46 only at 1000--1100~ms,
+and $\tilde\iota_\mathrm{NaCa}$ is still 0.58 at 800~ms. Between 700 and 825~ms the AP of the tissue therefore
+constrains $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ more than the AP of the cell: without drug $\tilde\iota_\mathrm{K1}$
+is higher in tissue by up to 0.15 and $\tilde\iota_\mathrm{NaCa}$ by up to 0.11 (at 800~ms), with the drugs by up to
+0.12--0.17 and 0.07--0.10. At its minimum $\tilde\iota_\mathrm{K1}$ of the cell is 0.48--0.52 with cisapride,
+sotalol, mexiletine and terfenadine and 0.44 with chlorpromazine, which hardly blocks any channel at this
+concentration (Table~\ref{tab:drugs}), as without drug. The opposite offset also occurs: $\tilde\iota_\mathrm{pK}$
+is lower in the 1D tissue than in the cell from 400 to 600~ms (0.33--0.42 against 0.40--0.51 without drug), and
+$\tilde\iota_\mathrm{NaK}$ is higher in the 1D tissue at the fastest pacing (0.53--0.63 against 0.49--0.54 from 300
+to 600~ms).
 
-Below 500~ms a second direction ($\bm{v}_4$ of the cell), dominated by $g_\mathrm{Ks}$ and $g_\mathrm{Kr}$, enters the insensitive space. In
-the single cell its $H$ falls with the BCL (0.34 at 500~ms, 0.29 at 450~ms, 0.246 at 400~ms and 0.22 at 350~ms without
-drug); $\iota_\mathrm{Ks}$ of the cell falls below 0.5 from 400~ms without drug and with chlorpromazine, at 350~ms with
-sotalol, mexiletine and terfenadine, and not at all with cisapride; at 300~ms, where the directions change again,
-it is above 0.5 in every condition but sotalol (0.48). $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and
-$\iota_\mathrm{pK}$ of the cell
-then fall, without drug from 0.67, 0.66 and 0.34 at 450~ms to 0.35, 0.25 and 0.14 at 400~ms. In the 1D tissue the
-corresponding direction also contains $g_\mathrm{to}$ and is hidden from 400~ms in every condition, so that
-$\iota_\mathrm{to}$ falls from 0.95--0.98 at 450~ms to 0.70--0.89 at 400~ms, 0.48--0.70 at 350~ms and 0.23--0.44 at 300~ms. The
-$g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction stays outside the insensitive space down to 300~ms.
-
-These steps are produced by the threshold, not by the dynamics: $H$ of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
-direction ($\bm{v}_3$ of the cell) changes smoothly with the BCL and crosses $\delta$ between two BCLs; in the cell without drug it falls
-from 0.49 at 500~ms to 0.14 at 950--975~ms and rises again to 0.28 at 1400~ms [Fig.~\ref{fig:weight}(c)]. The
-steps of $\iota_\mathrm{Ks}$, $\iota_\mathrm{Kr}$ and $\iota_\mathrm{pK}$ below 450~ms come in the same way from
-$\bm{v}_4$, which there is dominated by $g_\mathrm{Kr}$, $g_\mathrm{Ks}$ and $g_\mathrm{NaCa}$ and whose $H$ lies
-close to $\delta$ and falls below it from 400 to 325~ms. The weighted index
-(Table~\ref{tab:bcl_none}) removes them. In the single cell without drug $\tilde\iota_\mathrm{K1}$ falls from 0.74
-at 300~ms to 0.44 at 900--1000~ms and rises again to 0.62 at 1400~ms, and $\tilde\iota_\mathrm{NaCa}$ falls from 0.72 to
-0.42; the 1D tissue follows the same course. The step of $\iota_\mathrm{Ks}$ and $\iota_\mathrm{Kr}$ below 450~ms
-disappears as well ($\tilde\iota_\mathrm{Ks} = 0.52$--0.56 between 300 and 450~ms). Elsewhere the two indices agree:
-the largest differences lie next to the steps and at the weakly identifiable conductances ($g_\mathrm{bCa}$,
-$g_\mathrm{pCa}$), whose directions have $H_i$ of 0.05--0.1 rather than zero and therefore carry some information.
+At the fastest pacing two further conductances lose identifiability. In the cell $\tilde\iota_\mathrm{Ks}$ falls from
+0.78 at 1000~ms to 0.52--0.56 between 300 and 450~ms without drug (0.49--0.71 in all conditions), because a direction
+dominated by $g_\mathrm{Kr}$, $g_\mathrm{Ks}$ and $g_\mathrm{NaCa}$ ($\bm{v}_4$ of the cell) changes the AP less: its
+$H$ falls from 0.34 at 500~ms to 0.22 at 350~ms. In the 1D tissue $\tilde\iota_\mathrm{to}$ falls from 0.78--0.82 at
+450~ms to 0.69--0.77 at 400~ms, 0.44--0.66 at 350~ms and 0.23--0.40 at 300~ms, while in the cell it stays at
+0.79--0.91: at 300~ms the 1D tissue has a direction made almost only of $g_\mathrm{to}$ (component 0.89--0.95) with
+$H = 0.03$--0.04, so that $g_\mathrm{to}$ can be changed without changing the AP.
 
 
 \subsection{Spiral waves}
 The unperturbed spirals rotate with $T = 236$, 261, 235, 255, 238 and 257~ms and have $\lambda = 9.5$, 10.4, 9.8,
 10.0, 9.5 and 10.4~cm without drug and with cisapride, sotalol, mexiletine, chlorpromazine and terfenadine.
-Table~\ref{tab:spiral} compares the paced 2D tissue with the spiral, both
-evaluated along the 13 directions of the paced 2D tissue. In every condition two directions that are insensitive
-in the paced 2D tissue are detected by the spiral: the $D$ direction ($\bm{v}_1$), through the wavelength
-($H_{2D} = 0.38$--0.45), and the direction of $g_\mathrm{K1}$, $g_\mathrm{NaCa}$ and $g_\mathrm{to}$
-($\bm{v}_4$, $H_{2D} = 0.19$--0.38), through the period, the wavelength and the drift. In all conditions but sotalol
-the spiral also detects a second direction of $g_\mathrm{NaCa}$, $g_\mathrm{K1}$ and $g_\mathrm{Kr}$ ($\bm{v}_7$,
-$H_{2D} = 0.19$--0.25). At $x = 7.5\%$ the $D$ direction stays detected everywhere; the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$
-content is carried by $\bm{v}_4$ in four conditions and by $\bm{v}_7$ with mexiletine and terfenadine. As a result
-$\iota_D$ rises to 0.92--1.00, $\iota_\mathrm{K1}$ to 0.85--0.95 and $\iota_\mathrm{NaCa}$ to 0.65--0.99. With sotalol
-the direction dominated by $g_\mathrm{Na}$ ($\bm{v}_0$, $H_{2D} = 0.14$) falls below the threshold, so that
-$\iota_\mathrm{Na}$ drops to 0.40; without drug and with mexiletine and chlorpromazine it lies just above it
-($H_{2D} = 0.16$--0.17). With mexiletine the perturbation $+0.5\,\bm{v}_2$ (dominated by $g_\mathrm{CaL}$) breaks the
-spiral up; this direction is detected in the paced 2D tissue as well.
+Table~\ref{tab:spiral} compares the weighted index of the paced 2D tissue ($H$, $\delta$) with that of the spiral
+($H_{2D}$, $\delta_{2D}$), both along the 13 directions of the paced 2D tissue at BCL 1000~ms. In every condition the
+spiral raises the indices of $D$, $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$: $\tilde\iota_D$ from 0.57--0.63 to
+0.90--0.93, $\tilde\iota_\mathrm{K1}$ from 0.44--0.53 to 0.79--0.87 and $\tilde\iota_\mathrm{NaCa}$ from 0.39--0.46 to
+0.73--0.82. Two directions that change the paced AP little change the spiral much: the $D$ direction ($\bm{v}_1$;
+$H = 0.14$--0.17, $H_{2D} = 0.38$--0.45), through the wavelength, and the direction of $g_\mathrm{K1}$,
+$g_\mathrm{NaCa}$ and $g_\mathrm{to}$ ($\bm{v}_4$; $H = 0.12$--0.16, $H_{2D} = 0.19$--0.38), through the period, the
+wavelength and the drift. $\tilde\iota_\mathrm{Kr}$ and $\tilde\iota_\mathrm{NaK}$ rise as well, from 0.27--0.46 to
+0.48--0.70 and from 0.42--0.47 to 0.61--0.72. The direction dominated by $g_\mathrm{Na}$ ($\bm{v}_0$) instead changes
+the spiral less than the paced AP ($H_{2D} = 0.14$--0.24, $H = 0.47$--0.49), so that $\tilde\iota_\mathrm{Na}$ falls
+from 0.83--0.84 to 0.73--0.79 without drug and with sotalol, mexiletine and chlorpromazine, and stays at 0.83--0.86
+with cisapride and terfenadine. With mexiletine the perturbation $+0.5\,\bm{v}_2$ (dominated by $g_\mathrm{CaL}$)
+breaks the spiral up ($H_{2D} = \infty$); this direction changes the paced AP strongly as well ($H = 1.25$). At $x = 7.5\%$
+($\delta_{2D} = 0.225$) the rises are smaller but remain: $\tilde\iota_D = 0.82$--0.87,
+$\tilde\iota_\mathrm{K1} = 0.66$--0.78 and $\tilde\iota_\mathrm{NaCa} = 0.61$--0.70.
 
-The spirals rotate faster than the fastest pacing, so the detection of the $g_\mathrm{K1}$--$g_\mathrm{NaCa}$ direction
-is consistent with the rate dependence of Sec.~\ref{sec:rate}. The detection of $D$ is specific to the spiral, whose
-wavelength depends directly on the conduction velocity.
+Without drug the spiral was also prepaced at 600, 800, 900 and 1100~ms and tested along the paced 2D directions of
+the same BCL (Table~\ref{tab:bcl_none}). The unperturbed spiral depends little on the prepacing ($T = 248$, 242, 239
+and 234~ms; $\lambda = 9.4$--9.7~cm), and $\tilde\iota_D$ is 0.90--0.91 at every BCL. $\tilde\iota_\mathrm{K1}$ and
+$\tilde\iota_\mathrm{NaCa}$ are above those of the 1D tissue at every BCL (0.66--0.84 against 0.44--0.62 and
+0.65--0.80 against 0.41--0.61) but are lowest at 800~ms (0.66 and 0.65), and $\tilde\iota_\mathrm{to}$ is 0.70--0.71
+at 600 and 800~ms and 0.89--0.91 from 900~ms. Both come from the directions and not from the spiral. Up to 800~ms
+$g_\mathrm{to}$ lies mostly in one direction (component 0.69--0.83) that changes the spiral little
+($H_{2D} = 0.06$--0.11), and at 800~ms this direction also holds $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ (components
+0.49 and $-0.39$). From 900~ms $g_\mathrm{to}$ shares a direction with $g_\mathrm{NaK}$ and $g_\mathrm{Ks}$ or
+$g_\mathrm{K1}$ that changes the spiral strongly ($H_{2D} = 0.41$--0.46).
+\todo{Spiral at 700~ms (one perturbed spiral to be rerun) and at the other BCLs.}
+
+The spirals rotate faster than the fastest pacing, so the rise of $\tilde\iota_\mathrm{K1}$ and
+$\tilde\iota_\mathrm{NaCa}$ continues the rate dependence of Sec.~\ref{sec:rate}. The rise of $\tilde\iota_D$ is
+specific to the spiral, whose wavelength depends directly on the conduction velocity.
 
 \begin{table*}[htbp]
 \centering
-\caption{Identifiability index of the paced 2D tissue ($\delta = 0.25$) and of the spiral wave ($\delta_{2D} = 0.15$,
-$x = 5\%$), both along the 13 singular directions of the paced 2D tissue; the colour gives the change of the spiral from
-the paced 2D tissue.}
+\caption{Weighted identifiability index $\tilde\iota_k$ of the paced 2D tissue ($H$, $\delta = 0.25$) and of the
+spiral wave ($H_{2D}$, $\delta_{2D} = 0.15$, $x = 5\%$), both along the 13 singular directions of the paced 2D tissue
+at BCL 1000~ms; the colour gives the change of the spiral from the paced 2D tissue.}
 \label{tab:spiral}
 \vspace{0.5em}
 \setlength{\tabcolsep}{3pt}
@@ -535,7 +535,7 @@ the paced 2D tissue.}
  & \multicolumn{2}{c}{No drug} & \multicolumn{2}{c}{Cisapride} & \multicolumn{2}{c}{Sotalol} & \multicolumn{2}{c}{Mexiletine}
  & \multicolumn{2}{c}{\shortstack{Chlor-\\promazine}} & \multicolumn{2}{c}{Terfenadine} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}\cmidrule(lr){12-13}
-\textbf{Parameter} & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral & 2D & Spiral \\
+\textbf{Parameter} & Paced & Spiral & Paced & Spiral & Paced & Spiral & Paced & Spiral & Paced & Spiral & Paced & Spiral \\
 \midrule
 \input{tables/index_spiral.tex}
 \end{tabular}
@@ -548,9 +548,9 @@ the paced 2D tissue.}
 Conductance combinations that are invisible in a single cell paced at 1~Hz mostly stay invisible in paced tissue:
 coupling changes the indices moderately, and the paced 2D tissue adds nothing to the 1D tissue. Two other factors matter more.
 
-The first is the pacing rate. The direction of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ becomes identifiable at fast
-pacing, and coupling moves this onset to slower rates, so that there is a range of rates in which it is hidden in
-the cell and revealed in tissue. The random stimulation protocol of Ref.~\onlinecite{jaeger2019detecting}, which
+The first is the pacing rate. $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ become more identifiable at fast pacing, and
+coupling moves this rise to slower rates, so that at intermediate rates the AP of the tissue constrains them more than
+that of the cell. The random stimulation protocol of Ref.~\onlinecite{jaeger2019detecting}, which
 contains intervals of 240--320~ms, raised the indices of $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ of the single cell to 1,
 in line with this rate effect.
 
@@ -559,7 +559,8 @@ Ref.~\onlinecite{jaeger2019detecting}. The weighted index, which weighs every di
 removes along it, varies smoothly and keeps the pattern of the original index, so that the rate dependence is a gradual
 change of how much the AP constrains $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ rather than a switch.
 
-The second is reentry. Spiral waves reveal the diffusion coefficient, which the shape of the paced AP cannot reveal
+The second is reentry. Spiral waves constrain $g_\mathrm{K1}$ and $g_\mathrm{NaCa}$ more than any paced AP and make
+the diffusion coefficient identifiable, which the shape of the paced AP cannot do
 because the activation-aligned window removes the change of the arrival time; a measure that includes the
 conduction time would make $D$ identifiable in paced tissue as well. Identifiability is therefore not a property of
 the cell model alone, but of the model together with the tissue and its dynamical regime.
@@ -567,8 +568,8 @@ the cell model alone, but of the model together with the tissue and its dynamica
 \section{Limitations and Future Work}
 We use one model, the epicardial TNNP model, in isotropic monodomain tissue of one size. Each spiral is simulated
 once, so the drift, the noisiest of the three spiral features, can include the intrinsic variability of the spiral,
-in particular for cisapride and terfenadine (core drift 0.9 and 0.5~cm without perturbation); directions close to the threshold
-depend on the tolerance $x$. Below a BCL of 410~ms the window is shortened so that it ends before the next beat,
+in particular for cisapride and terfenadine (core drift 0.9 and 0.5~cm without perturbation); the spiral indices
+depend on the tolerance $x$ through $\delta_{2D}$. Below a BCL of 410~ms the window is shortened so that it ends before the next beat,
 and pacing faster than 300~ms or slower than 1400~ms was not studied. Future work will
 extend the analysis to other models, to anisotropic and heterogeneous tissue, and to measures that include
 conduction.

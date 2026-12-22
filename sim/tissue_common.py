@@ -108,7 +108,11 @@ def load_run(out, name):
 # Measures
 # ---------------------------------------------------------------------------
 def activation_time(t, v, level=V_ACT):
-    i = np.where((v[:-1] < level) & (v[1:] >= level))[0]
+    """First upstroke with the whole pre-activation part of the window recorded (t_act >= t[0] - WINDOW_MS[0]).
+    Far from the stimulus at short BCLs the wave of the previous stimulus crosses early in the recording; taking
+    that one would cut the window at the start of the recording (1D at BCL 300-325 ms, 2D at BCL 400 ms)."""
+    t_min = t[0] - WINDOW_MS[0]
+    i = np.where((v[:-1] < level) & (v[1:] >= level) & (t[1:] >= t_min))[0]
     if len(i) == 0:
         return np.nan
     i = i[0]
