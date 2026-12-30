@@ -15,7 +15,8 @@ S1 and S2 and runs until 1 s after S2; the attempt is classified from the phase 
     early    : no PS, the S2 wave did not propagate (S2 region still refractory)
     late     : no PS, the S2 wave propagated freely (no unidirectional block)
 The window [earliest, latest] S2 time giving a single spiral is bracketed to S2_TOL, S2 is placed in
-its middle and that attempt is continued and recorded.
+its middle and that attempt is continued and recorded. If the middle does not give a single spiral (the S2 times
+that do are not always one interval), the tested S2 time nearest to the middle that gave one is used.
 
     python spiral_common.py                          # no drug, unperturbed, 8 s of spiral, dt = 0.02 ms
     python spiral_common.py --spiral 3000 --dt 0.1 --tag _test   # quick test
@@ -174,9 +175,19 @@ class S2Search:
                 c = m
             else:
                 d = m
-        final = self.attempt(0.5 * (b + c))
+        mid = 0.5 * (b + c)
+        final = self.attempt(mid)
         if final['outcome'] != 'single':
-            raise NoSpiral(f'S2 in the middle of the window ({b:.1f}, {c:.1f}) did not give a single spiral')
+            # the S2 times giving a single spiral are not always one interval (e.g. single at 445 and 450 ms, multiple
+            # in between): take the tested S2 time nearest to the middle that gave a single spiral and repeat it, so
+            # that it is the attempt that is continued
+            singles = [h['s2_time'] for h in self.history if h['outcome'] == 'single' and h['s2_time'] is not None]
+            t = min(singles, key=lambda s: abs(s - mid))
+            print(f"    S2 = {mid:.2f} ms in the middle of the window ({b:.1f}, {c:.1f}) gave {final['outcome']}; "
+                  f'using the nearest tested S2 with a single spiral, {t:.2f} ms', flush=True)
+            final = self.attempt(t)
+            if final['outcome'] != 'single':
+                raise NoSpiral(f'S2 = {t:.2f} ms did not give a single spiral again (window ({b:.1f}, {c:.1f}))')
         return (b, c), final
 
 
