@@ -148,6 +148,19 @@ class S2Search:
                 t -= S2_STEP
             else:                                        # multiple: try a slightly later S2
                 t += S2_STEP / 2
+            # an S2 time tested before would be answered from the history and the steps above would repeat for ever
+            # (seen: multiple, multiple, late, back to the first; or 'multiple' in the middle of early and late):
+            # test the middle of the widest untested gap between early and late instead
+            tested = sorted({h['s2_time'] for h in self.history if h['s2_time'] is not None
+                             and (lo is None or h['s2_time'] >= lo) and (hi is None or h['s2_time'] <= hi)})
+            if any(abs(t - s) < 1e-6 for s in tested):
+                width, t = max(((q - p, 0.5 * (p + q)) for p, q in zip(tested, tested[1:])), default=(0.0, t))
+                if width <= S2_TOL and lo is None:       # nothing left above the earliest tested S2: go earlier
+                    t = tested[0] - S2_STEP
+                elif width <= S2_TOL and hi is None:
+                    t = tested[-1] + S2_STEP
+                elif width <= S2_TOL:
+                    raise NoSpiral(f'no S2 time with a single spiral at a resolution of {S2_TOL} ms')
             o = self.outcome(t)
         t_ok = t
         a = lo                                           # lower edge
