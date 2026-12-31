@@ -12,52 +12,52 @@
   "fraction_zero": 0.004991680532445923
  },
  "period_ms": {
-  "median": 231.1413832306862,
-  "mean": 230.51658141842154,
-  "std": 2.7714211819452506,
+  "median": 231.1162986755371,
+  "mean": 230.51370621383523,
+  "std": 2.7685407488085123,
   "n": 225
  },
  "cv_rotations": 25,
  "cv_spread": 0.02281662391351759,
  "tip_center_cm": [
-  5.183293269230769,
-  8.882185409698996
+  5.181568770903009,
+  8.879598662207357
  ],
  "core_radius_cm": {
-  "mean": 0.5575247472492886,
-  "max": 0.9728172977939644
+  "mean": 0.5564326904727205,
+  "max": 0.9716951166959
  },
- "tip_drift_cm": 0.11887011036309231,
+ "tip_drift_cm": 0.11795984555874041,
  "tip_min_distance_to_boundary_cm": 4.2421875,
  "cv_cm_per_s": {
   "median": 37.79183319514945,
-  "n_pixels": 559272
+  "n_pixels": 559277
  },
- "wavelength_cv_T_cm": 8.735256599550207,
+ "wavelength_cv_T_cm": 8.734308608226238,
  "wavelength_cm": {
-  "median": 9.290626522852108,
+  "median": 9.291238181758672,
   "method": "front spacing"
  },
  "gpu_tip": {
   "-80": {
-   "core_radius_cm": 0.6897219281650064,
-   "core_radius_iqr_cm": 0.04510540623894832,
+   "core_radius_cm": 0.6889060496967524,
+   "core_radius_iqr_cm": 0.04539649035941051,
    "rotations": 25,
-   "core_radius_global_cm": 0.6973599676773545,
-   "drift_cm": 0.1370148062977697,
-   "min_distance_to_boundary_cm": 4.108704328536987,
-   "fraction_detected": 0.9302713152456503,
+   "core_radius_global_cm": 0.6974233954274163,
+   "drift_cm": 0.1305589572942867,
+   "min_distance_to_boundary_cm": 4.108901381492615,
+   "fraction_detected": 0.9294047063529098,
    "fraction_multiple": 0.0
   },
   "-40": {
-   "core_radius_cm": 0.4543108096899617,
-   "core_radius_iqr_cm": 0.19523549256743805,
+   "core_radius_cm": 0.4544285631704079,
+   "core_radius_iqr_cm": 0.18663767670640796,
    "rotations": 25,
-   "core_radius_global_cm": 0.539852479509477,
-   "drift_cm": 0.10035727374259601,
-   "min_distance_to_boundary_cm": 4.256448268890381,
-   "fraction_detected": 0.9836010932604493,
-   "fraction_multiple": 0.29351376574895005
+   "core_radius_global_cm": 0.5413261195600065,
+   "drift_cm": 0.08296189099784873,
+   "min_distance_to_boundary_cm": 4.256536245346069,
+   "fraction_detected": 0.9828678088127458,
+   "fraction_multiple": 0.295380307979468
   }
  },
  "S2_window_ms": [

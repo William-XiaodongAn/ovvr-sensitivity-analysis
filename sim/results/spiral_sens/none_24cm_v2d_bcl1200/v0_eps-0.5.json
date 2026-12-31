@@ -14,49 +14,49 @@
  "period_ms": {
   "median": 250.0781593538818,
   "mean": 249.6787238794479,
-  "std": 2.2600174722263873,
+  "std": 2.26000201578381,
   "n": 206
  },
  "cv_rotations": 23,
  "cv_spread": 0.0,
  "tip_center_cm": [
-  6.511998232113145,
+  6.512076227121463,
   9.35889403078203
  ],
  "core_radius_cm": {
-  "mean": 0.06440054353362612,
-  "max": 0.10300456772443342
+  "mean": 0.06432416952805363,
+  "max": 0.10301959683356675
  },
- "tip_drift_cm": 0.022920199223487113,
+ "tip_drift_cm": 0.023156771515240888,
  "tip_min_distance_to_boundary_cm": 6.4453125,
  "cv_cm_per_s": {
   "median": 33.14563036811942,
-  "n_pixels": 591003
+  "n_pixels": 591000
  },
  "wavelength_cv_T_cm": 8.288998233083433,
  "wavelength_cm": {
-  "median": 8.707212868728675,
+  "median": 8.707220954471268,
   "method": "front spacing"
  },
  "gpu_tip": {
   "-80": {
-   "core_radius_cm": 0.4535907219605086,
-   "core_radius_iqr_cm": 0.006364474784310181,
+   "core_radius_cm": 0.45359131369790623,
+   "core_radius_iqr_cm": 0.0063645529081154395,
    "rotations": 23,
-   "core_radius_global_cm": 0.4519881726954807,
-   "drift_cm": 0.02918348455999537,
-   "min_distance_to_boundary_cm": 6.066572427749634,
-   "fraction_detected": 0.974068395440304,
+   "core_radius_global_cm": 0.45198680116409096,
+   "drift_cm": 0.028956553651481837,
+   "min_distance_to_boundary_cm": 6.066560983657837,
+   "fraction_detected": 0.97380174655023,
    "fraction_multiple": 0.0
   },
   "-40": {
-   "core_radius_cm": 0.05649395371764047,
-   "core_radius_iqr_cm": 0.0008921462842024774,
+   "core_radius_cm": 0.056493531283373116,
+   "core_radius_iqr_cm": 0.0008910218891259869,
    "rotations": 23,
-   "core_radius_global_cm": 0.05618268815507498,
-   "drift_cm": 0.0241811604233952,
-   "min_distance_to_boundary_cm": 6.44773006439209,
-   "fraction_detected": 0.9933337777481501,
+   "core_radius_global_cm": 0.05618234115196179,
+   "drift_cm": 0.024189968683269704,
+   "min_distance_to_boundary_cm": 6.447717905044556,
+   "fraction_detected": 0.9935337644157056,
    "fraction_multiple": 0.0
   }
  },
