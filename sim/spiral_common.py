@@ -44,6 +44,7 @@ STATES = {'none': 'tentusscher_init.mat', 'verapamil': 'tentusscher_init_verapam
 S2_STEP = 20.0     # ms, step while looking for a first successful S2
 S2_TOL = 2.0       # ms, resolution of the window edges
 MAX_ATTEMPTS = 60
+S2_SAME = 0.11     # ms, two S2 times closer than this are the same attempt: the app moves S2 to its time grid (488.5 -> 488.52 ms)
 
 
 class NoSpiral(RuntimeError):
@@ -120,7 +121,7 @@ class S2Search:
 
     def outcome(self, s2_time):
         for h in self.history:
-            if h['s2_time'] is not None and abs(h['s2_time'] - s2_time) < 1e-6:
+            if h['s2_time'] is not None and abs(h["s2_time"] - s2_time) < S2_SAME:
                 return h['outcome']
         return self.attempt(s2_time)['outcome']
 
@@ -156,7 +157,7 @@ class S2Search:
             # both bounds it tests the middle of the widest untested gap between them.
             tested = sorted({h['s2_time'] for h in self.history if h['s2_time'] is not None
                              and (lo is None or h['s2_time'] >= lo) and (hi is None or h['s2_time'] <= hi)})
-            if any(abs(t - s) < 1e-6 for s in tested):
+            if any(abs(t - s) < S2_SAME for s in tested):
                 if lo is None:
                     t = tested[0] - S2_STEP
                 elif hi is None:
