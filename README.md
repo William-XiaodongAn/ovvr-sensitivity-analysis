@@ -41,34 +41,48 @@ pipelines/sync_overleaf.sh   copy the paper into a local clone of the Overleaf p
 
 ## Reproduce
 
+Every index in the paper comes from one command per level. `<drug>` is `none`, `cisapride`, `sotalol`, `mexiletine`,
+`chlorpromazine` or `terfenadine`; `<bcl>` is in ms. Run from `sim/`.
+
+| Index | Command | Result (in `sim/results/`) | RTX 4090 |
+|---|---|---|---|
+| 0D and 1D | `python run_tissue.py --geometry 1d --drugs <drug> --bcl <bcl> --headless` | `tissue/1d_<drug>_bcl<bcl>_L24.json` | 11 min |
+| Paced 2D tissue | `python run_tissue.py --geometry 2d --drugs <drug> --bcl <bcl> --headless` | `tissue/2d_<drug>_bcl<bcl>_L24.json` | 4 h |
+| Spiral wave | `python run_spiral.py --drugs <drug> --bcl <bcl>` | `spiral_2d_<drug>_24cm_v2d_bcl<bcl>.json` (no `_bcl` part at 1000 ms) | 4 h |
+
+Then `cd ../paper && python make_figures.py && latexmk -pdf main.tex` computes the weighted indices from these files
+and writes the figures and tables. This step needs no GPU, so the indices of the paper can be recomputed from the
+committed results in seconds.
+
+- A finished result is skipped. To rerun it, delete its file first (for a spiral also the folder
+  `spiral_sens/<drug>_24cm_v2d_bcl<bcl>/`, which holds one JSON and one PNG per perturbation).
+- The spiral needs the paced 2D tissue result of the same drug and BCL (its 13 directions).
+- Runs start from the saved 1000 s steady states in `sim/steady_states/`; a missing one is computed first
+  (1D: + 75 min, spiral: + 6 min). The 2D tissue states are not in the repository (80 MB each) and are recomputed.
+- `bash pipelines/run_all.sh` (from the repository root) does the BCL 1000 ms runs of all drugs and the 1D runs at
+  500 to 1200 ms, then the paper. The other BCLs are run with the commands above.
+- `check_spiral_baseline.py <drug>` tests that the unperturbed spiral is single and stable (exit 0) before a drug is used.
+
+### Watch a run
+
+| Script | Without a display (paper runs) | With a Chrome window |
+|---|---|---|
+| `run_tissue.py` | `--headless` | `--view` without `--headless` (V of the tissue, the AP of the measured and the 0D cell) |
+| `run_spiral.py`, `check_spiral_baseline.py` | default | `--headed` (pacing, every S2 attempt, the 8 s spiral) |
+
+Same protocol, slower. Add `--tag _test`: without it a finished result is skipped and a new one is written under the
+paper's file name. Stop with Ctrl-C.
+
 ```bash
-bash pipelines/run_all.sh
+python run_tissue.py --geometry 1d --drugs none --bcl 450 --tag _test --view     # 0D + 1D
+python run_tissue.py --geometry 2d --drugs none --bcl 450 --tag _test --view     # paced 2D tissue
+python run_spiral.py --drugs none --bcl 450 --tag _test --headed                 # spiral: pacing, S2 search, 8 s spiral
 ```
 
-The script skips finished results and retries crashed runs, so it can be restarted at any time. Single steps:
-
-```bash
-cd sim
-python run_tissue.py --geometry 1d --drugs none --bcl 1000 --headless   # 0D + 1D: results/tissue/1d_none_bcl1000_L24.json
-python run_tissue.py --geometry 2d --drugs none --bcl 1000 --headless   # paced 2D tissue
-python check_spiral_baseline.py none                                     # exit 0: stable spiral
-python run_spiral.py --drugs none                                        # results/spiral_2d_none_24cm_v2d.json
-cd ../paper && python make_figures.py && latexmk -pdf main.tex
-```
-
-Run times on an RTX 4090: 1D tissue ≈ 11 min per condition and BCL from a saved steady state (`sim/steady_states/`),
-≈ 85 min with the 1000 s prepacing; 2D tissue ≈ 4 h per condition; spiral ≈ 4 h per condition (27 runs of 8 s). File
-tags: `_L24` = 24 cm domain; `_24cm_v2d` = 24 cm spiral along the 2D-tissue directions.
-
-Watch a simulation in a Chrome window (V of the tissue, the AP of the measured and the 0D cell, the run and beat):
-
-```bash
-python run_tissue.py --geometry 1d --drugs sotalol --bcl 700 --tag _test --view
-python check_spiral_baseline.py sotalol --tag _test --headed
-```
-
-Sequential runs without a display are bit-reproducible; a display or other simulations on the GPU at the same time
-change V by ~0.001 mV (H ~ 10⁻⁶).
+Sequential runs without a display are bit-reproducible on one machine; a display or other simulations on the GPU at
+the same time change V by ~0.001 mV (H ~ 10⁻⁶). Between GPUs (RTX 4090 and RTX 3070) one spiral perturbation differed
+by 0.01 ms in period and 0.005 in H_2D. File tags: `_L24` = 24 cm domain; `_24cm_v2d` = 24 cm spiral along the
+2D-tissue directions.
 
 ## Method in brief
 
