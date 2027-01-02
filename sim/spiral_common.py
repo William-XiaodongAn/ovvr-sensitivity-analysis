@@ -89,13 +89,18 @@ def command(chrome, cmd):
     chrome.eval('window.simCommand = ' + json.dumps(cmd) + "; window.simStatus = 'queued'")
 
 
+def core_pair(h):
+    """Check frame with three PS of net winding +-1: one spiral plus a +/- pair (seen for ~30 ms at a broad core)."""
+    return h['outcome'] == 'multiple' and h.get('n_PS') == 3 and abs(h.get('net_PS', 0)) == 1
+
+
 class S2Search:
     def __init__(self, chrome, out, t0):
         self.chrome, self.out, self.t0 = chrome, out, t0
         self.history = []
 
-    def attempt(self, s2_time):
-        if len(self.history) >= MAX_ATTEMPTS:
+    def attempt(self, s2_time, extra=False):
+        if len(self.history) >= MAX_ATTEMPTS and not extra:
             raise NoSpiral(f'no S2 window found in {MAX_ATTEMPTS} attempts')
         command(self.chrome, {'action': 'attempt', 's2_time': s2_time})
         n = int(wait_status(self.chrome, 'check ', self.t0).split()[1])
@@ -105,8 +110,8 @@ class S2Search:
         # a uniform field at ~0 mV is a zero readback (lost context); a uniform field at rest is a result
         if frames[1].max() - frames[1].min() < 1.0 and abs(frames[1].mean()) < 10.0:
             raise RuntimeError(f'uniform check frame (V = {frames[1].mean():.1f} mV): readback or context failure')
-        pts, _ = phase_singularities(frames[0], frames[1])
-        info['n_PS'] = len(pts)
+        pts, signs = phase_singularities(frames[0], frames[1])
+        info['n_PS'], info['net_PS'] = len(pts), int(round(float(np.sum(signs))))
         if info['s2_time'] is None:
             info['outcome'] = 'no S2'
         elif len(pts) == 1:
@@ -208,6 +213,27 @@ class S2Search:
                 raise NoSpiral(f'S2 = {t:.2f} ms did not give a single spiral again (window ({b:.1f}, {c:.1f}))')
         return (b, c), final
 
+    def run_or_core_pair(self):
+        """run(); if no S2 time gives one PS in the check frame, take the middle one of the tested S2 times whose check
+        frame has three PS of net winding +-1 and continue that one. The check is one instant, 1000 ms after S2, and a
+        broad core shows a +/- pair next to the tip for ~30 ms at a time (BCL 1200, v0 +0.5: three PS at every S2 from
+        336 to 486 ms, one PS in 648 of 659 frames of the 8 s spiral). Whether the run is a single spiral is decided
+        as for every run by the PS count of the 8 s spiral (spiral_features: breakup if under 95 % single)."""
+        try:
+            return self.run()
+        except NoSpiral as e:
+            times = sorted(h['s2_time'] for h in self.history if core_pair(h))
+            if not times:
+                raise
+            t = times[len(times) // 2]
+            print(f'    no S2 time with one PS in the check frame ({e}); {len(times)} S2 times from {times[0]:.1f} to '
+                  f'{times[-1]:.1f} ms have three PS of net winding 1, continuing S2 = {t:.2f} ms', flush=True)
+            final = self.attempt(t, extra=True)
+            if not core_pair(final):
+                raise NoSpiral(f'S2 = {t:.2f} ms did not give three PS of net winding 1 again') from e
+            final['outcome'] = 'core pair'
+            return (times[0], times[-1]), final
+
 
 def state_path(drug, bcl=1000):
     """steady_states/spiral_<drug>.json (BCL 1000 ms) or spiral_<drug>_bcl<BCL>.json."""
@@ -301,7 +327,7 @@ class SpiralSession:
                 if not search_fallback:
                     raise NoSpiral(f'S2 = {s2[1]:.1f} ms gave {final["outcome"]}')
                 print(f'  {label}: S2 = {s2[1]:.1f} ms of the earlier run gave {final["outcome"]}, searching', flush=True)
-            window, final = search.run()
+            window, final = search.run_or_core_pair()
         print(f'  {label}: S2 window {window[0]:.1f} - {window[1]:.1f} ms, S2 = {final["s2_time"]:.1f} ms', flush=True)
         command(self.chrome, {'action': 'continue'})
         wait_status(self.chrome, 'done ' + label, self.t0, timeout=900)
@@ -315,7 +341,7 @@ class SpiralSession:
 
 def history_summary(window, history):
     return {'S2_window_ms': list(window),
-            'S2_attempts': [{k: h[k] for k in ('s2_time', 's2_rule', 'outcome', 'n_PS', 'propagated')} for h in history]}
+            'S2_attempts': [{k: h[k] for k in ('s2_time', 's2_rule', 'outcome', 'n_PS', 'net_PS', 'propagated')} for h in history]}
 
 
 def main():
